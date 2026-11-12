@@ -15,7 +15,7 @@ DDS     := $(SCREENS:%=build/bake/%.dds)
 FONT_WEIGHT ?= SemiBold
 FONT    := build/font/Inter-$(FONT_WEIGHT)-Clearpane.ttf
 
-.PHONY: help wallpapers panes panemap banding clean build deploy deploy-all deploy-dry deploy-ftp screenshot screenshots font deploy-font applets-extract applets deploy-applets pack fade-patch deploy-fade-patch remove-fade-patch bundle bundle-fetch bundle-compare installer-icon installer-check installer-push installer-build deploy-installer patchset deploy-guard-test deploy-guard remove-guard guard-report guard-log public-export public-push
+.PHONY: help wallpapers panes panemap banding clean build deploy deploy-all deploy-dry deploy-ftp screenshot screenshots font deploy-font applets-extract applets deploy-applets pack fade-patch deploy-fade-patch remove-fade-patch bundle bundle-fetch bundle-compare installer-icon installer-check installer-push installer-build installer-release deploy-installer patchset deploy-guard-test deploy-guard remove-guard guard-report guard-log public-export public-push
 
 help:
 	@echo make wallpapers   render previews + backgrounds, encode backgrounds to DXT1 DDS
@@ -35,6 +35,7 @@ help:
 	@echo make fade-patch   HOME Menu fade colour exefs patch;  make deploy-fade-patch / remove-fade-patch (FTP)
 	@echo make bundle       private SD-root backup of everything installed (never share);  bundle-fetch / bundle-compare
 	@echo make installer-push   check, then push the installer fork (installer/) to GitHub;  installer-build waits + downloads
+	@echo make installer-release TAG=v1.0.0 [DRY=1]  draft GitHub release of that build (you publish it)
 	@echo make deploy-installer upload build/installer/Clearpane.nro to SD:/switch/Clearpane/ (FTP)
 	@echo make patchset     the installer's patch set from the bundle (deltas, checks, audit) and the parts into installer/
 	@echo make public-export    the theme's public repository in ../clearpane-theme (allowlist, commit, push check);  public-push also pushes
@@ -144,6 +145,10 @@ installer-push:
 installer-build:
 	$(PY) -I scripts/github_ci.py wait
 	$(PY) -I scripts/github_ci.py fetch
+# Stage 5: a draft GitHub release of main's checked build (TAG=v1.0.0, notes from design/release/TAG.md, DRY=1 sends
+# nothing). Never published: you press Publish on GitHub.
+installer-release:
+	$(PY) -I scripts/github_ci.py release $(TAG)$(if $(DRY), --dry-run)
 deploy-installer:
 	$(PY) -I scripts/deploy_installer.py$(if $(WAIT), --wait $(WAIT))
 # Release stage 4, the boot guard (design/proposals/BootGuard.md): its scenario test app, the module on its own

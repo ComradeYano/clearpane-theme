@@ -24,6 +24,7 @@ scripts/*.ps1
 !scripts/extract_*.ps1
 !scripts/find_*
 !scripts/proposal_assets.py
+!scripts/make_store_images.py
 
 # Design and art
 design/screens/*.html

@@ -11,13 +11,14 @@
             build/bundle/console-inventory-removed.json, sorted against the last fetched record (every install), the
             bundle and the inventory taken before Clearpane's first install (build/bundle/console-inventory.json).
             --stock-module: NXThemes Installer's own boot module is expected back (Remove puts back what Install
-            replaced).
+            replaced), at the sizes of the reference copy in build/guard/stock-module/ if there is one. --kept PATH
+            (repeatable): a recorded file the user kept at Remove ("Keep it"), expected to stay.
   diff A B  compare two local record copies (per install: paths, sizes, SHA-256, order)
   change    for the console check of Remove's question: rewrites SD:/atmosphere/contents/0100000000000039/romfs/dummy.bin
             (the font switch's 3-byte file, which nothing reads) with 3 other bytes, so it no longer matches the record
 
-Exit code 1 on any finding. Usage: python -I scripts/clearpane_check.py record | removed [--stock-module] |
-diff <a.json> <b.json> | change [--wait S]"""
+Exit code 1 on any finding. Usage: python -I scripts/clearpane_check.py record | removed [--stock-module]
+[--kept PATH ...] | diff <a.json> <b.json> | change [--wait S]"""
 import hashlib
 import io
 import json
@@ -124,7 +125,8 @@ def record() -> bool:
     return ok and not leftovers
 
 
-def removed(stock_module: bool) -> bool:
+def removed(stock_module: bool, kept: list[str]) -> bool:
+    """kept: recorded files the user chose to keep at Remove (changed since install), expected to stay"""
     rec = json.loads((B / "installed-record.json").read_text(encoding="utf-8"))
     recorded = {x["path"][len(SD):] for e in installs(rec) for x in e["files"]}  # "/atmosphere/..."
     bundle = {"/" + p for p in bundle_files()}
@@ -147,6 +149,8 @@ def removed(stock_module: bool) -> bool:
     for p, s in sorted(now.items()):
         if stock_module and p.startswith("/" + GUARD_MODULE):
             k = "NXThemes Installer's own module, put back by Remove"
+        elif p in kept:
+            k = "recorded, changed and kept at Remove (expected)"
         elif p in recorded:
             k = "FAIL recorded by Clearpane, still there"
         elif p.endswith(".cptmp"):
@@ -178,8 +182,18 @@ def removed(stock_module: bool) -> bool:
     print(f"/config/clearpane present: {'clearpane' in config}")
     if stock_module:
         print(f"NXThemes Installer's module back in place: {module_back}")
+        ref = B.parent / "guard" / "stock-module"  # the copy `ftp_pull.py` took before Clearpane replaced it
+        if ref.is_dir():
+            for name, remote in (("exefs.nsp", "exefs.nsp"), ("toolbox.json", "toolbox.json"), ("boot2.flag", "flags/boot2.flag")):
+                want = (ref / name).stat().st_size if (ref / name).exists() else None
+                got = now.get(f"/{GUARD_MODULE}{remote}")
+                print(f"  {remote}: {got} bytes on the console, {want} in the reference copy")
+                module_back &= got == want
+    missing_kept = [p for p in kept if p not in now]
+    if kept:
+        print(f"kept files still there: {[p for p in kept if p in now]}; missing: {missing_kept}")
     return (not any(k.startswith("FAIL") for k in groups) and not gone and "clearpane" not in config
-            and (module_back or not stock_module))
+            and (module_back or not stock_module) and not missing_kept)
 
 
 def diff(pa: str, pb: str) -> bool:
@@ -237,7 +251,8 @@ def main() -> None:
     if args[:1] == ["record"]:
         ok = record()
     elif args[:1] == ["removed"]:
-        ok = removed("--stock-module" in args)
+        kept = [args[i + 1] for i, a in enumerate(args) if a == "--kept" and i + 1 < len(args)]
+        ok = removed("--stock-module" in args, kept)
     elif args[:1] == ["diff"] and len(args) == 3:
         ok = diff(args[1], args[2])
     elif args[:1] == ["change"]:

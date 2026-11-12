@@ -2,8 +2,8 @@
 
 Reads tools/github.json, which you write yourself (tools/ never goes in git; this script never prints the token):
     {"repo": "<owner>/<name>", "token": "<fine-grained personal access token>"}
-The token needs, for that one repository: Contents read and write, Workflows read and write (to push the build
-workflow), Actions read (build status and downloads); Metadata read comes with it.
+The token needs, for that one repository: Contents read and write (pushes and draft releases), Workflows read and
+write (to push the build workflow), Actions read (build status and downloads); Metadata read comes with it.
 
 Usage: python -I scripts/github_ci.py <command>
   whoami      the token's account, the repository, and the noreply identity commits will use
@@ -16,25 +16,40 @@ Usage: python -I scripts/github_ci.py <command>
   fetch [SHA] download that run's artifact to build/installer/<sha12>/, copy Clearpane.nro to build/installer/, and
               the boot guard on its own (ThemeSysmodule.nsp, toolbox.json) and its test app (ClearpaneGuardTest.nro)
               when the build has them (stage 4 on)
+  release TAG [--dry-run]
+              stage 5: a DRAFT release TAG (v1.0.0) on main's head, never published (you publish it on GitHub).
+              Checks first: main is pushed, build/installer/Clearpane.nro is main's checked build (`fetch`,
+              nro_check.py), TAG is the fork's APP_VERSION, and the notes (design/release/TAG.md) pass the push
+              check's text rules and both private-word lists. Writes build/release/TAG/ (Clearpane.nro,
+              SHA256SUMS.txt, notes.md) and uploads the two files; run again to replace a draft's text and files.
+              --dry-run: every check, the folder, and what it would do, with nothing sent to GitHub but reads.
 """
 import base64
 import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import prepush_check  # noqa: E402  (the push check's text rules, for the release notes)
 
 ROOT = Path(__file__).resolve().parent.parent
 FORK = ROOT / "installer"
 CONFIG = ROOT / "tools" / "github.json"
 OUT = ROOT / "build" / "installer"
+NOTES = ROOT / "design" / "release"  # release notes, one Markdown file per tag (they become the release's text)
+RELEASES = ROOT / "build" / "release"
+PUBLIC_WORDS = ROOT / "tools" / "public_words.txt"
 UPSTREAM_URL = "https://github.com/exelix11/SwitchThemeInjector.git"
 UPSTREAM_BASE = "66ccc56c6370908cbc1b09059122004cbb6ee605"
 WORKFLOW = ".github/workflows/clearpane.yml"
@@ -228,11 +243,145 @@ def fetch(cfg: dict, sha: str) -> None:
         print(f"build/installer/{name}  {e['size']:,} bytes  sha256 {e['sha256'][:16]}")
 
 
+def send(cfg: dict, method: str, url: str, body=None, content_type: str = "application/json",
+         missing_ok: bool = False):
+    """An API call with a method or body (or a GET that may find nothing: missing_ok returns None on 404). JSON in and
+    out; bytes go out as they are (release files). Redirects aren't followed, so the token never leaves GitHub's API."""
+    data = body if body is None or isinstance(body, bytes) else json.dumps(body).encode()
+    headers = {"Authorization": f"Bearer {cfg['token']}", "Accept": "application/vnd.github+json",
+               "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "clearpane-build"}
+    if data is not None:
+        headers["Content-Type"] = content_type
+    req = urllib.request.Request(url if url.startswith("http") else API + url, data=data, method=method,
+                                 headers=headers)
+    try:
+        with urllib.request.build_opener(NoRedirect).open(req, timeout=600) as r:
+            raw = r.read()
+    except urllib.error.HTTPError as e:
+        if missing_ok and e.code == 404:
+            return None
+        detail = e.read().decode("utf-8", "replace")[:300]
+        raise SystemExit(f"GitHub API {method} {url.split('?')[0]}: HTTP {e.code} {detail}") from None
+    return json.loads(raw) if raw else None
+
+
+def text_findings(text: str) -> list[str]:
+    """The push check's rules for added text, on text that will be public (release notes): kinds only, no values."""
+    found = [name for name, rule in prepush_check.TEXT_RULES if rule.search(text)]
+    if any(not prepush_check.OK_EMAIL.fullmatch(m.group(0)) for m in prepush_check.EMAIL.finditer(text)):
+        found.append("email address")
+    for path in (prepush_check.WORDS_FILE, PUBLIC_WORDS):
+        words = prepush_check.private_words(path)
+        if words is not None and words.search(text):
+            found.append(f"a word from tools/{path.name}")
+    return found
+
+
+def tag_commit(cfg: dict, tag: str) -> str | None:
+    """The commit an existing tag points to, or None if there's no such tag."""
+    ref = send(cfg, "GET", f"/repos/{cfg['repo']}/git/ref/tags/{urllib.parse.quote(tag)}", missing_ok=True)
+    if not ref:
+        return None
+    obj = ref["object"]
+    while obj["type"] == "tag":  # an annotated tag: follow it to its commit
+        obj = send(cfg, "GET", f"/repos/{cfg['repo']}/git/tags/{obj['sha']}")["object"]
+    return obj["sha"]
+
+
+def release(cfg: dict, tag: str, dry_run: bool) -> None:
+    m = re.fullmatch(r"v(\d+\.\d+\.\d+)", tag)
+    if not m:
+        raise SystemExit(f"{tag}: a release tag looks like v1.0.0")
+    version = m.group(1)
+    makefile = (FORK / "SwitchThemesNX" / "Makefile").read_text(encoding="utf-8")
+    want = re.search(r"^APP_VERSION\s*:=\s*(\S+)", makefile, re.M)
+    if not want or want.group(1) != version:
+        raise SystemExit(f"{tag} isn't the fork's APP_VERSION ({want.group(1) if want else 'none'})")
+
+    # the build: main's head, pushed, fetched and checked
+    head = git("rev-parse", "main")
+    pushed = api(cfg, f"/repos/{cfg['repo']}/branches/main")["commit"]["sha"]
+    if pushed != head:
+        raise SystemExit(f"main ({head[:12]}) isn't what GitHub has ({pushed[:12]}): `make installer-push` first")
+    latest = json.loads((OUT / "latest.json").read_text(encoding="utf-8")) if (OUT / "latest.json").exists() else {}
+    if latest.get("sha") != head:
+        raise SystemExit(f"build/installer/Clearpane.nro isn't main's build ({head[:12]}): `make installer-build`")
+    nro = (OUT / "Clearpane.nro").read_bytes()
+    digest = hashlib.sha256(nro).hexdigest()
+    if digest != latest.get("sha256"):
+        raise SystemExit("build/installer/Clearpane.nro changed since it was fetched: `make installer-build` again")
+    check = subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "nro_check.py"), str(OUT / "Clearpane.nro")],
+                           capture_output=True, text=True)
+    if check.returncode != 0:
+        print(check.stdout.strip())
+        raise SystemExit("nro_check.py found a mismatch: nothing released")
+
+    # the notes: they become public, so the push check's text rules and both word lists apply
+    notes_file = NOTES / f"{tag}.md"
+    if not notes_file.exists():
+        raise SystemExit(f"no release notes: write {notes_file.relative_to(ROOT).as_posix()} first")
+    notes = notes_file.read_text(encoding="utf-8-sig").replace("\r\n", "\n").strip() + "\n"
+    found = text_findings(notes)
+    if found:
+        raise SystemExit(f"{notes_file.relative_to(ROOT).as_posix()}: {', '.join(found)} (values not shown); "
+                         "nothing released")
+
+    folder = RELEASES / tag
+    folder.mkdir(parents=True, exist_ok=True)
+    sums = f"{digest}  Clearpane.nro\n".encode()
+    files = {"Clearpane.nro": nro, "SHA256SUMS.txt": sums}
+    for name, data in files.items():
+        (folder / name).write_bytes(data)
+    (folder / "notes.md").write_bytes(notes.encode())
+    print(f"{tag}: commit {head[:12]}, Clearpane.nro {len(nro):,} bytes sha256 {digest}")
+    print(f"files in build/release/{tag}/: Clearpane.nro, SHA256SUMS.txt, notes.md ({len(notes):,} characters)")
+
+    # GitHub: the tag must be free or on this commit, and a release for it must still be a draft
+    on = tag_commit(cfg, tag)
+    if on and on != head:
+        raise SystemExit(f"tag {tag} already exists on {on[:12]}, not {head[:12]}: nothing released")
+    existing = next((r for r in api(cfg, f"/repos/{cfg['repo']}/releases?per_page=100") if r["tag_name"] == tag), None)
+    if existing and not existing["draft"]:
+        raise SystemExit(f"{tag} is already published ({existing['html_url']}): nothing changed")
+    fields = {"tag_name": tag, "target_commitish": head, "name": f"Clearpane {version}", "body": notes,
+              "draft": True, "prerelease": False}
+    if dry_run:
+        print(f"dry run: would {'update the draft' if existing else 'create a draft'} {fields['name']!r} for {tag} "
+              f"on {head[:12]} and upload {', '.join(files)}; nothing sent")
+        return
+    if existing:
+        rel = send(cfg, "PATCH", f"/repos/{cfg['repo']}/releases/{existing['id']}", fields)
+    else:
+        rel = send(cfg, "POST", f"/repos/{cfg['repo']}/releases", fields)
+    if not rel.get("draft"):
+        raise SystemExit(f"GitHub didn't keep {tag} a draft: {rel.get('html_url')}")
+    upload = rel["upload_url"].split("{")[0]
+    for name, data in files.items():
+        for a in rel.get("assets", []):
+            if a["name"] == name:
+                send(cfg, "DELETE", f"/repos/{cfg['repo']}/releases/assets/{a['id']}")
+        asset = send(cfg, "POST", f"{upload}?name={urllib.parse.quote(name)}", data,
+                     content_type="application/octet-stream")
+        if asset.get("size") != len(data):
+            raise SystemExit(f"{name}: GitHub has {asset.get('size')} bytes, not {len(data)}")
+        if asset.get("digest") and asset["digest"] != "sha256:" + hashlib.sha256(data).hexdigest():
+            raise SystemExit(f"{name}: GitHub's SHA-256 differs from the file's")
+        print(f"  uploaded {name} ({len(data):,} bytes)")
+    print(f"draft release {tag} ({'updated' if existing else 'new'}): {rel['html_url']}")
+    print("Not published: open it on GitHub, read it, and press Publish release yourself.")
+
+
 def main() -> None:
     args = sys.argv[1:]
-    if not args or args[0] not in ("whoami", "setup", "push", "wait", "fetch"):
+    if not args or args[0] not in ("whoami", "setup", "push", "wait", "fetch", "release"):
         raise SystemExit(__doc__)
     cfg = config()
+    if args[0] == "release":
+        tags = [a for a in args[1:] if not a.startswith("--")]
+        if len(tags) != 1:
+            raise SystemExit("usage: github_ci.py release TAG [--dry-run]")
+        release(cfg, tags[0], "--dry-run" in args)
+        return
     sha = args[1] if len(args) > 1 else None
     if args[0] in ("wait", "fetch") and not sha:
         sha = git("rev-parse", "main")
