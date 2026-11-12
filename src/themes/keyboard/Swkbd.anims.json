@@ -1,0 +1,6 @@
+{
+  "_about": "Animation keys for the software keyboard's Swkbd.szs (see scripts/anim_patch.py). The character counter (SwkbdCounter N_Root, white text at pane alpha 100 = 39%) is drawn at 60% like the design's secondary text (#EBEBF5 at 60%, Swkbd.json + Swkbd.parts.json PaneAlpha 153): SwkbdCounter_Limit keys N_Root's alpha 100 -> 255 (at the limit), so its 100 keys become 153 and the limit's 255 stays.",
+  "Tracks": [
+    { "anim": "anim/SwkbdCounter_Limit.bflan", "pane": "N_Root", "tag": "FLVC", "target": 16, "value": [153, 153, 255] }
+  ]
+}

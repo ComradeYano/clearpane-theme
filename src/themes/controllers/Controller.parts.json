@@ -1,0 +1,17 @@
+{
+  "_comment": "Controller.szs part-instance user-data overrides cleared (prt_patch.py), so the part layouts' styling (palette off, white text, card, radius) shows: the main screen's rows set their text to the accent cyan per instance; the help pages' square page buttons and the Find screen's help button override their whole button.",
+  "ClearUserData": [
+    { "Layout": "CtrlDCntInfo", "Instances": ["L_BtnReset", "L_BtnFind", "L_BtnRegist", "L_BtnClose"], "Panes": ["T_00"] },
+    { "Layout": "CtrlDCntFindCtrl", "Instances": ["L_BtnHelp"], "Panes": ["P_BtnBase", "P_BtnBaseInv", "P_Pict", "T_00", "P_BtnLine"] },
+    { "Layout": "CtrlDCntHelpBlueTooth", "Instances": ["L_Btn_00"], "Panes": ["P_BtnBase", "P_BtnBaseInv", "T_00", "P_BtnDecideKey", "P_BtnTouch", "P_BtnLine", "N_BtnFocusKey"] },
+    { "Layout": "CtrlDCntHelpCharge", "Instances": ["L_Btn_00"], "Panes": ["P_BtnBase", "P_BtnBaseInv", "T_00", "P_BtnDecideKey", "P_BtnTouch", "P_BtnLine", "N_BtnFocusKey"] },
+    { "Layout": "CtrlDCntHelpCharge_Hoag", "Instances": ["L_Btn_00"], "Panes": ["P_BtnBase", "P_BtnBaseInv", "T_00", "P_BtnDecideKey", "P_BtnTouch", "P_BtnLine", "N_BtnFocusKey"] },
+    { "Layout": "CtrlDCntHelpKeyRemapping", "Instances": ["L_Btn_00"], "Panes": ["P_BtnBase", "P_BtnBaseInv", "T_00", "P_BtnDecideKey", "P_BtnTouch", "P_BtnLine", "N_BtnFocusKey"] },
+    { "Layout": "CtrlDCntHelpRegistJoint", "Instances": ["L_Btn_00"], "Panes": ["P_BtnBase", "P_BtnBaseInv", "T_00", "P_BtnDecideKey", "P_BtnTouch", "P_BtnLine", "N_BtnFocusKey"] },
+    { "Layout": "CtrlDCntHelpRegistSync", "Instances": ["L_Btn_00"], "Panes": ["P_BtnBase", "P_BtnBaseInv", "T_00", "P_BtnDecideKey", "P_BtnTouch", "P_BtnLine", "N_BtnFocusKey"] },
+    { "Layout": "CtrlDCntHelpRegistUSB", "Instances": ["L_Btn_00"], "Panes": ["P_BtnBase", "P_BtnBaseInv", "T_00", "P_BtnDecideKey", "P_BtnTouch", "P_BtnLine", "N_BtnFocusKey"] },
+    { "Layout": "CtrlDCntHelpSync", "Instances": ["L_Btn_00"], "Panes": ["P_BtnBase", "P_BtnBaseInv", "T_00", "P_BtnDecideKey", "P_BtnTouch", "P_BtnLine", "N_BtnFocusKey"] },
+    { "Layout": "CtrlGuideStrap", "Instances": ["L_Btn_00"], "Panes": ["P_BtnBase", "P_BtnBaseInv", "T_00", "P_BtnDecideKey", "P_BtnTouch", "P_BtnLine", "N_BtnFocusKey"] },
+    { "Layout": "CtrlGuideStrapForPalma", "Instances": ["L_Btn_00"], "Panes": ["P_BtnBase", "P_BtnBaseInv", "T_00", "P_BtnDecideKey", "P_BtnTouch", "P_BtnLine", "N_BtnFocusKey"] }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "PatchName": "Clearpane Album common",
+  "AuthorName": "ComradeYano",
+  "ID": "clearpane_album_common_v1",
+  "TargetFirmware": 200000,
+  "_about": "Album (PhotoViewer applet 010000000000100D) lyt/common.szs: the same patch as the Controllers app's (src/themes/controllers/common.json, approved: the popup layouts are byte-identical) with two Album changes (design/proposals/AlbumDeletePopup.html, user 2026-11-10: 'make sure the opacity of the box matches our previously designed popups'): DBaseNml P_Base: the theme's popup glass, #2D3038 at 90% (user 2026-11-10: every popup at 90%; before that #30343A -> #292C35 at 92%, the colours the Controllers box showed on the console, near-opaque because the Album's popups sit over a bright photo); and the stacked three-button popup (DBtnVertical3: Post / Send to Smartphone choices) with its separator lines off. Two-button popups as in Controllers (common.parts.json). The grid's scroll indicator (ScrollIndicator L_ScrollIndicator, a 4 px white bar at 50%, x 1263-1267 from y 91; no animation moves it) moves 7 px right to x 1270-1274, so in delete mode it runs in the 16 px gap between the side panel (x 960-1264) and the screen edge instead of along the panel's right edge (seen on the console 2026-11-10).",
+  "Files": [
+    {
+      "FileName": "blyt/ScrollIndicator.bflyt",
+      "Patches": [
+        { "PaneName": "L_ScrollIndicator", "Position": { "X": 632, "Y": -8, "Z": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/FooterAll.bflyt",
+      "Patches": [
+        { "PaneName": "L_Line_00", "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_01", "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_02", "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Ctrl", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "N_Right", "Position": { "X": 640, "Y": 41, "Z": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/FooterBtn.bflyt",
+      "Patches": [
+        { "PaneName": "N_HeadPadding", "Size": { "X": 6, "Y": 6 } }
+      ]
+    },
+    {
+      "FileName": "blyt/Cursor3.bflyt",
+      "Patches": [
+        { "PaneName": "P_Grow", "Visible": false },
+        {
+          "PaneName": "P_Main",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_BorderColor0", "PropValues": ["0", "0", "0", "0"], "type": 2 },
+            { "PropName": "S_DropShadowColorSelect", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 }
+          ]
+        }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+      ]
+    },
+    {
+      "FileName": "blyt/DBaseNml.bflyt",
+      "Patches": [
+        {
+          "PaneName": "P_Base",
+          "ColorTL": "E638302D", "ColorTR": "E638302D", "ColorBL": "E638302D", "ColorBR": "E638302D",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["28"], "type": 2 },
+            { "PropName": "S_DropShadowColorSelect", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 }
+          ]
+        }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Base", "ForegroundColor": "00000000", "BackgroundColor": "FFFFFFFF" }
+      ]
+    },
+    {
+      "FileName": "blyt/DBtnNml1.bflyt",
+      "Patches": [
+        { "PaneName": "L_Line_00", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/DBtnNml2.bflyt",
+      "Patches": [
+        { "PaneName": "L_Line_00", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_01", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Btn_01", "Position": { "X": -130, "Y": -37, "Z": 0 } },
+        { "PaneName": "L_Btn_00", "Position": { "X": 130, "Y": -37, "Z": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/DBtnVertical3.bflyt",
+      "Patches": [
+        { "PaneName": "L_Line_00", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_01", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_02", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/BtnDialogNml.bflyt",
+      "Patches": [
+        { "PaneName": "N_Root", "Position": { "X": 0, "Y": 36, "Z": 0 } },
+        {
+          "PaneName": "P_BtnBase", "Size": { "X": 541.0909, "Y": 56.5714 },
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 }
+          ]
+        },
+        { "PaneName": "P_BtnFocusKeyInv", "Size": { "X": 541.0909, "Y": 56.5714 }, "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] },
+        { "PaneName": "P_BtnDecideKey", "Size": { "X": 541.0909, "Y": 56.5714 }, "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] },
+        { "PaneName": "P_BtnTouch", "Size": { "X": 541.0909, "Y": 56.5714 } },
+        { "PaneName": "N_BtnFocusKey", "Size": { "X": 541.0909, "Y": 56.5714 }, "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] },
+        { "PaneName": "B_Hit", "Size": { "X": 541.0909, "Y": 56.5714 } },
+        {
+          "PaneName": "T_00", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF",
+          "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
+        }
+      ],
+      "Materials": [
+        { "MaterialName": "P_BtnBase", "ForegroundColor": "001E1C1C", "BackgroundColor": "FF1E1C1C" }
+      ]
+    },
+    {
+      "FileName": "blyt/SystemAppletFader.bflyt",
+      "Patches": [
+        { "PaneName": "P_Base", "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ]
+    },
+    {
+      "FileName": "blyt/BgNml.bflyt",
+      "Patches": [
+        { "PaneName": "P_Bg_00", "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Bg_00",
+          "Refs": [ { "Name": "White1x1_180^r", "WrapS": 4, "WrapT": 4 } ],
+          "Transforms": [ { "Name": "White1x1_180^r", "ScaleX": 1, "ScaleY": 1 } ] }
+      ]
+    }
+  ]
+}

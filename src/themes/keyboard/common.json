@@ -1,0 +1,69 @@
+{
+  "PatchName": "Clearpane keyboard common",
+  "AuthorName": "ComradeYano",
+  "ID": "clearpane_keyboard_common_v1",
+  "TargetFirmware": 200000,
+  "Files": [
+    {
+      "FileName": "blyt/FooterAll.bflyt",
+      "Patches": [
+        { "PaneName": "L_Line_00", "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_01", "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_02", "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Ctrl", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/FooterBtn.bflyt",
+      "Patches": [
+        { "PaneName": "N_HeadPadding", "Size": { "X": 6, "Y": 6 } }
+      ]
+    },
+    {
+      "FileName": "blyt/SwkbdBalloon2.bflyt",
+      "Patches": [
+        { "PaneName": "P_BalloonBase", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] },
+        { "PaneName": "P_Tri", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_BalloonBase", "BackgroundColor": "FF524C47" },
+        { "MaterialName": "P_Tri", "BackgroundColor": "FF524C47" }
+      ]
+    },
+    {
+      "FileName": "blyt/SwkbdBtnBalloon2.bflyt",
+      "Patches": [
+        { "PaneName": "P_BtnBase", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnTouch", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnDecideKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "N_BtnFocusKey", "Scale": { "X": 0, "Y": 0 } }
+      ],
+      "Materials": [
+        { "MaterialName": "P_BtnBase", "BackgroundColor": "FFFF840A" }
+      ]
+    },
+    {
+      "FileName": "blyt/Cursor3.bflyt",
+      "Patches": [
+        { "PaneName": "P_Grow", "Visible": false },
+        { "PaneName": "P_Main", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+          { "PropName": "S_BorderColor0", "PropValues": ["0", "0", "0", "0"], "type": 2 },
+          { "PropName": "S_DropShadowColorSelect", "PropValues": ["0"], "type": 1 },
+          { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+      ]
+    }
+  ]
+}

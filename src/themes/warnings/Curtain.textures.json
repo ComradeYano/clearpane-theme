@@ -1,0 +1,6 @@
+{
+  "_about": "The VR screen's Close button as a filled rounded card (the overlay draws no S_RoundRadius): its outline texture OvlBtnFrame^s (81x26, a quarter of Nintendo's thin rounded frame, used only by CtnBtnNml's P_BtnFrame and P_BtnFrameBold, both 162x52 with mirror wrap and coordinates 0-2) is replaced by a quarter of a 162x52 rounded rectangle, radius 14 (scripts/masks.py: white, alpha = coverage, DXT5), 84x28 texels (a little over one per pixel). The tap plate P_BtnTouch (160x50) samples it too (Curtain.parts.json): radius about 13.8 x 13.5.",
+  "Textures": [
+    { "Replace": "OvlBtnFrame^s", "Width": 162, "Height": 52, "Radius": 14, "Texels": [84, 28] }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "_about": "Quick Settings footer: the overlay applet's own lyt/common.szs (its FooterAll/FooterBtn are byte-identical to the Album's). As the other applet footers: lines and console icon off, head spacer 6; the footer's grey/black background plates off too (FooterAll_BgType can show them; scale isn't animated), so nothing draws a band across the floating panel; hints 16 px up from stock (N_Right y 36 -> 52: centred y 668, 24 px above the panel's bottom edge) and 24 px right (x 640 -> 664): the overlay lays its footer out at the full screen width whatever MinBase N_Footer's size (round 1 on the console, 2026-11-10: hint ink ended at x ~1216 like on full screens), so the hints now end at x 1240, the rows' right edge. Round 6 (user: Back / OK sit further right than the rest): x 648, so OK ends at x 1224, in line with 'Off' (1225), the slider knob at full (1224) and the battery icon (about 1220). Round 7 (user: 'still not lined up with Off'): measured on the round 4 photo (scale from the known widths of Back and OK, 1.63 photo px per px), Off's ink ends 21 px left of where OK's did then, at about x 1219 (its box ends at 1225); x 643, so OK's ink ends at about 1219 too. Round 8: wrong model. The round 7 photo, measured against the panel's own edges, has Off's ink at x 1224 and OK's at 1243: the overlay sets N_Right's x itself (none of the x changes moved the hints) and fits the footer to MinBase N_Footer's width (round 1's 407 frame gave 1218, the stock 460 gave 1243), so the alignment is done there (MiniSet.json N_Footer 419.5). N_Right x back to stock 640; its y (raised 16 px) does work. This footer is the overlay's own, and only Quick Settings uses it (no other overlay layout has a footer frame: SleepMenu, Curtain, OverlayNotification, ZoomGuide, StartupMovie, WaitIcon, ControllerEffect checked 2026-11-10).",
+  "PatchName": "Clearpane Quick Settings footer",
+  "AuthorName": "ComradeYano",
+  "ID": "clearpane_quicksettings_footer_v1",
+  "TargetFirmware": 200000,
+  "Files": [
+    {
+      "FileName": "blyt/FooterAll.bflyt",
+      "Patches": [
+        { "PaneName": "L_Line_00", "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_01", "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_02", "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Ctrl", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "P_Bg_Black", "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "P_Bg_Gray", "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "N_Right", "Position": { "X": 640, "Y": 52, "Z": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/FooterBtn.bflyt",
+      "Patches": [
+        { "PaneName": "N_HeadPadding", "Size": { "X": 6, "Y": 6 } }
+      ]
+    }
+  ]
+}

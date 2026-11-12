@@ -1,0 +1,30 @@
+{
+  "_about": "POWER menu animations (see SleepMenu.json). Rows (MinBtnIcon, MinBtnNml): the focus anims' four-bar cursor track (L_Cursor: scale 0.5 <-> 1, alpha 0 <-> 255) drives the ring plate P_BtnTouch instead (scale held at 1), through the new group G_BtnFocus (P_BtnTouch + P_BtnBase, whose 0 <-> 220 track stays on the hidden P_BtnBase); the decide flash moves from the card P_BtnDecideKey (it would end at alpha 0 and hide the card) to the hidden P_BtnBase; the touch anims show the ring at full alpha instead of a 12.5% plate (it sits behind the 90% card). SlpBase_Sv (VR) nudges L_Line_00's y (122 -> 123): held at 420, where the dim layer sits.",
+  "Tracks": [
+    { "anim": "anim/MinBtnIcon_FocusKey.bflan",   "pane": "L_Cursor", "tag": "FLPA", "target": 6, "value": 1 },
+    { "anim": "anim/MinBtnIcon_FocusKey.bflan",   "pane": "L_Cursor", "tag": "FLPA", "target": 7, "value": 1 },
+    { "anim": "anim/MinBtnIcon_UnFocusKey.bflan", "pane": "L_Cursor", "tag": "FLPA", "target": 6, "value": 1 },
+    { "anim": "anim/MinBtnIcon_UnFocusKey.bflan", "pane": "L_Cursor", "tag": "FLPA", "target": 7, "value": 1 },
+    { "anim": "anim/MinBtnNml_FocusKey.bflan",    "pane": "L_Cursor", "tag": "FLPA", "target": 6, "value": 1 },
+    { "anim": "anim/MinBtnNml_FocusKey.bflan",    "pane": "L_Cursor", "tag": "FLPA", "target": 7, "value": 1 },
+    { "anim": "anim/MinBtnNml_UnFocusKey.bflan",  "pane": "L_Cursor", "tag": "FLPA", "target": 6, "value": 1 },
+    { "anim": "anim/MinBtnNml_UnFocusKey.bflan",  "pane": "L_Cursor", "tag": "FLPA", "target": 7, "value": 1 },
+
+    { "anim": "anim/MinBtnIcon_FocusTouch.bflan",   "pane": "P_BtnTouch", "tag": "FLVC", "target": 16, "value": [0, 0, 255] },
+    { "anim": "anim/MinBtnIcon_UnFocusTouch.bflan", "pane": "P_BtnTouch", "tag": "FLVC", "target": 16, "value": [255, 0] },
+    { "anim": "anim/MinBtnIcon_DecideTouch.bflan",  "pane": "P_BtnTouch", "tag": "FLVC", "target": 16, "value": [255, 255, 0] },
+    { "anim": "anim/MinBtnNml_FocusTouch.bflan",    "pane": "P_BtnTouch", "tag": "FLVC", "target": 16, "value": [0, 0, 255] },
+    { "anim": "anim/MinBtnNml_UnFocusTouch.bflan",  "pane": "P_BtnTouch", "tag": "FLVC", "target": 16, "value": [255, 0] },
+    { "anim": "anim/MinBtnNml_DecideTouch.bflan",   "pane": "P_BtnTouch", "tag": "FLVC", "target": 16, "value": [255, 255, 0] },
+
+    { "anim": "anim/SlpBase_Sv.bflan", "pane": "L_Line_00", "tag": "FLPA", "target": 1, "value": 420 }
+  ],
+  "Retarget": [
+    { "anim": "anim/MinBtnIcon_FocusKey.bflan",   "group": "G_BtnFocus", "rename": { "L_Cursor": "P_BtnTouch" } },
+    { "anim": "anim/MinBtnIcon_UnFocusKey.bflan", "group": "G_BtnFocus", "rename": { "L_Cursor": "P_BtnTouch" } },
+    { "anim": "anim/MinBtnIcon_DecideKey.bflan",  "rename": { "P_BtnDecideKey": "P_BtnBase" } },
+    { "anim": "anim/MinBtnNml_FocusKey.bflan",    "group": "G_BtnFocus", "rename": { "L_Cursor": "P_BtnTouch" } },
+    { "anim": "anim/MinBtnNml_UnFocusKey.bflan",  "group": "G_BtnFocus", "rename": { "L_Cursor": "P_BtnTouch" } },
+    { "anim": "anim/MinBtnNml_DecideKey.bflan",   "rename": { "P_BtnDecideKey": "P_BtnBase" } }
+  ]
+}

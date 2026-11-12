@@ -1,0 +1,65 @@
+{
+  "PatchName": "Clearpane applet footer",
+  "AuthorName": "ComradeYano",
+  "ID": "clearpane_applets_v1",
+  "TargetFirmware": 200000,
+  "Files": [
+    {
+      "FileName": "blyt/FooterAll.bflyt",
+      "Patches": [
+        { "PaneName": "L_Line_00", "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_01", "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_02", "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Ctrl", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "N_Right", "Position": { "X": 640, "Y": 41, "Z": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/FooterBtn.bflyt",
+      "Patches": [
+        { "PaneName": "N_HeadPadding", "Size": { "X": 6, "Y": 6 } }
+      ]
+    },
+    {
+      "FileName": "blyt/Cursor3.bflyt",
+      "Patches": [
+        { "PaneName": "P_Grow", "Visible": false },
+        {
+          "PaneName": "P_Main",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_BorderColor0", "PropValues": ["0", "0", "0", "0"], "type": 2 },
+            { "PropName": "S_DropShadowColorSelect", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 }
+          ]
+        }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+      ]
+    },
+    {
+      "FileName": "blyt/SystemAppletFader.bflyt",
+      "Patches": [
+        { "PaneName": "P_Base", "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ]
+    },
+    {
+      "FileName": "blyt/BgNml.bflyt",
+      "Patches": [
+        { "PaneName": "P_Bg_00", "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Bg_00",
+          "Refs": [ { "Name": "White1x1_180^r", "WrapS": 4, "WrapT": 4 } ],
+          "Transforms": [ { "Name": "White1x1_180^r", "ScaleX": 1, "ScaleY": 1 } ] }
+      ]
+    }
+  ]
+}

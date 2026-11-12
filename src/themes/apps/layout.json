@@ -1,0 +1,66 @@
+{
+  "PatchName": "Clearpane All Software",
+  "AuthorName": "ComradeYano",
+  "ID": "clearpane_apps_v1",
+  "TargetFirmware": 200000,
+  "Files": [
+    {
+      "FileName": "blyt/Cursor3.bflyt",
+      "Patches": [
+        { "PaneName": "P_Grow", "Visible": false },
+        {
+          "PaneName": "P_Main",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_BorderColor0", "PropValues": ["0", "0", "0", "0"], "type": 2 },
+            { "PropName": "S_DropShadowColorSelect", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 }
+          ]
+        }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+      ]
+    },
+    {
+      "FileName": "blyt/FlcBtnIconGame.bflyt",
+      "Patches": [
+        { "PaneName": "P_IconGame", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_Blank", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnBase", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnDecideKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnTouch", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_InnerCursor", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["12"], "type": 2 } ] },
+        { "PaneName": "N_BtnFocusKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["12"], "type": 2 } ] }
+      ]
+    },
+    {
+      "FileName": "blyt/FlcBalloon.bflyt",
+      "Patches": [
+        { "PaneName": "P_Line", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_Tip", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Line", "ForegroundColor": "001E1C1C", "BackgroundColor": "E91E1C1C" },
+        { "MaterialName": "P_Tip", "ForegroundColor": "001E1C1C", "BackgroundColor": "E91E1C1C" }
+      ]
+    },
+    {
+      "FileName": "blyt/BtnExpand.bflyt",
+      "Patches": [
+        { "PaneName": "P_Arw", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Arw", "ForegroundColor": "00F5EBEB", "BackgroundColor": "99F5EBEB" }
+      ]
+    },
+    {
+      "FileName": "blyt/LineHeader_Root.bflyt",
+      "Patches": [
+        { "PaneName": "P_Line", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
+      ]
+    }
+  ]
+}

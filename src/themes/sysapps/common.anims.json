@@ -1,0 +1,13 @@
+{
+  "_about": "Animation tracks to freeze in the system apps' common.szs (auth 1001, cabinet 1002, dataErase 1004, error 1005, netConnect 1006, starter 1012, maintenance 1015, Splay 1048; see scripts/anim_patch.py). Every track is optional: the archives don't all have every layout. BgNml (the background, the wallpaper gradient in common.json), BaseBg and the blur backdrop BaseBlurBg fade to / from alpha 0, letting the system theme's grey through (user 2026-11-11: no grey anywhere): held at 255 (BaseBlurBg_In stays stock, as in Controllers: the blur is made at run time). Dialog buttons (BtnDialogNml): the card P_BtnBase's focus fades held at 220, as in the approved Controllers / Album / HOME popups (common.parts.json also sets its pane alpha to 220, so every button shows its card from the start).",
+  "Tracks": [
+    { "anim": "anim/BgNml_In.bflan",    "pane": "N_Root",  "tag": "FLVC", "target": 16, "value": 255, "optional": true },
+    { "anim": "anim/BgNml_Out.bflan",   "pane": "N_Root",  "tag": "FLVC", "target": 16, "value": 255, "optional": true },
+    { "anim": "anim/BgNml_Color.bflan", "pane": "P_Bg_00", "tag": "FLVC", "target": 16, "value": 255, "optional": true },
+    { "anim": "anim/BaseBg_In.bflan",   "pane": "N_Root",  "tag": "FLVC", "target": 16, "value": 255, "optional": true },
+    { "anim": "anim/BaseBg_Out.bflan",  "pane": "N_Root",  "tag": "FLVC", "target": 16, "value": 255, "optional": true },
+    { "anim": "anim/BaseBlurBg_Out.bflan", "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255, "optional": true },
+    { "anim": "anim/BtnDialogNml_FocusKey.bflan",   "pane": "P_BtnBase", "tag": "FLVC", "target": 16, "value": 220, "optional": true },
+    { "anim": "anim/BtnDialogNml_UnFocusKey.bflan", "pane": "P_BtnBase", "tag": "FLVC", "target": 16, "value": 220, "optional": true }
+  ]
+}

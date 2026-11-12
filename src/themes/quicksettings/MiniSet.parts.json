@@ -1,0 +1,35 @@
+{
+  "_about": "Quick Settings, in-place edits before NxThemeTool. Panel MinBase P_Bg: pane alpha 240 (94%, stock) -> 255, so its vertex colours set the opacity (MiniSet.json); nothing animates P_Bg's alpha. Rounded shapes (round 3, the overlay draws no S_RoundRadius): MinBase's only texture-list entry (White1x1^r, used only by the VR-mode lines P_Line*) renamed to Grd8x64^r, the panel mask (MiniSet.textures.json; it fits in place), P_Bg pointed at P_LineU's material (the layout's only textured one; P_Bg's own has no texture), that material's wrap mirror, P_Bg's texture coordinates 0-2. Rows (MinBtnIcon, MinBtnCheck): their only texture-list entry White1x1^r renamed to Cursor_00^t, the card mask (used there by P_BtnTouch, P_BtnDecideKey, the hidden P_BtnBase, and MinBtnIcon's P_Pict, which the Sleep Mode instance overrides with its own icon material), ring plate and card wrap mirror and coordinates 0-2. Round 5: the 1 px edge pane P_BgEdgeNormal becomes a second panel layer (same material, coordinates, pane alpha 255; P_Bg stayed see-through on the console), and Airplane Mode's On / Off text draws from udsgr_40 (MinBtnCheck's other font) instead of udsgr_20.",
+  "PaneAlpha": [
+    { "Layout": "MinBase", "Pane": "P_Bg", "Alpha": 255 },
+    { "Layout": "MinBase", "Pane": "P_BgEdgeNormal", "Alpha": 255 }
+  ],
+  "TextFont": [
+    { "Layout": "MinBtnCheck", "Pane": "T_CheckOff", "Font": "udsgr_40" },
+    { "Layout": "MinBtnCheck", "Pane": "T_CheckOn", "Font": "udsgr_40" }
+  ],
+  "TexName": [
+    { "Layout": "MinBase", "Index": 0, "Name": "Grd8x64^r" },
+    { "Layout": "MinBtnIcon", "Index": 0, "Name": "Cursor_00^t" },
+    { "Layout": "MinBtnCheck", "Index": 0, "Name": "Cursor_00^t" }
+  ],
+  "PicMaterial": [
+    { "Layout": "MinBase", "Pane": "P_Bg", "Material": "P_LineU" },
+    { "Layout": "MinBase", "Pane": "P_BgEdgeNormal", "Material": "P_LineU" }
+  ],
+  "TexWrap": [
+    { "Layout": "MinBase", "Material": "P_LineU", "Ref": 0, "WrapS": 6, "WrapT": 6 },
+    { "Layout": "MinBtnIcon", "Material": "P_BtnTouch", "Ref": 0, "WrapS": 6, "WrapT": 6 },
+    { "Layout": "MinBtnIcon", "Material": "P_BtnDecideKey", "Ref": 0, "WrapS": 6, "WrapT": 6 },
+    { "Layout": "MinBtnCheck", "Material": "P_BtnTouch", "Ref": 0, "WrapS": 6, "WrapT": 6 },
+    { "Layout": "MinBtnCheck", "Material": "P_BtnDecideKey", "Ref": 0, "WrapS": 6, "WrapT": 6 }
+  ],
+  "PicCoords": [
+    { "Layout": "MinBase", "Pane": "P_Bg", "Coords": [0, 0, 2, 0, 0, 2, 2, 2] },
+    { "Layout": "MinBase", "Pane": "P_BgEdgeNormal", "Coords": [0, 0, 2, 0, 0, 2, 2, 2] },
+    { "Layout": "MinBtnIcon", "Pane": "P_BtnTouch", "Coords": [0, 0, 2, 0, 0, 2, 2, 2] },
+    { "Layout": "MinBtnIcon", "Pane": "P_BtnDecideKey", "Coords": [0, 0, 2, 0, 0, 2, 2, 2] },
+    { "Layout": "MinBtnCheck", "Pane": "P_BtnTouch", "Coords": [0, 0, 2, 0, 0, 2, 2, 2] },
+    { "Layout": "MinBtnCheck", "Pane": "P_BtnDecideKey", "Coords": [0, 0, 2, 0, 0, 2, 2, 2] }
+  ]
+}

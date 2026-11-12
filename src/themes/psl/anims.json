@@ -1,0 +1,9 @@
+{
+  "_about": "Animation tracks to freeze (see scripts/anim_patch.py). PslSelectSinglePlayer_In/Out fade the whole Player Select screen (N_Root, which also holds our background image exelixPSL) from / to alpha 0 and slide it 10 px, so the applet's own clear colour (the system theme's grey, light under Basic White) showed through when it opened or closed: the grey flash (user 2026-11-11). Alpha held at 255 and the slide at 0 (a slide alone would uncover a 10 px strip of that grey at the screen's edge).",
+  "Tracks": [
+    { "anim": "anim/PslSelectSinglePlayer_In.bflan",  "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/PslSelectSinglePlayer_In.bflan",  "pane": "N_Root", "tag": "FLPA", "target": 1,  "value": 0 },
+    { "anim": "anim/PslSelectSinglePlayer_Out.bflan", "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/PslSelectSinglePlayer_Out.bflan", "pane": "N_Root", "tag": "FLPA", "target": 1,  "value": 0 }
+  ]
+}

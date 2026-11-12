@@ -1,0 +1,9 @@
+{
+  "_about": "Animation tracks to freeze (see scripts/anim_patch.py). BaseBg_In/Out and BgNml_In/Out fade the background (our wallpaper) to alpha 0 when leaving or entering the screen, which lets the dark-grey clear colour flash between screens; held at 255.",
+  "Tracks": [
+    { "anim": "anim/BaseBg_In.bflan",  "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/BaseBg_Out.bflan", "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/BgNml_In.bflan",   "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/BgNml_Out.bflan",  "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 }
+  ]
+}

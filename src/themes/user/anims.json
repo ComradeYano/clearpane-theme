@@ -1,0 +1,16 @@
+{
+  "_about": "Animation tracks to freeze or retarget (see scripts/anim_patch.py). BaseBg_In/Out and BgNml_In/Out fade the background (our wallpaper) to alpha 0 when the User page opens or closes, which lets the dark-grey clear colour show; held at 255. TextH1_Icon moves the header title T_00 to x -510 next to the user icon and -570 without it; held at -538 (screen x 102, the design's title spot after the 48 px avatar). Retarget: as in Settings, the selected sidebar row's fill moves from P_Active (texture coordinates 0-2: a corner radius folds) to P_BtnBase through the added group G_ActiveFill, and the focus animations drive the hidden P_BtnDecideKey instead of P_BtnBase.",
+  "Tracks": [
+    { "anim": "anim/TextH1_Icon.bflan", "pane": "T_00", "tag": "FLPA", "target": 0, "value": -538 },
+    { "anim": "anim/BaseBg_In.bflan",  "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/BaseBg_Out.bflan", "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/BgNml_In.bflan",   "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/BgNml_Out.bflan",  "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 }
+  ],
+  "Retarget": [
+    { "anim": "anim/BtnNav_Root_Active.bflan",     "group": "G_ActiveFill", "rename": { "P_Active": "P_BtnBase" } },
+    { "anim": "anim/BtnNav_Root_Inactive.bflan",   "group": "G_ActiveFill", "rename": { "P_Active": "P_BtnBase" } },
+    { "anim": "anim/BtnNav_Root_FocusKey.bflan",   "rename": { "P_BtnBase": "P_BtnDecideKey" } },
+    { "anim": "anim/BtnNav_Root_UnFocusKey.bflan", "rename": { "P_BtnBase": "P_BtnDecideKey" } }
+  ]
+}

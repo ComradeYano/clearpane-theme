@@ -1,0 +1,105 @@
+diff --git a/NxThemeTool/Program.cs b/NxThemeTool/Program.cs
+index 51cfaf0..12032cc 100644
+--- a/NxThemeTool/Program.cs
++++ b/NxThemeTool/Program.cs
+@@ -173,6 +173,70 @@ else if (args[0] == "szs")
+ 
+     File.WriteAllBytes(output, res);
+ }
++else if (args[0] == "texrep")
++{
++    // Local addition (Clearpane theme): texrep <in.szs> <texture name>=<file.dds> [...] <out.szs>
++    NeedArgs(3);
++    var szs = SARCExt.SARC.Unpack(ManagedYaz0.Decompress(File.ReadAllBytes(args[1])));
++    var patcher = new SwitchThemes.Common.Patching.SzsPatcher(szs)
++    {
++        CompatFixes = SwitchThemes.Common.Patching.LayoutCompatibilityOption.DisableFixes
++    };
++    foreach (var pair in args.Skip(2).Take(args.Length - 3))
++    {
++        var eq = pair.IndexOf('=');
++        if (eq < 1)
++        {
++            Console.WriteLine($"Error [texrep]: expected <texture name>=<file.dds>, got {pair}");
++            return 1;
++        }
++        var name = pair.Substring(0, eq);
++        if (!patcher.ReplaceTexture(name, File.ReadAllBytes(pair.Substring(eq + 1))))
++        {
++            Console.WriteLine($"Error [texrep]: texture {name} not found, or the archive has no bntx with a 0x80-byte relocation table");
++            return 1;
++        }
++        Console.WriteLine($"replaced {name}");
++    }
++    patcher.FinalizeBntx();
++    File.WriteAllBytes(args.Last(), ManagedYaz0.Compress(SARCExt.SARC.Pack(szs).Item2));
++}
++else if (args[0] == "texname")
++{
++    // Local addition (Clearpane theme): texname <in.szs> <layout>:<index>=<texture name> [...] <out.szs>
++    // Renames entry <index> of a layout's texture list (txl1). BflytFile rewrites the section, so the new name
++    // may be longer than the old one; materials keep pointing at the same index.
++    NeedArgs(3);
++    var szs = SARCExt.SARC.Unpack(ManagedYaz0.Decompress(File.ReadAllBytes(args[1])));
++    foreach (var item in args.Skip(2).Take(args.Length - 3))
++    {
++        var colon = item.IndexOf(':');
++        var eq = item.IndexOf('=');
++        if (colon < 1 || eq < colon + 2 || eq == item.Length - 1 || !int.TryParse(item.Substring(colon + 1, eq - colon - 1), out var index))
++        {
++            Console.WriteLine($"Error [texname]: expected <layout>:<index>=<texture name>, got {item}");
++            return 1;
++        }
++        var key = $"blyt/{item.Substring(0, colon)}.bflyt";
++        if (!szs.Files.ContainsKey(key))
++        {
++            Console.WriteLine($"Error [texname]: {key} not in the archive");
++            return 1;
++        }
++        var bflyt = new SwitchThemes.Common.Bflyt.BflytFile(szs.Files[key]);
++        var tex = bflyt.Tex1;
++        if (tex == null || index < 0 || index >= tex.Textures.Count)
++        {
++            Console.WriteLine($"Error [texname]: {key} has no texture #{index}");
++            return 1;
++        }
++        var old = tex.Textures[index];
++        tex.Textures[index] = item.Substring(eq + 1);
++        szs.Files[key] = bflyt.SaveFile();
++        Console.WriteLine($"{key} texture #{index}: {old} -> {tex.Textures[index]}");
++    }
++    File.WriteAllBytes(args.Last(), ManagedYaz0.Compress(SARCExt.SARC.Pack(szs).Item2));
++}
+ else
+ {
+     Console.WriteLine("Invalid commandline.");
+@@ -218,6 +282,8 @@ void PrintHelp()
+     Console.WriteLine("  apply <nxtheme> <szs> <output>     Apply an nxthme file to one or more szs files. Szs must be the the path to the systemData folder of the theme installer.");
+     Console.WriteLine("  diff <source szs> <modified szs> <output json>     Produce a json diff from the two provided szs files.");
+     Console.WriteLine("  szs <target szs> [optional dds file] [optional json layout] <output szs>     Patch an szs file with the provided dds image and json layout.");
++    Console.WriteLine("  texrep <szs> <texture name>=<file.dds> [...] <output szs>     (local) Replace textures of the archive's bntx.");
++    Console.WriteLine("  texname <szs> <layout>:<index>=<texture name> [...] <output szs>     (local) Rename a layout's texture-list entry.");
+     Console.WriteLine("Extra:");
+     Console.WriteLine("  <nxtheme file>                     If the only specified argument is a valid nxtheme file it will be unpacked. This is a convenience feature which allows dragging nxtheme files on this binary to unpack them automatically.");
+     Console.WriteLine("Development:");
+diff --git a/SwitchThemesCommon/Patching/SzsPatcher.cs b/SwitchThemesCommon/Patching/SzsPatcher.cs
+index ca8ec91..531e20d 100644
+--- a/SwitchThemesCommon/Patching/SzsPatcher.cs
++++ b/SwitchThemesCommon/Patching/SzsPatcher.cs
+@@ -332,5 +332,16 @@ namespace SwitchThemes.Common.Patching
+             }
+             return true;
+         }
++
++        // Local addition (Clearpane theme, src/patches/nxthemetool-texrep.patch): replace one existing texture of
++        // the archive's bntx with a DDS (same path as the background and applet icons: QuickBntx.ReplaceTex),
++        // keeping its name, so layouts that list that name draw the new image. Call FinalizeBntx() afterwards.
++        public bool ReplaceTexture(string name, byte[] DDS)
++        {
++            if (bntx == null || bntx.Rlt.Length != 0x80 || bntx.FindTex(name) == null)
++                return false;
++            bntx.ReplaceTex(name, new Images.DDS(DDS));
++            return true;
++        }
+     }
+ }

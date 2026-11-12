@@ -1,0 +1,212 @@
+"""Patch the archives no theme part reaches: the applets' own footers and the software options menu.
+
+  User page (0100000000001013) and Player Select (0100000000001007): their own romfs:/lyt/common.szs draws
+  their bottom bar; the console installer only patches qlaunch's (for the home part). Patched like home's
+  common.json: footer lines and console icon at scale 0, hints raised 5 px with head spacer 6, cursor blue.
+  Software options (+ on a game; qlaunch 0100000000001000 lyt/Option.szs): the theme installer patches only
+  ResidentMenu/Entrance/Flaunch/Set/Notification. Patched per design/proposals/GameOptions.html (approved
+  2026-11-09; round 2 the same day): glass sheet over the system's blur, full-screen dim, header,
+  Settings-style sidebar rows (anims.json's retarget; parts.json clears the rows' own palette overrides),
+  hint pill.
+  Controllers (0100000000001003, lyt/Controller.szs + its own lyt/common.szs; NCA copied over USB with DBI and
+  found by scripts/find_ncas.ps1): per design/proposals/Controllers*.html (approved 2026-11-09 with changes):
+  glass sheet, white rows, filled dialog buttons, Find tiles, popup plate ending above its button.
+  Album (010000000000100D, lyt/PhotoViewer.szs + its own lyt/common.szs; NCA copied like Controllers'): the grid
+  per design/screens/Album.html (approved 2026-11-10), with the wallpaper baked in through NxThemeTool's local
+  "album" background template (src/patches/nxthemetool-album-template.patch): BACKGROUNDS passes its DDS. Delete
+  mode's side panel restyled too (design/proposals/AlbumDelete.html). Its common.szs gets the Controllers popup
+  patch (byte-identical layouts) with a near-opaque box (design/proposals/AlbumDeletePopup.html).
+  Quick Settings (hold HOME; the overlay applet 010000000000100C, lyt/MiniSet.szs + its own lyt/common.szs
+  footer; NCA copied like Controllers'): per design/proposals/QuickSettings.html (approved 2026-11-10):
+  floating glass panel, rounded focus ring, iOS-style sliders, footer lines and console icon off. The overlay
+  runs from boot: a new file loads after a restart. Its POWER menu (hold POWER; lyt/SleepMenu.szs) per
+  design/proposals/PowerMenu.html (approved 2026-11-10): rows as rounded glass cards with the blue ring, lines off,
+  a darker screen dim. Its pop-up notifications (lyt/OverlayNotification.szs) per design/proposals/Notification.html
+  (approved 2026-11-10): one floating glass card (#2D3038 at 90%, rounded with the archive's own quarter-circle
+  texture) for every pop-up, volume bar like the Quick Settings sliders. Its warning screens (lyt/Curtain.szs) per
+  design/proposals/CurtainLowBattery.html + CurtainVR.html (approved 2026-11-10): the battery's charge bar in the
+  tokens' red, the VR screen's Close button a rounded glass card (mask in place of its outline texture) with a blue
+  tap plate, its separator grey.
+  Every popup box (options sheet, Controllers sheet and popup, Album popup and delete panel, Quick Settings, POWER
+  menu cards, notifications) is #2D3038 at 90% (user, 2026-11-10).
+  Software keyboard (library applet 0100000000001008; NCA copied like Controllers'): per
+  design/proposals/Keyboard.html (approved 2026-11-11): glass panel, rounded keys (letters white 14%, function keys
+  6%, OK blue), blue ring, caret and input-mode label, secondary underline and counter, console icon off. Its four
+  key-set archives (Qwerty, Sign, Numeric, 50on) share one layout JSON (keyboard/Keys.json: the button layouts
+  they have in common; NxThemeTool skips files an archive doesn't have) with per-archive parts files
+  (keyboard/<archive>.parts.json: fill alphas, Sign's tab overrides).
+Every archive also gets the theme's tap plates (touch_patch.py), and every one outside the overlay the theme's blue
+for the system accent (accent_patch.py, as the theme parts; the overlay numbers its palette differently and is styled
+by hand). A `<layout stem>.parts.json` next to the layout
+JSON (`parts.json` for a `layout.json`) edits part instances first (prt_patch.py: overrides layout JSON can't
+reach); its "TexRename" entries (a longer texture-list name) go through NxThemeTool `texname` (same local patch)
+right after. A `<layout stem>.textures.json` replaces textures of the archive's bntx with generated masks
+(masks.py, then NxThemeTool `texrep`, a local addition: src/patches/nxthemetool-texrep.patch) before the layout
+JSON is applied. A `<archive stem>.parts.json` next to the layout JSON wins over both (one layout JSON shared by
+several archives, each with its own part-instance edits: the keyboard's key sets).
+
+  build/applets/<titleid>/romfs/lyt/<archive>   stock, from the console's NCA (`make applets-extract`)
+  build/applets/<titleid>/<archive stem>.prep.szs  stock + parts edits (only with a parts file)
+  build/applets/<titleid>/<archive stem>.texname.szs  + renamed texture-list entries (only with TexRename)
+  build/applets/<titleid>/<archive stem>.tex.szs   + replaced textures (only with a textures file; masks in tex-<stem>/)
+  build/applets/<titleid>/<archive>.json        layout JSON + generated tap plates (+ Anims)
+  build/anim/<titleid>-<archive stem>.json      generated animation patch (only with an anims JSON)
+  build/out/applets/<titleid>/<archive>         patched, what `make deploy-applets` uploads
+
+Usage: python -I scripts/build_applets.py
+"""
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import accent_patch  # noqa: E402
+import palette_lock  # noqa: E402
+import touch_patch  # noqa: E402
+from build_theme import ROOT, nx  # noqa: E402
+
+SRC = ROOT / "src" / "themes"
+OVERLAY = "010000000000100C"  # its accent controls take other slots (94 on the sliders and "On"): styled by hand, no accent_patch
+# (title ID, name, archive, layout JSON, anims JSON or None)
+TARGETS = [
+    ("0100000000001013", "User page", "common.szs", SRC / "applets" / "common.json", SRC / "applets" / "common.anims.json"),
+    ("0100000000001007", "Player Select", "common.szs", SRC / "applets" / "common.json", SRC / "applets" / "common.anims.json"),
+    # the User page's own settings archive (User Settings > Profile Settings ...; no theme part reaches it): the
+    # Settings part's component styles (ring, separators, hidden panel) + the header mark off as on the User page
+    ("0100000000001013", "User page settings", "Set.szs", SRC / "applets" / "Set.json", None),
+    ("0100000000001000", "Software options", "Option.szs", SRC / "options" / "layout.json", SRC / "options" / "anims.json"),
+    # the HOME Menu's other archives (no theme part reaches them; user 2026-11-11: no stock teal or grey anywhere): blue
+    # ring, accent, palette lock, tap plates, grey separators, header rule off, side panel glass tint, and the grey
+    # background (BgNml) as a four-corner gradient fitted to the wallpaper (the image can't go in: these archives
+    # have no texture to carry it), its fades held. SaveMove has no BgNml (no animation file).
+    ("0100000000001000", "Virtual Game Cards", "Vgc.szs", SRC / "extras" / "extras.json", SRC / "extras" / "extras.anims.json"),
+    ("0100000000001000", "Save data transfer", "SaveMove.szs", SRC / "extras" / "extras.json", None),
+    ("0100000000001000", "Data transfer", "DataTransfer.szs", SRC / "extras" / "extras.json", SRC / "extras" / "extras.anims.json"),
+    ("0100000000001000", "System transfer", "Migration.szs", SRC / "extras" / "extras.json", SRC / "extras" / "extras.anims.json"),
+    ("0100000000001000", "Interrupt screens", "Interrupt.szs", SRC / "extras" / "extras.json", SRC / "extras" / "extras.anims.json"),
+    ("0100000000001000", "Gift", "Gift.szs", SRC / "extras" / "extras.json", SRC / "extras" / "extras.anims.json"),
+    ("0100000000001000", "Licence", "Eula.szs", SRC / "extras" / "extras.json", SRC / "extras" / "extras.anims.json"),
+    ("0100000000001003", "Controllers", "Controller.szs", SRC / "controllers" / "Controller.json", None),
+    ("0100000000001003", "Controllers common", "common.szs", SRC / "controllers" / "common.json",
+     SRC / "controllers" / "common.anims.json"),
+    ("010000000000100D", "Album", "PhotoViewer.szs", SRC / "album" / "PhotoViewer.json",
+     SRC / "album" / "PhotoViewer.anims.json"),
+    ("010000000000100D", "Album common", "common.szs", SRC / "album" / "common.json", SRC / "album" / "common.anims.json"),
+    ("010000000000100C", "Quick Settings", "MiniSet.szs", SRC / "quicksettings" / "MiniSet.json",
+     SRC / "quicksettings" / "MiniSet.anims.json"),
+    ("010000000000100C", "Quick Settings common", "common.szs", SRC / "quicksettings" / "common.json", None),
+    ("010000000000100C", "POWER menu", "SleepMenu.szs", SRC / "powermenu" / "SleepMenu.json",
+     SRC / "powermenu" / "SleepMenu.anims.json"),
+    ("010000000000100C", "Notifications", "OverlayNotification.szs", SRC / "notifications" / "OverlayNotification.json",
+     SRC / "notifications" / "OverlayNotification.anims.json"),
+    ("010000000000100C", "Warnings", "Curtain.szs", SRC / "warnings" / "Curtain.json", None),
+    # mint -> the theme's blue (materials; animation keys from scripts/zoom_accent.py plan)
+    ("010000000000100C", "Zoom guide", "ZoomGuide.szs", SRC / "zoomguide" / "ZoomGuide.json",
+     SRC / "zoomguide" / "ZoomGuide.anims.json"),
+    # the other system apps (user 2026-11-11: "Yes, restyle them"): their own archives take the HOME Menu extras'
+    # passes (extras.json), their common.szs the approved popups, footer, ring, navy fader backdrop and the wallpaper
+    # gradient (sysapps/common.json; dialog, footer, fader and background layouts byte-identical to the Album's or the
+    # HOME Menu's); all fades held (optional tracks: not every archive has every layout)
+    *[(tid, f"{name} {arc}", f"{arc}.szs", SRC / "extras" / "extras.json",
+       SRC / "extras" / "extras.anims.json" if arc in ("Auth", "NetConnect", "Splay") else None)
+      for tid, name, arcs in (
+          ("0100000000001001", "Account sign-in", ("Auth",)),
+          ("0100000000001002", "amiibo settings", ("dataDelete", "entry", "initialize")),
+          ("0100000000001004", "Data management", ("DataErase",)),
+          ("0100000000001005", "Error screens", ("Error",)),
+          ("0100000000001006", "Network connection", ("NetConnect",)),
+          ("0100000000001015", "Maintenance", ("maintenance",)),
+          ("0100000000001048", "GameShare", ("Splay",)))
+      for arc in arcs],
+    *[(tid, f"{name} common", "common.szs", SRC / "sysapps" / "common.json", SRC / "sysapps" / "common.anims.json")
+      for tid, name in (("0100000000001001", "Account sign-in"), ("0100000000001002", "amiibo settings"),
+                        ("0100000000001004", "Data management"), ("0100000000001005", "Error screens"),
+                        ("0100000000001006", "Network connection"), ("0100000000001012", "First-time setup"),
+                        ("0100000000001015", "Maintenance"), ("0100000000001048", "GameShare"))],
+    ("0100000000001008", "Keyboard frame", "Swkbd.szs", SRC / "keyboard" / "Swkbd.json", SRC / "keyboard" / "Swkbd.anims.json"),
+    ("0100000000001008", "Keyboard keys", "Qwerty.szs", SRC / "keyboard" / "Keys.json", None),
+    ("0100000000001008", "Keyboard symbols", "Sign.szs", SRC / "keyboard" / "Keys.json", None),
+    ("0100000000001008", "Keyboard numbers", "Numeric.szs", SRC / "keyboard" / "Keys.json", None),
+    ("0100000000001008", "Keyboard kana", "50on.szs", SRC / "keyboard" / "Keys.json", None),
+    ("0100000000001008", "Keyboard common", "common.szs", SRC / "keyboard" / "common.json", None),
+]
+# background images baked in with NxThemeTool szs (needs a background template for the archive)
+BACKGROUNDS = {
+    ("010000000000100D", "PhotoViewer.szs"): ROOT / "build" / "bake" / "Album.dds",
+}
+
+
+def parts_path(src: Path, archive: str) -> Path:
+    """Part-instance edits for a layout JSON: <archive stem>.parts.json (a layout JSON shared by several archives),
+    else <stem>.parts.json, or parts.json next to a layout.json."""
+    per_archive = src.parent / f"{Path(archive).stem}.parts.json"
+    if per_archive.exists():
+        return per_archive
+    own = src.parent / f"{src.stem}.parts.json"
+    return own if own.exists() or src.stem != "layout" else src.parent / "parts.json"
+
+
+def stock_path(tid: str, archive: str) -> Path:
+    return ROOT / "build" / "applets" / tid / "romfs" / "lyt" / archive
+
+
+def out_path(tid: str, archive: str) -> Path:
+    return ROOT / "build" / "out" / "applets" / tid / archive
+
+
+def main() -> None:
+    for tid, name, archive, src, anims in TARGETS:
+        stock = stock_path(tid, archive)
+        if not stock.exists():
+            raise SystemExit(f"{stock.relative_to(ROOT)} missing: run `make applets-extract`")
+        layout = json.loads(src.read_text(encoding="utf-8"))
+        items = touch_patch.merge(layout, stock)
+        accent = accent_patch.merge(layout, stock) if tid != OVERLAY else []
+        if accent:
+            print(f"[{name}] accent: {len(accent)} panes -> the theme's blue")
+        lock = palette_lock.merge(layout, stock) if tid != OVERLAY else []
+        if lock:
+            print(f"[{name}] palette lock: {len(lock)} panes -> the theme's colours")
+        if anims:
+            import anim_patch  # lazy: anim_patch imports nx() from build_theme
+            anim_json = ROOT / "build" / "anim" / f"{tid}-{Path(archive).stem.lower()}.json"
+            print(f"[{name}] anims")
+            anim_patch.main(stock, anims, anim_json)
+            layout["Anims"] = json.loads(anim_json.read_text(encoding="utf-8"))["Anims"]
+        work = ROOT / "build" / "applets" / tid / f"{Path(archive).stem}.json"
+        work.write_text(json.dumps(layout, indent=2), encoding="utf-8")
+        base = stock
+        parts = parts_path(src, archive)
+        if parts.exists():
+            import prt_patch
+            base = ROOT / "build" / "applets" / tid / f"{Path(archive).stem}.prep.szs"
+            n = prt_patch.apply(stock, parts, base)
+            print(f"[{name}] part instances: {n} edits ({parts.relative_to(ROOT)})")
+            renames = json.loads(parts.read_text(encoding="utf-8")).get("TexRename", [])
+            if renames:
+                named = ROOT / "build" / "applets" / tid / f"{Path(archive).stem}.texname.szs"
+                nx("texname", str(base), *[f"{r['Layout']}:{r['Index']}={r['Name']}" for r in renames], str(named))
+                print(f"[{name}] texture lists: " + ", ".join(f"{r['Layout']} #{r['Index']} -> {r['Name']}" for r in renames))
+                base = named
+        textures = src.parent / f"{src.stem}.textures.json"
+        if textures.exists():
+            import masks
+            stem = Path(archive).stem
+            made = masks.build(textures, ROOT / "build" / "applets" / tid / f"tex-{stem}")
+            texed = ROOT / "build" / "applets" / tid / f"{stem}.tex.szs"
+            nx("texrep", str(base), *[f"{t}={p}" for t, p in made], str(texed))
+            print(f"[{name}] textures replaced: {', '.join(t for t, _ in made)} ({textures.relative_to(ROOT)})")
+            base = texed
+        out = out_path(tid, archive)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        bg = BACKGROUNDS.get((tid, archive))
+        if bg and not bg.exists():
+            raise SystemExit(f"{bg.relative_to(ROOT)} missing: run `make wallpapers`")
+        print(f"[{name}] tap plates: {len(items)}; patching {base.relative_to(ROOT)}"
+              + (f" + background {bg.relative_to(ROOT)}" if bg else ""))
+        nx("szs", str(base), *([str(bg)] if bg else []), str(work), str(out))
+        print(f"    {out.relative_to(ROOT)}  {out.stat().st_size} bytes")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,6 @@
+{
+  "_comment": "Dialog button card BtnDialogNml P_BtnBase: pane alpha 220 (86%, stock 0), so a button that hasn't had focus yet shows its card too (as the approved Controllers / Album popups; every system app's common.szs has BtnDialogNml).",
+  "PaneAlpha": [
+    { "Layout": "BtnDialogNml", "Pane": "P_BtnBase", "Alpha": 220 }
+  ]
+}

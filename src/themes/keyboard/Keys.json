@@ -1,0 +1,168 @@
+{
+  "PatchName": "Clearpane keyboard keys",
+  "AuthorName": "ComradeYano",
+  "ID": "clearpane_keyboard_keys_v1",
+  "TargetFirmware": 200000,
+  "Files": [
+    {
+      "FileName": "blyt/SwkbdBtn_Root.bflyt",
+      "Patches": [
+        { "PaneName": "P_BtnBase", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnFocus", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "P_BtnDecideKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnTouch", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "N_BtnFocusKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] }
+      ]
+    },
+    {
+      "FileName": "blyt/SwkbdBtnBS.bflyt",
+      "Patches": [
+        { "PaneName": "P_BtnBase", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+          { "PropName": "S_BorderColor0", "PropValues": ["0", "0", "0", "0"], "type": 2 },
+          { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnBaseInv", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "T_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "T_Key", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_Key", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_BtnDecideKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnTouch", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "N_BtnFocusKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] }
+      ]
+    },
+    {
+      "FileName": "blyt/SwkbdBtnEnter.bflyt",
+      "Patches": [
+        { "PaneName": "P_BtnBase_00", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+          { "PropName": "S_BorderColor0", "PropValues": ["0", "0", "0", "0"], "type": 2 },
+          { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnBase_01", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+          { "PropName": "S_BorderColor0", "PropValues": ["0", "0", "0", "0"], "type": 2 },
+          { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnBaseInv", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnFocus", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "T_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "T_01", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "T_Key_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "T_Key_01", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_BtnDecideKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnTouch", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "N_BtnFocusKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_BtnBase_00", "BackgroundColor": "FFFF840A" }
+      ]
+    },
+    {
+      "FileName": "blyt/SwkbdBtnOptNml.bflyt",
+      "Patches": [
+        { "PaneName": "P_BtnBase", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnFocus", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "P_Image", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "T_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "T_01", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "T_02", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_BtnDecideKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnTouch", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "N_BtnFocusKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] }
+      ]
+    },
+    {
+      "FileName": "blyt/SwkbdBtnOptCheck.bflyt",
+      "Patches": [
+        { "PaneName": "P_BtnBase", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnFocus", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "T_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "71", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_Active_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_BtnDecideKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnTouch", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "N_BtnFocusKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "T_00", "BackgroundColor": "FFFFA954" },
+        { "MaterialName": "P_Active_00", "BackgroundColor": "FFFF840A" }
+      ]
+    },
+    {
+      "FileName": "blyt/SwkbdBtnOptRpt.bflyt",
+      "Patches": [
+        { "PaneName": "P_BtnBase", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnFocus", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "P_Dummy", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "T_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "T_Key", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_Key", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_BtnDecideKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnTouch", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "N_BtnFocusKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] }
+      ]
+    },
+    {
+      "FileName": "blyt/SwkbdBtnShift.bflyt",
+      "Patches": [
+        { "PaneName": "P_BtnBase", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnFocus", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "P_GlowOn", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+          { "PropName": "S_BorderColor0", "PropValues": ["0", "0", "0", "0"], "type": 2 } ] },
+        { "PaneName": "P_ShiftOn", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_ShiftOff", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_BtnDecideKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "P_BtnTouch", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
+        { "PaneName": "N_BtnFocusKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_GlowOn", "BackgroundColor": "FFFF840A" }
+      ]
+    },
+    {
+      "FileName": "blyt/SwkbdBaseKeytopQwerty.bflyt",
+      "Patches": [
+        { "PaneName": "N_Line_00", "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "N_Line_01", "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "N_Line_02", "Scale": { "X": 0, "Y": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/Cursor3.bflyt",
+      "Patches": [
+        { "PaneName": "P_Grow", "Visible": false },
+        { "PaneName": "P_Main", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+          { "PropName": "S_BorderColor0", "PropValues": ["0", "0", "0", "0"], "type": 2 },
+          { "PropName": "S_DropShadowColorSelect", "PropValues": ["0"], "type": 1 },
+          { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+      ]
+    }
+  ]
+}

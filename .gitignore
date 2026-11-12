@@ -1,0 +1,12 @@
+# your console's files and everything built from them: never committed
+systemData/
+build/
+tools/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS clutter
+.DS_Store
+Thumbs.db

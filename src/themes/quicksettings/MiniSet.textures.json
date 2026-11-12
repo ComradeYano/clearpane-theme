@@ -1,0 +1,7 @@
+{
+  "_about": "Rounded shapes for Quick Settings (round 3): the overlay draws no S_RoundRadius, so the panel and the focused row's ring plate and card get mask textures (scripts/masks.py: a quarter of the shape, drawn with mirror wrap and texture coordinates 0-2, as the overlay's own slider knob). They replace the two textures only the four-bar row cursor (MinCursor, hidden in both row layouts) used: Grd8x64^r becomes the panel (428x688, radius 32; a 108x172 quarter = half resolution, edges about 2 px soft), Cursor_00^t the row card (380x70, radius 14, full resolution; the 388x78 ring plate uses it too, so its corners come out about 14.3 x 15.6 instead of 18: the 4 px ring is about 1 px thicker at the corners). MiniSet.parts.json renames the layouts' texture-list entries and wraps.",
+  "Textures": [
+    { "Replace": "Grd8x64^r", "Width": 428, "Height": 688, "Radius": 32, "Texels": [108, 172] },
+    { "Replace": "Cursor_00^t", "Width": 380, "Height": 70, "Radius": 14, "Texels": [192, 36] }
+  ]
+}

@@ -1,0 +1,23 @@
+diff --git a/SwitchThemesCommon/Layouts/PatchTemplate.cs b/SwitchThemesCommon/Layouts/PatchTemplate.cs
+index d27a086..d0e7e0e 100644
+--- a/SwitchThemesCommon/Layouts/PatchTemplate.cs
++++ b/SwitchThemesCommon/Layouts/PatchTemplate.cs
+@@ -204,6 +204,18 @@ namespace SwitchThemes.Common
+ 				SecondaryTexReplace = "White1x1^r",
+ 				NXThemeName = CommonInfo.PartPlayerSelect,
+ 			},
++		//Album (Clearpane theme, local): not an NXTheme part; lets `NxThemeTool szs` bake a background into the
++		//PhotoViewer applet's grid. NavBg_03^d is only used by BgNav_Root there, which falls back to White1x1^r.
++			new PatchTemplate() { TemplateName = "album" , SzsName = "PhotoViewer.szs", TitleId = "010000000000100D", FirmName = "all firmwares",
++				FnameIdentifier = new string[] { @"blyt/PvrVwrMain.bflyt", @"blyt/BgNml.bflyt" },
++				FnameNotIdentifier = new string[] { } ,
++				MainLayoutName = @"blyt/BgNml.bflyt",
++				MaintextureName = "NavBg_03^d",
++				PatchIdentifier = "exelixPVR",
++				targetPanels = new string[] { "P_Bg_00" },
++				SecondaryTexReplace = "White1x1^r",
++				NXThemeName = "album",
++			},
+ 		};
+ 	}
+ 

@@ -1,0 +1,37 @@
+{
+  "PatchName": "Clearpane user settings",
+  "AuthorName": "ComradeYano",
+  "ID": "clearpane_usersettings_v1",
+  "TargetFirmware": 200000,
+  "Files": [
+    {
+      "FileName": "blyt/Cursor3.bflyt",
+      "Patches": [
+        { "PaneName": "P_Grow", "Visible": false },
+        { "PaneName": "P_Main", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+          { "PropName": "S_BorderColor0", "PropValues": ["0", "0", "0", "0"], "type": 2 },
+          { "PropName": "S_DropShadowColorSelect", "PropValues": ["0"], "type": 1 },
+          { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+      ]
+    },
+    {
+      "FileName": "blyt/BgNav_Root.bflyt",
+      "Patches": [ { "PaneName": "P_NavBg", "Visible": false, "Scale": { "X": 0, "Y": 0 } } ]
+    },
+    {
+      "FileName": "blyt/Line_Root.bflyt",
+      "Patches": [ { "PaneName": "P_Line", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] } ],
+      "Materials": [ { "MaterialName": "P_Line", "ForegroundColor": "00AAA4A4", "BackgroundColor": "FFAAA4A4" } ]
+    },
+    {
+      "FileName": "blyt/TextH2.bflyt",
+      "Patches": [ { "PaneName": "P_Mark", "Visible": false, "Scale": { "X": 0, "Y": 0 } } ]
+    }
+  ]
+}

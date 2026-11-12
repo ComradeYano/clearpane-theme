@@ -1,0 +1,11 @@
+{
+  "_comment": "scripts/prt_patch.py, run by build_applets.py before NxThemeTool: OptNav's rows and separators override the part layouts' user data with stock palette slots (grey square fill, cyan text); cleared so BtnNav_Root / Line_Root as patched in layout.json apply. LinePlate's line (every content list's separators) likewise. Left-list separators 296 px wide (840 x 0.352381) like the fills' inner text column.",
+  "ClearUserData": [
+    { "Layout": "OptNav", "Instances": ["L_Other", "L_Update", "L_Delete", "L_Story", "L_Point"], "Panes": ["P_BtnBase", "P_Active", "T_00"] },
+    { "Layout": "OptNav", "Instances": ["L_Line_00", "L_Line_01"], "Panes": ["P_Line"] },
+    { "Layout": "LinePlate", "Instances": ["L_Line"], "Panes": ["P_Line"] }
+  ],
+  "Magnify": [
+    { "Layout": "OptNav", "Instances": ["L_Line_00", "L_Line_01"], "X": 0.352381, "Y": 1.0 }
+  ]
+}

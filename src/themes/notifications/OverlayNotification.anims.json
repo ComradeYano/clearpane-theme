@@ -1,0 +1,25 @@
+{
+  "_about": "Pop-up notification animations (see OverlayNotification.json). OvnBaseNml_BaseSize sets the frame for its three states (frames 0-1: 420 wide, 1-2: 328 wide, 2: online-play invite): the middle piece P_LineU spans the card minus both corners (stock: the top line, 421 / 329), the bottom-left corner P_LineD stays 29 wide (stock: the bottom line), the bottom-right corner P_Base stays 29 wide with its centre 14.5 px inside the right edge (stock: the base's centre and width, 210/163/180 and 420/330/364); P_LineR's own keys (92 / 0, the right edge) are kept, its holder moves 29 left. OvnBaseNml_Style: the holder keys follow (N_LineRSvPos 299; the VR state's 1-2 px holder nudges zeroed so the pieces stay joined). Volume bar: OvnVolume_Pict's fill colour keys (material white RGB) keep the muted grey 150 for frames 0-1 and use #0A84FF after. Friend online lamp: OvnFriend_Attention's colour keys end on #30D158 instead of #00FF00.",
+  "Tracks": [
+    { "anim": "anim/OvnBaseNml_BaseSize.bflan", "pane": "P_LineU", "tag": "FLPA", "target": 8, "value": [362, 362, 270, 270, 362] },
+    { "anim": "anim/OvnBaseNml_BaseSize.bflan", "pane": "P_LineD", "tag": "FLPA", "target": 8, "value": 29 },
+    { "anim": "anim/OvnBaseNml_BaseSize.bflan", "pane": "P_Base",  "tag": "FLPA", "target": 0, "value": [405.5, 405.5, 313.5, 313.5, 405.5] },
+    { "anim": "anim/OvnBaseNml_BaseSize.bflan", "pane": "P_Base",  "tag": "FLPA", "target": 8, "value": 29 },
+
+    { "anim": "anim/OvnBaseNml_Style.bflan", "pane": "N_LineRSvPos", "tag": "FLPA", "target": 0, "value": 299 },
+    { "anim": "anim/OvnBaseNml_Style.bflan", "pane": "N_LineLSvPos", "tag": "FLPA", "target": 0, "value": 0 },
+    { "anim": "anim/OvnBaseNml_Style.bflan", "pane": "N_LineUSvPos", "tag": "FLPA", "target": 0, "value": 0 },
+    { "anim": "anim/OvnBaseNml_Style.bflan", "pane": "N_LineDSvPos", "tag": "FLPA", "target": 0, "value": 0 },
+
+    { "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterL", "tag": "FLMC", "target": 4, "value": [150, 150, 10] },
+    { "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterL", "tag": "FLMC", "target": 5, "value": [150, 150, 132] },
+    { "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterL", "tag": "FLMC", "target": 6, "value": [150, 150, 255] },
+    { "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterR", "tag": "FLMC", "target": 4, "value": [150, 150, 10] },
+    { "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterR", "tag": "FLMC", "target": 5, "value": [150, 150, 132] },
+    { "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterR", "tag": "FLMC", "target": 6, "value": [150, 150, 255] },
+
+    { "anim": "anim/OvnFriend_Attention.bflan", "kind": "mat", "pane": "P_OnlineLamp", "tag": "FLMC", "target": 4, "value": [173, 48] },
+    { "anim": "anim/OvnFriend_Attention.bflan", "kind": "mat", "pane": "P_OnlineLamp", "tag": "FLMC", "target": 5, "value": [173, 209] },
+    { "anim": "anim/OvnFriend_Attention.bflan", "kind": "mat", "pane": "P_OnlineLamp", "tag": "FLMC", "target": 6, "value": [173, 88] }
+  ]
+}

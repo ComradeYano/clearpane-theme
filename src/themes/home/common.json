@@ -1,0 +1,190 @@
+{
+  "PatchName": "Clearpane common",
+  "AuthorName": "ComradeYano",
+  "ID": "clearpane_common_v1",
+  "TargetFirmware": 200000,
+  "Files": [
+    {
+      "FileName": "blyt/FooterAll.bflyt",
+      "Patches": [
+        { "PaneName": "L_Line_00", "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_01", "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_02", "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Ctrl", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "N_Right", "Position": { "X": 640, "Y": 41, "Z": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/FooterBtn.bflyt",
+      "Patches": [
+        { "PaneName": "N_HeadPadding", "Size": { "X": 6, "Y": 6 } }
+      ]
+    },
+    {
+      "FileName": "blyt/SystemColorFader.bflyt",
+      "Patches": [
+        { "PaneName": "P_Capture", "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ],
+      "Materials": [ { "MaterialName": "P_Capture", "ForegroundColor": "00481B10", "BackgroundColor": "FF481B10" } ]
+    },
+    {
+      "FileName": "blyt/SystemAppletFader.bflyt",
+      "Patches": [
+        { "PaneName": "P_Capture", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "P_Base", "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ],
+      "Materials": [ { "MaterialName": "P_Base", "ForegroundColor": "00481B10", "BackgroundColor": "FF481B10" } ]
+    },
+    {
+      "FileName": "blyt/BgNml.bflyt",
+      "Patches": [
+        { "PaneName": "P_Bg_00", "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ],
+      "Materials": [ { "MaterialName": "P_Bg_00", "ForegroundColor": "00481B10", "BackgroundColor": "FF481B10" } ]
+    },
+    {
+      "FileName": "blyt/Cursor3.bflyt",
+      "Patches": [
+        { "PaneName": "P_Grow", "Visible": false },
+        {
+          "PaneName": "P_Main",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_BorderColor0", "PropValues": ["0", "0", "0", "0"], "type": 2 },
+            { "PropName": "S_DropShadowColorSelect", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 }
+          ]
+        }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+      ]
+    },
+    {
+      "FileName": "blyt/DBaseNml.bflyt",
+      "Patches": [
+        {
+          "PaneName": "P_Base",
+          "ColorTL": "E638302D", "ColorTR": "E638302D", "ColorBL": "E638302D", "ColorBR": "E638302D",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["28"], "type": 2 },
+            { "PropName": "S_DropShadowColorSelect", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 }
+          ]
+        }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Base", "ForegroundColor": "00000000", "BackgroundColor": "FFFFFFFF" }
+      ]
+    },
+    {
+      "FileName": "blyt/DCntIconLauncherText.bflyt",
+      "Patches": [
+        {
+          "PaneName": "T_00", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF",
+          "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
+        }
+      ],
+      "Materials": [
+        { "MaterialName": "T_00", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" }
+      ]
+    },
+    {
+      "FileName": "blyt/DBtnNml1.bflyt",
+      "Patches": [
+        { "PaneName": "L_Line_00", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/DBtnNml2.bflyt",
+      "Patches": [
+        { "PaneName": "L_Line_00", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_01", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Btn_01", "Position": { "X": -135.5, "Y": -37, "Z": 0 } },
+        { "PaneName": "L_Btn_00", "Position": { "X": 135.5, "Y": -37, "Z": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/DBtnNml3.bflyt",
+      "Patches": [
+        { "PaneName": "L_Line_00", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_01", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_02", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Btn_00", "Position": { "X": 189.3, "Y": -37, "Z": 0 } },
+        { "PaneName": "L_Btn_01", "Position": { "X": -189.3, "Y": -37, "Z": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/DBtnVertical3.bflyt",
+      "Patches": [
+        { "PaneName": "L_Line_00", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_01", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_02", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/DBtnTop1Btm1.bflyt",
+      "Patches": [
+        { "PaneName": "L_Line_00", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_01", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/DBtnTop1Btm2.bflyt",
+      "Patches": [
+        { "PaneName": "L_Line_00", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_01", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_02", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Btn_01", "Position": { "X": -135.5, "Y": -109, "Z": 0 } },
+        { "PaneName": "L_Btn_00", "Position": { "X": 135.5, "Y": -109, "Z": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/DBtnTop1ExBtm1.bflyt",
+      "Patches": [
+        { "PaneName": "L_Line_01", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/DBtnTop1ExBtm2.bflyt",
+      "Patches": [
+        { "PaneName": "L_Line_01", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_02", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/BtnDialogNml.bflyt",
+      "Patches": [
+        { "PaneName": "N_Root", "Position": { "X": 0, "Y": 24, "Z": 0 } },
+        {
+          "PaneName": "P_BtnBase", "Size": { "X": 541.0909, "Y": 56.5714 },
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 }
+          ]
+        },
+        { "PaneName": "P_BtnFocusKeyInv", "Size": { "X": 541.0909, "Y": 56.5714 }, "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] },
+        { "PaneName": "P_BtnDecideKey", "Size": { "X": 541.0909, "Y": 56.5714 }, "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] },
+        { "PaneName": "P_BtnTouch", "Size": { "X": 541.0909, "Y": 56.5714 } },
+        { "PaneName": "N_BtnFocusKey", "Size": { "X": 541.0909, "Y": 56.5714 }, "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] },
+        { "PaneName": "B_Hit", "Size": { "X": 541.0909, "Y": 56.5714 } },
+        {
+          "PaneName": "T_00", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF",
+          "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
+        }
+      ],
+      "Materials": [
+        { "MaterialName": "P_BtnBase", "ForegroundColor": "001E1C1C", "BackgroundColor": "FF1E1C1C" }
+      ]
+    }
+  ]
+}

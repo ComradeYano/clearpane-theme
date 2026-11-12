@@ -1,0 +1,92 @@
+{
+  "_about": "POWER menu (hold POWER; overlay applet 010000000000100C lyt/SleepMenu.szs), per design/proposals/PowerMenu.html + PowerMenuOptions.html (approved 2026-11-10 with: 'make the overlay that dims the entire screen a bit dimmer. buttons are fine'). The app draws its full-screen dim itself (no pane for it), so a darker dim is an extra layer: the separator line L_Line_00 (MinLine, an untextured White1x1, drawn first in N_Btn, so behind every row; fades in with N_BtnSlp) scaled 4 x 1000 at y +420 = x -120..1400, y -140..860 over the screen, MinLine's colour black at 30% (every other line is hidden, so the shared material only shows there; SleepMenu.anims.json holds SlpBase_Sv's nudge of its y at 420). Rows (MinBtnIcon Sleep Mode, MinBtnNml Power Options / Restart / Turn Off / Close) are cards that are always shown: P_BtnDecideKey #2D3038 at 90% (pane alpha 230, SleepMenu.parts.json), radius 14 by the card mask (SleepMenu.textures.json; this overlay draws no S_RoundRadius); focus and touch show the ring plate P_BtnTouch (#0A84FF, 388x78, same mask) behind it, so the focused card takes a 10% blue tint; both pulled behind the text; the four-bar cursor and the stock focus plate hidden. Note T_AsidePwr #EBEBF5 60%, its glyph outline (material black) black.",
+  "PatchName": "Clearpane POWER menu",
+  "AuthorName": "ComradeYano",
+  "ID": "clearpane_powermenu_v1",
+  "TargetFirmware": 200000,
+  "Files": [
+    {
+      "FileName": "blyt/SlpBase.bflyt",
+      "Patches": [
+        { "PaneName": "L_Line_00", "Position": { "X": 0, "Y": 420, "Z": 0 }, "Scale": { "X": 4, "Y": 1000 } },
+        { "PaneName": "L_Line_01", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_02", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_03", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_04", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_05", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_06", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_07", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_08", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_09", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
+      ],
+      "Materials": [
+        { "MaterialName": "T_AsidePwr", "ForegroundColor": "00000000", "BackgroundColor": "99F5EBEB" }
+      ]
+    },
+    {
+      "FileName": "blyt/MinLine.bflyt",
+      "Patches": [],
+      "Materials": [
+        { "MaterialName": "White1x1", "ForegroundColor": "00000000", "BackgroundColor": "4D000000" }
+      ]
+    },
+    {
+      "FileName": "blyt/MinBtnIcon.bflyt",
+      "Patches": [
+        {
+          "PaneName": "P_BtnTouch", "Size": { "X": 388, "Y": 78 },
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["18"], "type": 2 }
+          ]
+        },
+        {
+          "PaneName": "P_BtnDecideKey",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 }
+          ]
+        },
+        { "PaneName": "P_BtnBase", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Cursor", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
+      ],
+      "Materials": [
+        { "MaterialName": "P_BtnTouch", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" },
+        { "MaterialName": "P_BtnDecideKey", "ForegroundColor": "0038302D", "BackgroundColor": "FF38302D" }
+      ],
+      "AddGroups": [
+        { "GroupName": "G_BtnFocus", "Panes": ["P_BtnTouch", "P_BtnBase"] }
+      ],
+      "PullFrontPanes": ["P_BtnDecideKey", "P_BtnTouch"]
+    },
+    {
+      "FileName": "blyt/MinBtnNml.bflyt",
+      "Patches": [
+        {
+          "PaneName": "P_BtnTouch", "Size": { "X": 388, "Y": 78 },
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["18"], "type": 2 }
+          ]
+        },
+        {
+          "PaneName": "P_BtnDecideKey",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 }
+          ]
+        },
+        { "PaneName": "P_BtnBase", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Cursor", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
+      ],
+      "Materials": [
+        { "MaterialName": "P_BtnTouch", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" },
+        { "MaterialName": "P_BtnDecideKey", "ForegroundColor": "0038302D", "BackgroundColor": "FF38302D" }
+      ],
+      "AddGroups": [
+        { "GroupName": "G_BtnFocus", "Panes": ["P_BtnTouch", "P_BtnBase"] }
+      ],
+      "PullFrontPanes": ["P_BtnDecideKey", "P_BtnTouch"]
+    }
+  ]
+}

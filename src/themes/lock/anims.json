@@ -1,0 +1,9 @@
+{
+  "_about": "Animation tracks to freeze. scripts/anim_patch.py sets every key of each track to `value` (slope 0) in the stock .bflan, then NxThemeTool diff turns the result into the layout's Anims. N_CntR (HOME resume button group + status bar) normally slides from x 180 to 0 when unlocking starts; frozen at 180, the buttons offset by -180 in layout.json stay centred in both states.",
+  "Tracks": [
+    { "anim": "anim/EntMain_LockHomeIn.bflan",  "pane": "N_CntR", "tag": "FLPA", "target": 0, "value": 180 },
+    { "anim": "anim/EntMain_LockHomeOut.bflan", "pane": "N_CntR", "tag": "FLPA", "target": 0, "value": 180 },
+    { "anim": "anim/EntMain_LockMainIn.bflan",  "pane": "N_CntR", "tag": "FLPA", "target": 0, "value": 180 },
+    { "anim": "anim/EntMain_LockMainOut.bflan", "pane": "N_CntR", "tag": "FLPA", "target": 0, "value": 180 }
+  ]
+}

@@ -1,0 +1,37 @@
+diff --git a/NxThemeTool/ThemeApply.cs b/NxThemeTool/ThemeApply.cs
+index 940443e..21d176c 100644
+--- a/NxThemeTool/ThemeApply.cs
++++ b/NxThemeTool/ThemeApply.cs
+@@ -120,20 +120,21 @@ namespace NxThemeTool
+                 {
+                     var texName = texture.NxThemeName;
+ 
+-                    if (Theme.Extra.ContainsKey(texName + ".dds"))
++                    // NxTheme stores icons under their bare name (no extension)
++                    if (!Theme.Extra.TryGetValue(texName, out var icon))
++                        continue;
++
++                    if (ImageUtil.DetectFormat(icon) != ImageFormat.Dds)
+                     {
+-                        if (!patcher.PatchAppletIcon2(Theme.Extra[texName + ".dds"], texture))
+-                        {                           
+-                            result.Err(texName, "Failed to patch texture.");
+-                        }
+-                        else
+-                        {
+-                            hasImage = true;
+-                        }
++                        result.Err(texName, "This tool can apply only DDS images");
+                     }
+-                    else if (Theme.Extra.ContainsKey(texName + ".png"))
++                    else if (!patcher.PatchAppletIcon2(icon, texture))
+                     {
+-                        result.Err(texName, "This tool can apply only DDS images");
++                        result.Err(texName, "Failed to patch texture.");
++                    }
++                    else
++                    {
++                        hasImage = true;
+                     }
+                 }
+             }

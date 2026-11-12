@@ -1,0 +1,12 @@
+{
+  "_about": "Animation tracks to freeze in qlaunch's common.szs (the HOME Menu's own dialogs; see scripts/anim_patch.py; build_theme.py merges the result into common.json's Anims, which both installers apply to common.szs). Dialog buttons (BtnDialogNml): the plate P_BtnBase is pane alpha 0 and only the focus fade raises it (0 -> 220 on focus, 220 -> 0 on unfocus); both held at 220 so every dialog button shows its #1C1C1E card at rest (86%) and the blue ring alone shows focus, as on the approved Controllers / Album popups (design/proposals/CloseSoftware.html, approved 2026-11-10).",
+  "_about2": "Round 2 (user 2026-11-10: the unselected button of a two-button dialog had no background until hovered): no focus fade plays on a button that never had focus, and layout patches can't set the card's own pane alpha (stock 0) through the installer. The disabled-state animation BtnDialogNml_Invalid (frame 0 = usable, 1 = disabled; most likely set on every button when a dialog opens) dims N_BtnCntF, an empty null pane; that track is held at 220 and renamed to P_BtnBase (already in the animation's group through its visibility track), so applying the usable state also shows the card. A disabled button still hides the card (the Invalid visibility track, stock).",
+  "Tracks": [
+    { "anim": "anim/BtnDialogNml_FocusKey.bflan",   "pane": "P_BtnBase", "tag": "FLVC", "target": 16, "value": 220 },
+    { "anim": "anim/BtnDialogNml_UnFocusKey.bflan", "pane": "P_BtnBase", "tag": "FLVC", "target": 16, "value": 220 },
+    { "anim": "anim/BtnDialogNml_Invalid.bflan",    "pane": "N_BtnCntF", "tag": "FLVC", "target": 16, "value": 220 }
+  ],
+  "Retarget": [
+    { "anim": "anim/BtnDialogNml_Invalid.bflan", "rename": { "N_BtnCntF": "P_BtnBase" } }
+  ]
+}

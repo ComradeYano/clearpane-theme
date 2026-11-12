@@ -1,0 +1,26 @@
+{
+  "_about": "In-place edits for the pop-up frame (see OverlayNotification.json). TexRename: the frame's only texture entry White1x1^r (used only by the four line panes) becomes Raund_32_00^d (R8 quarter circle, alpha = R), done by build_applets.py with NxThemeTool texname since the name is longer. Texture coordinates (TL, TR, BL, BR u,v): each corner maps the 32 texels over its 29 px width and 29 px of height, the rest of its height clamps to the texture's last (solid) row: TL 0..1 x 0..44/29, BL flipped vertically (43/29..0), TR flipped horizontally, BR both; the middle piece samples column 1.0 (solid, clamped) with v 0..86/29 clamped: the corners' vertical scale, so its top edge fades exactly like theirs (a simulation with mirrored v 0..2 left it half a pixel softer); it is 86 tall, its hard bottom edge stopping where the corners' bottom row is ~10%. Every material keeps the stock clamp (4,4). P_Base (bottom-right corner) draws with P_LineR's material (same texture, colour and clamp), its user data key S_Type renamed X_Type (with S_Type the overlay lets the screen through whatever the alpha) and its pane alpha 200 -> 255; the line panes' pane alpha 240 -> 255 (the 90% comes from the vertex colours).",
+  "TexRename": [
+    { "Layout": "OvnBaseNml", "Index": 0, "Name": "Raund_32_00^d" }
+  ],
+  "PaneAlpha": [
+    { "Layout": "OvnBaseNml", "Pane": "P_Base", "Alpha": 255 },
+    { "Layout": "OvnBaseNml", "Pane": "P_LineU", "Alpha": 255 },
+    { "Layout": "OvnBaseNml", "Pane": "P_LineD", "Alpha": 255 },
+    { "Layout": "OvnBaseNml", "Pane": "P_LineL", "Alpha": 255 },
+    { "Layout": "OvnBaseNml", "Pane": "P_LineR", "Alpha": 255 }
+  ],
+  "PicMaterial": [
+    { "Layout": "OvnBaseNml", "Pane": "P_Base", "Material": "P_LineR" }
+  ],
+  "PicCoords": [
+    { "Layout": "OvnBaseNml", "Pane": "P_LineL", "Coords": [0, 0, 1, 0, 0, 1.5172414, 1, 1.5172414] },
+    { "Layout": "OvnBaseNml", "Pane": "P_LineD", "Coords": [0, 1.4827586, 1, 1.4827586, 0, 0, 1, 0] },
+    { "Layout": "OvnBaseNml", "Pane": "P_LineR", "Coords": [1, 0, 0, 0, 1, 1.5172414, 0, 1.5172414] },
+    { "Layout": "OvnBaseNml", "Pane": "P_Base", "Coords": [1, 1.4827586, 0, 1.4827586, 1, 0, 0, 0] },
+    { "Layout": "OvnBaseNml", "Pane": "P_LineU", "Coords": [1, 0, 1, 0, 1, 2.9655172, 1, 2.9655172] }
+  ],
+  "UsdRename": [
+    { "Layout": "OvnBaseNml", "Pane": "P_Base", "Key": "S_Type", "NewKey": "X_Type" }
+  ]
+}

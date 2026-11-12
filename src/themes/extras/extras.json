@@ -1,0 +1,48 @@
+{
+  "PatchName": "Clearpane HOME Menu extras",
+  "AuthorName": "ComradeYano",
+  "ID": "clearpane_extras_v1",
+  "TargetFirmware": 200000,
+  "Files": [
+    {
+      "FileName": "blyt/Cursor3.bflyt",
+      "Patches": [
+        { "PaneName": "P_Grow", "Visible": false },
+        { "PaneName": "P_Main", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+          { "PropName": "S_BorderColor0", "PropValues": ["0", "0", "0", "0"], "type": 2 },
+          { "PropName": "S_DropShadowColorSelect", "PropValues": ["0"], "type": 1 },
+          { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+      ]
+    },
+    {
+      "FileName": "blyt/BgNml.bflyt",
+      "Patches": [
+        { "PaneName": "P_Bg_00",
+          "ColorTL": "FF130B00", "ColorTR": "FF350D22", "ColorBL": "FF973527", "ColorBR": "FF512900",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ]
+    },
+    {
+      "FileName": "blyt/BgNav_Root.bflyt",
+      "Patches": [ { "PaneName": "P_NavBg", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] } ],
+      "Materials": [ { "MaterialName": "P_NavBg", "ForegroundColor": "4C282424", "BackgroundColor": "4C282424" } ]
+    },
+    {
+      "FileName": "blyt/LineHeader_Root.bflyt",
+      "Patches": [ { "PaneName": "P_Line", "Visible": false, "Scale": { "X": 0, "Y": 0 } } ]
+    },
+    {
+      "FileName": "blyt/Line_Root.bflyt",
+      "Patches": [ { "PaneName": "P_Line", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] } ],
+      "Materials": [ { "MaterialName": "P_Line", "ForegroundColor": "00AAA4A4", "BackgroundColor": "FFAAA4A4" } ]
+    }
+  ]
+}

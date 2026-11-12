@@ -1,0 +1,36 @@
+# What the theme's public repository may hold (design/proposals/PublicRelease.md, section 5).
+# scripts/public_export.py copies exactly these from the theme project; scripts/prepush_check.py --allowlist refuses
+# any other path, in the whole history. Glob patterns on repository paths ("*" crosses folders); a line starting with
+# "!" takes paths out again. Documents come from public/ and land at the repository's root.
+
+# Documents
+README.md
+BUILDING.md
+LICENSE
+LICENSE-ART.md
+.gitignore
+public/allowlist.txt
+
+# The theme's sources
+src/themes/*.json
+src/patches/*.patch
+src/panedump/*.cs
+
+# The build pipeline (not the research tools that read the console's own content with its keys)
+Makefile
+scripts/*.py
+scripts/*.ps1
+!scripts/collect_applets.ps1
+!scripts/extract_*.ps1
+!scripts/find_*
+!scripts/proposal_assets.py
+
+# Design and art
+design/screens/*.html
+design/screens/README.md
+design/tokens.json
+design/installer/icon.html
+art/wallpaper.png
+art/source/make_walls.py
+fonts/Inter-SemiBold.ttf
+fonts/OFL.txt

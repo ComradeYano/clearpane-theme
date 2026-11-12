@@ -1,0 +1,48 @@
+{
+  "_about": "Quick Settings animations (see MiniSet.json). Rows: the focus anims (FocusKey/UnFocusKey) drove the four-bar cursor L_Cursor (scale 0.5 <-> 1, alpha) and the focus plate P_BtnBase (alpha 0 <-> 220); they now drive the ring plate P_BtnTouch (L_Cursor's track, its scale held at 1 so the plate isn't left at half size for the next tap) and the card P_BtnDecideKey (P_BtnBase's track) through the new group G_BtnFocus (MiniSet.json AddGroups). The decide flash (DecideKey) drove P_BtnDecideKey, now the hidden P_BtnBase (same group G_BtnKey). 'On' keeps its Invalid dimming step in #54A9FF (84,169,255 -> x 80/255). Knob: its touch anims' colour keys held white (they tinted it teal/grey). Knob ring: the Wait pulse (N_Root alpha 255 <-> 100, the second texture's scale 1 <-> 0.1) held at its first frame.",
+  "Tracks": [
+    { "anim": "anim/MinBtnIcon_FocusKey.bflan",    "pane": "L_Cursor", "tag": "FLPA", "target": 6, "value": 1 },
+    { "anim": "anim/MinBtnIcon_FocusKey.bflan",    "pane": "L_Cursor", "tag": "FLPA", "target": 7, "value": 1 },
+    { "anim": "anim/MinBtnIcon_UnFocusKey.bflan",  "pane": "L_Cursor", "tag": "FLPA", "target": 6, "value": 1 },
+    { "anim": "anim/MinBtnIcon_UnFocusKey.bflan",  "pane": "L_Cursor", "tag": "FLPA", "target": 7, "value": 1 },
+    { "anim": "anim/MinBtnCheck_FocusKey.bflan",   "pane": "L_Cursor", "tag": "FLPA", "target": 6, "value": 1 },
+    { "anim": "anim/MinBtnCheck_FocusKey.bflan",   "pane": "L_Cursor", "tag": "FLPA", "target": 7, "value": 1 },
+    { "anim": "anim/MinBtnCheck_UnFocusKey.bflan", "pane": "L_Cursor", "tag": "FLPA", "target": 6, "value": 1 },
+    { "anim": "anim/MinBtnCheck_UnFocusKey.bflan", "pane": "L_Cursor", "tag": "FLPA", "target": 7, "value": 1 },
+
+    { "anim": "anim/MinBtnCheck_Invalid.bflan", "kind": "mat", "pane": "T_CheckOn", "tag": "FLMC", "target": 4, "value": [84, 84, 26.4] },
+    { "anim": "anim/MinBtnCheck_Invalid.bflan", "kind": "mat", "pane": "T_CheckOn", "tag": "FLMC", "target": 5, "value": [169, 169, 53] },
+    { "anim": "anim/MinBtnCheck_Invalid.bflan", "kind": "mat", "pane": "T_CheckOn", "tag": "FLMC", "target": 6, "value": [255, 255, 80] },
+
+    { "anim": "anim/MinSliderBtn_FocusTouch.bflan",   "kind": "mat", "pane": "P_BtnBase", "tag": "FLMC", "target": 0, "value": 255 },
+    { "anim": "anim/MinSliderBtn_FocusTouch.bflan",   "kind": "mat", "pane": "P_BtnBase", "tag": "FLMC", "target": 1, "value": 255 },
+    { "anim": "anim/MinSliderBtn_FocusTouch.bflan",   "kind": "mat", "pane": "P_BtnBase", "tag": "FLMC", "target": 2, "value": 255 },
+    { "anim": "anim/MinSliderBtn_FocusTouch.bflan",   "kind": "mat", "pane": "P_BtnBase", "tag": "FLMC", "target": 4, "value": 255 },
+    { "anim": "anim/MinSliderBtn_FocusTouch.bflan",   "kind": "mat", "pane": "P_BtnBase", "tag": "FLMC", "target": 5, "value": 255 },
+    { "anim": "anim/MinSliderBtn_FocusTouch.bflan",   "kind": "mat", "pane": "P_BtnBase", "tag": "FLMC", "target": 6, "value": 255 },
+    { "anim": "anim/MinSliderBtn_UnFocusTouch.bflan", "kind": "mat", "pane": "P_BtnBase", "tag": "FLMC", "target": 0, "value": 255 },
+    { "anim": "anim/MinSliderBtn_UnFocusTouch.bflan", "kind": "mat", "pane": "P_BtnBase", "tag": "FLMC", "target": 1, "value": 255 },
+    { "anim": "anim/MinSliderBtn_UnFocusTouch.bflan", "kind": "mat", "pane": "P_BtnBase", "tag": "FLMC", "target": 2, "value": 255 },
+    { "anim": "anim/MinSliderBtn_UnFocusTouch.bflan", "kind": "mat", "pane": "P_BtnBase", "tag": "FLMC", "target": 4, "value": 255 },
+    { "anim": "anim/MinSliderBtn_UnFocusTouch.bflan", "kind": "mat", "pane": "P_BtnBase", "tag": "FLMC", "target": 5, "value": 255 },
+    { "anim": "anim/MinSliderBtn_UnFocusTouch.bflan", "kind": "mat", "pane": "P_BtnBase", "tag": "FLMC", "target": 6, "value": 255 },
+    { "anim": "anim/MinSliderBtn_DecideTouch.bflan",  "kind": "mat", "pane": "P_BtnBase", "tag": "FLMC", "target": 0, "value": 255 },
+    { "anim": "anim/MinSliderBtn_DecideTouch.bflan",  "kind": "mat", "pane": "P_BtnBase", "tag": "FLMC", "target": 1, "value": 255 },
+    { "anim": "anim/MinSliderBtn_DecideTouch.bflan",  "kind": "mat", "pane": "P_BtnBase", "tag": "FLMC", "target": 2, "value": 255 },
+    { "anim": "anim/MinSliderBtn_DecideTouch.bflan",  "kind": "mat", "pane": "P_BtnBase", "tag": "FLMC", "target": 4, "value": 255 },
+    { "anim": "anim/MinSliderBtn_DecideTouch.bflan",  "kind": "mat", "pane": "P_BtnBase", "tag": "FLMC", "target": 5, "value": 255 },
+    { "anim": "anim/MinSliderBtn_DecideTouch.bflan",  "kind": "mat", "pane": "P_BtnBase", "tag": "FLMC", "target": 6, "value": 255 },
+
+    { "anim": "anim/MinSliderCursor_Wait.bflan", "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/MinSliderCursor_Wait.bflan", "kind": "mat", "pane": "P_Cursor", "tag": "FLTS", "target": 3, "value": 1 },
+    { "anim": "anim/MinSliderCursor_Wait.bflan", "kind": "mat", "pane": "P_Cursor", "tag": "FLTS", "target": 4, "value": 1 }
+  ],
+  "Retarget": [
+    { "anim": "anim/MinBtnIcon_FocusKey.bflan",    "group": "G_BtnFocus", "rename": { "L_Cursor": "P_BtnTouch", "P_BtnBase": "P_BtnDecideKey" } },
+    { "anim": "anim/MinBtnIcon_UnFocusKey.bflan",  "group": "G_BtnFocus", "rename": { "L_Cursor": "P_BtnTouch", "P_BtnBase": "P_BtnDecideKey" } },
+    { "anim": "anim/MinBtnIcon_DecideKey.bflan",   "rename": { "P_BtnDecideKey": "P_BtnBase" } },
+    { "anim": "anim/MinBtnCheck_FocusKey.bflan",   "group": "G_BtnFocus", "rename": { "L_Cursor": "P_BtnTouch", "P_BtnBase": "P_BtnDecideKey" } },
+    { "anim": "anim/MinBtnCheck_UnFocusKey.bflan", "group": "G_BtnFocus", "rename": { "L_Cursor": "P_BtnTouch", "P_BtnBase": "P_BtnDecideKey" } },
+    { "anim": "anim/MinBtnCheck_DecideKey.bflan",  "rename": { "P_BtnDecideKey": "P_BtnBase" } }
+  ]
+}

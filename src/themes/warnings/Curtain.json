@@ -1,0 +1,34 @@
+{
+  "PatchName": "Clearpane warning screens",
+  "AuthorName": "ComradeYano",
+  "ID": "clearpane_warnings_v1",
+  "TargetFirmware": 200000,
+  "_about": "The overlay applet's warning screens (010000000000100C, lyt/Curtain.szs), per design/proposals/CurtainLowBattery.html + CurtainVR.html (approved 2026-11-10: \"Yes, build it\"; CurtainHighTemperature.html stays stock). Battery depleted (CtnCntLowBattery): the charge bar P_BatteryRest in the tokens' red #FF453A (stock #FF0000), Nintendo's battery outline as it is. VR exit (CtnCntTakeOff): the separator P_Line #545458 at 65% (material alpha A6; stock white). Close button (CtnBtnNml, only on the VR screen): its outline texture OvlBtnFrame^s (used only by this button) becomes a filled rounded-rect mask (Curtain.textures.json: 162x52, radius 14; the panes already sample it mirrored with coordinates 0-2), so P_BtnFrame is the card: material #2D3038, vertex alpha 230 (the theme's popup glass at 90%); the second frame P_BtnFrameBold (stock at alpha 100) hidden, its material #0974E0 for the tap plate: Curtain.parts.json points P_BtnTouch at it with coordinates 0-2, so the touch highlight (pane alpha 0 -> 80 on touch) is the same rounded shape in the theme's blue. Label white as stock (its material black stays black: the overlay outlines text in it). No focus ring: the stock button has none (every focus animation holds its cursor at alpha 0; touch only).",
+  "Files": [
+    {
+      "FileName": "blyt/CtnCntLowBattery.bflyt",
+      "Patches": [],
+      "Materials": [
+        { "MaterialName": "P_BatteryRest", "ForegroundColor": "00000000", "BackgroundColor": "FF3A45FF" }
+      ]
+    },
+    {
+      "FileName": "blyt/CtnBtnNml.bflyt",
+      "Patches": [
+        { "PaneName": "P_BtnFrame", "ColorTL": "E6FFFFFF", "ColorTR": "E6FFFFFF", "ColorBL": "E6FFFFFF", "ColorBR": "E6FFFFFF" },
+        { "PaneName": "P_BtnFrameBold", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
+      ],
+      "Materials": [
+        { "MaterialName": "P_BtnFrame", "ForegroundColor": "0038302D", "BackgroundColor": "FF38302D" },
+        { "MaterialName": "P_BtnFrameBold", "ForegroundColor": "00E07409", "BackgroundColor": "FFE07409" }
+      ]
+    },
+    {
+      "FileName": "blyt/CtnCntTakeOff.bflyt",
+      "Patches": [],
+      "Materials": [
+        { "MaterialName": "P_Line", "ForegroundColor": "00000000", "BackgroundColor": "A6585454" }
+      ]
+    }
+  ]
+}

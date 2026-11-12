@@ -1,0 +1,29 @@
+{
+  "PatchName": "Clearpane zoom guide",
+  "AuthorName": "ComradeYano",
+  "ID": "clearpane_zoomguide_v1",
+  "TargetFirmware": 200000,
+  "Files": [
+    {
+      "FileName": "blyt/ZoomGuide.bflyt",
+      "Patches": [],
+      "Materials": [
+        { "MaterialName": "P_LO", "BackgroundColor": "FFFF840A" },
+        { "MaterialName": "P_TO", "BackgroundColor": "FFFF840A" },
+        { "MaterialName": "P_RO", "BackgroundColor": "FFFF840A" },
+        { "MaterialName": "P_BO", "BackgroundColor": "FFFF840A" },
+        { "MaterialName": "P_LI", "BackgroundColor": "FFFF840A" },
+        { "MaterialName": "P_TI", "BackgroundColor": "FFFF840A" },
+        { "MaterialName": "P_RI", "BackgroundColor": "FFFF840A" },
+        { "MaterialName": "P_BI", "BackgroundColor": "FFFF840A" },
+        { "MaterialName": "P_FrameLT", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" },
+        { "MaterialName": "P_FrameRT", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" },
+        { "MaterialName": "P_FrameLB", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" },
+        { "MaterialName": "P_FrameRB", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" },
+        { "MaterialName": "P_Meter", "BackgroundColor": "FFFF840A" },
+        { "MaterialName": "W_PrvFrameActiveC ", "BackgroundColor": "FFFF840A" },
+        { "MaterialName": "W_PrvFrameActiveLT", "BackgroundColor": "FFFF840A" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,240 @@
+{
+  "PatchName": "Clearpane System Settings",
+  "AuthorName": "ComradeYano",
+  "ID": "clearpane_set_v1",
+  "TargetFirmware": 200000,
+  "Files": [
+    {
+      "FileName": "blyt/Cursor3.bflyt",
+      "Patches": [
+        { "PaneName": "P_Grow", "Visible": false },
+        {
+          "PaneName": "P_Main",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_BorderColor0", "PropValues": ["0", "0", "0", "0"], "type": 2 },
+            { "PropName": "S_DropShadowColorSelect", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 }
+          ]
+        }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+      ]
+    },
+    {
+      "FileName": "blyt/BgNav_Root.bflyt",
+      "Patches": [
+        { "PaneName": "P_NavBg", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/BgNml.bflyt",
+      "Patches": [
+        {
+          "PaneName": "P_Bg_00",
+          "Position": { "X": -414, "Y": 5, "Z": 0 }, "Size": { "X": 420, "Y": 688 },
+          "ColorTL": "06FFFFFF", "ColorTR": "06FFFFFF", "ColorBL": "06FFFFFF", "ColorBR": "06FFFFFF",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["32"], "type": 2 },
+            { "PropName": "S_BorderDrawMode", "PropValues": ["1"], "type": 1 },
+            { "PropName": "S_BorderVolume", "PropValues": ["0"], "type": 2 },
+            { "PropName": "S_BorderSize", "PropValues": ["1.5"], "type": 2 },
+            { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_BorderColor0", "PropValues": ["1", "1", "1", "0.35"], "type": 2 }
+          ]
+        }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Bg_00", "ForegroundColor": "00000000", "BackgroundColor": "FFFFFFFF",
+          "Transforms": [ { "Name": "White1x1^r", "ScaleX": 1, "ScaleY": 1 } ] }
+      ]
+    },
+    {
+      "FileName": "blyt/TextH1Ex.bflyt",
+      "Patches": [
+        { "PaneName": "P_Icon", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "P_DataIcon", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "T_00", "Position": { "X": -596, "Y": -4, "Z": 0 }, "Scale": { "X": 1.35, "Y": 1.35 } },
+        { "PaneName": "T_01", "Position": { "X": 146.5, "Y": -4, "Z": 0 }, "Scale": { "X": 1.35, "Y": 1.35 } },
+        { "PaneName": "L_Line", "Position": { "X": -414, "Y": 1, "Z": 0 }, "Scale": { "X": 0.331148, "Y": 20 } }
+      ],
+      "PullFrontPanes": ["N_Line"]
+    },
+    {
+      "FileName": "blyt/TextH1.bflyt",
+      "Patches": [
+        { "PaneName": "L_Line", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/AreaNmlNav.bflyt",
+      "Patches": [
+        { "PaneName": "B_Cursor", "Position": { "X": 0, "Y": -12.5, "Z": 0 }, "Size": { "X": 410, "Y": 531 } },
+        { "PaneName": "B_Scroll", "Position": { "X": 0, "Y": -12.5, "Z": 0 }, "Size": { "X": 410, "Y": 531 } }
+      ]
+    },
+    {
+      "FileName": "blyt/LineHeader_Root.bflyt",
+      "Patches": [
+        {
+          "PaneName": "P_Line", "ColorTL": "FF432923", "ColorTR": "FF412823", "ColorBL": "FF452923", "ColorBR": "FF422823",
+          "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
+        }
+      ]
+    },
+    {
+      "FileName": "blyt/SetBaseNav.bflyt",
+      "Patches": [
+        { "PaneName": "N_Top", "Size": { "X": 10, "Y": 106 } },
+        { "PaneName": "N_Sup", "Position": { "X": 0, "Y": -106, "Z": 0 }, "Size": { "X": 10, "Y": 44 } },
+        { "PaneName": "L_Sup", "Position": { "X": -56, "Y": -22, "Z": 0 }, "Size": { "X": 396, "Y": 42 } },
+        { "PaneName": "N_FlightMode", "Position": { "X": 0, "Y": -150, "Z": 0 }, "Size": { "X": 10, "Y": 44 } },
+        { "PaneName": "L_FlightMode", "Position": { "X": -56, "Y": -22, "Z": 0 }, "Size": { "X": 396, "Y": 42 } },
+        { "PaneName": "N_Display", "Position": { "X": 0, "Y": -194, "Z": 0 }, "Size": { "X": 10, "Y": 44 } },
+        { "PaneName": "L_Display", "Position": { "X": -56, "Y": -22, "Z": 0 }, "Size": { "X": 396, "Y": 42 } },
+        { "PaneName": "N_Sound", "Position": { "X": 0, "Y": -238, "Z": 0 }, "Size": { "X": 10, "Y": 44 } },
+        { "PaneName": "L_Sound", "Position": { "X": -56, "Y": -22, "Z": 0 }, "Size": { "X": 396, "Y": 42 } },
+        { "PaneName": "N_Lock", "Position": { "X": 0, "Y": -282, "Z": 0 }, "Size": { "X": 10, "Y": 44 } },
+        { "PaneName": "L_Lock", "Position": { "X": -56, "Y": -22, "Z": 0 }, "Size": { "X": 396, "Y": 42 } },
+        { "PaneName": "N_Child", "Position": { "X": 0, "Y": -326, "Z": 0 }, "Size": { "X": 10, "Y": 44 } },
+        { "PaneName": "L_Child", "Position": { "X": -56, "Y": -22, "Z": 0 }, "Size": { "X": 396, "Y": 42 } },
+        { "PaneName": "N_Internet", "Position": { "X": 0, "Y": -370, "Z": 0 }, "Size": { "X": 10, "Y": 44 } },
+        { "PaneName": "L_Internet", "Position": { "X": -56, "Y": -22, "Z": 0 }, "Size": { "X": 396, "Y": 42 } },
+        { "PaneName": "N_DataMng", "Position": { "X": 0, "Y": -414, "Z": 0 }, "Size": { "X": 10, "Y": 44 } },
+        { "PaneName": "L_DataMng", "Position": { "X": -56, "Y": -22, "Z": 0 }, "Size": { "X": 396, "Y": 42 } },
+        { "PaneName": "N_Player", "Position": { "X": 0, "Y": -458, "Z": 0 }, "Size": { "X": 10, "Y": 44 } },
+        { "PaneName": "L_Player", "Position": { "X": -56, "Y": -22, "Z": 0 }, "Size": { "X": 396, "Y": 42 } },
+        { "PaneName": "N_Mii", "Position": { "X": 0, "Y": -502, "Z": 0 }, "Size": { "X": 10, "Y": 44 } },
+        { "PaneName": "L_Mii", "Position": { "X": -56, "Y": -22, "Z": 0 }, "Size": { "X": 396, "Y": 42 } },
+        { "PaneName": "N_Amiibo", "Position": { "X": 0, "Y": -546, "Z": 0 }, "Size": { "X": 10, "Y": 44 } },
+        { "PaneName": "L_Amiibo", "Position": { "X": -56, "Y": -22, "Z": 0 }, "Size": { "X": 396, "Y": 42 } },
+        { "PaneName": "N_Line_02", "Position": { "X": 0, "Y": -590, "Z": 0 }, "Size": { "X": 10, "Y": 0 } },
+        { "PaneName": "N_Theme", "Position": { "X": 0, "Y": -590, "Z": 0 }, "Size": { "X": 10, "Y": 44 } },
+        { "PaneName": "L_Theme", "Position": { "X": -56, "Y": -22, "Z": 0 }, "Size": { "X": 396, "Y": 42 } },
+        { "PaneName": "N_Ntf", "Position": { "X": 0, "Y": -634, "Z": 0 }, "Size": { "X": 10, "Y": 44 } },
+        { "PaneName": "L_Ntf", "Position": { "X": -56, "Y": -22, "Z": 0 }, "Size": { "X": 396, "Y": 42 } },
+        { "PaneName": "N_Sleep", "Position": { "X": 0, "Y": -678, "Z": 0 }, "Size": { "X": 10, "Y": 44 } },
+        { "PaneName": "L_Sleep", "Position": { "X": -56, "Y": -22, "Z": 0 }, "Size": { "X": 396, "Y": 42 } },
+        { "PaneName": "N_Controller", "Position": { "X": 0, "Y": -722, "Z": 0 }, "Size": { "X": 10, "Y": 44 } },
+        { "PaneName": "L_Controller", "Position": { "X": -56, "Y": -22, "Z": 0 }, "Size": { "X": 396, "Y": 42 } },
+        { "PaneName": "N_Tv", "Position": { "X": 0, "Y": -766, "Z": 0 }, "Size": { "X": 10, "Y": 44 } },
+        { "PaneName": "L_Tv", "Position": { "X": -56, "Y": -22, "Z": 0 }, "Size": { "X": 396, "Y": 42 } },
+        { "PaneName": "N_Hardware", "Position": { "X": 0, "Y": -810, "Z": 0 }, "Size": { "X": 10, "Y": 44 } },
+        { "PaneName": "L_Hardware", "Position": { "X": -56, "Y": -22, "Z": 0 }, "Size": { "X": 396, "Y": 42 } },
+        { "PaneName": "N_Btm", "Position": { "X": 0, "Y": -854, "Z": 0 }, "Size": { "X": 10, "Y": 86 } },
+        { "PaneName": "L_Line_00", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_01", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_02", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "L_Line_03", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/Line_Root.bflyt",
+      "Patches": [
+        { "PaneName": "P_Line", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Line", "ForegroundColor": "00AAA4A4", "BackgroundColor": "FFAAA4A4" }
+      ]
+    },
+    {
+      "FileName": "blyt/BtnNav_Root.bflyt",
+      "Patches": [
+        { "PaneName": "P_Active", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        {
+          "PaneName": "P_BtnBase",
+          "Position": { "X": 52, "Y": 0, "Z": 0 }, "Size": { "X": 396, "Y": 42 },
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 }
+          ]
+        },
+        { "PaneName": "P_BtnDecideKey", "Visible": false, "Position": { "X": 52, "Y": 0, "Z": 0 }, "Size": { "X": 396, "Y": 42 } },
+        {
+          "PaneName": "P_BtnTouch",
+          "Position": { "X": 52, "Y": 0, "Z": 0 }, "Size": { "X": 396, "Y": 42 },
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 }
+          ]
+        },
+        { "PaneName": "B_Hit", "Position": { "X": 52, "Y": 0, "Z": 0 }, "Size": { "X": 396, "Y": 42 } },
+        {
+          "PaneName": "T_00", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF",
+          "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
+        },
+        { "PaneName": "T_Sub", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["12", "0", "12", "0"], "type": 1 } ] },
+        { "PaneName": "N_BtnFocusKey", "Position": { "X": 52, "Y": 0, "Z": 0 }, "Size": { "X": 396, "Y": 42 }, "Scale": { "X": 0, "Y": 0 } }
+      ],
+      "Materials": [
+        { "MaterialName": "P_BtnBase", "ForegroundColor": "00E07409", "BackgroundColor": "FFE07409" },
+        { "MaterialName": "P_BtnTouch", "ForegroundColor": "00E07409", "BackgroundColor": "FFE07409" },
+        { "MaterialName": "T_00", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" }
+      ],
+      "AddGroups": [
+        { "GroupName": "G_ActiveFill", "Panes": ["P_Active", "T_00", "T_Sub", "P_BtnBase"] }
+      ]
+    },
+    {
+      "FileName": "blyt/SetBtnListCheckTheme_.bflyt",
+      "Patches": [
+        { "PaneName": "P_BtnBase", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_CheckBaseOn", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_Check", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_BtnBase", "ForegroundColor": "001E1C1C", "BackgroundColor": "FF1E1C1C" },
+        { "MaterialName": "P_CheckBaseOn", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" },
+        { "MaterialName": "P_Check", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" }
+      ]
+    },
+    {
+      "FileName": "blyt/SetSlider.bflyt",
+      "Patches": [
+        { "PaneName": "P_MeterBg", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        {
+          "PaneName": "P_Meter",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 }
+          ]
+        }
+      ],
+      "Materials": [
+        { "MaterialName": "P_MeterBg", "ForegroundColor": "00000000", "BackgroundColor": "FF807878" },
+        { "MaterialName": "P_Meter", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+      ]
+    },
+    {
+      "FileName": "blyt/SetSliderBtn.bflyt",
+      "Patches": [
+        {
+          "PaneName": "P_BtnBase", "Size": { "X": 28, "Y": 28 },
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 },
+            { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_BorderColor0", "PropValues": ["0", "0", "0", "0"], "type": 2 }
+          ]
+        },
+        {
+          "PaneName": "P_BtnFocusKey", "Size": { "X": 28, "Y": 28 },
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 }
+          ]
+        },
+        { "PaneName": "N_BtnFocusKey", "Size": { "X": 28, "Y": 28 }, "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_BtnBase", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" },
+        { "MaterialName": "P_BtnFocusKey", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" }
+      ]
+    }
+  ]
+}

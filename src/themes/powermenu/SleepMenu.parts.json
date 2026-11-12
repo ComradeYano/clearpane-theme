@@ -1,0 +1,23 @@
+{
+  "_about": "POWER menu, in-place edits before NxThemeTool (see SleepMenu.json): the row cards P_BtnDecideKey shown at pane alpha 230 (90%; stock 0, only its decide flash raised it), and the rounded shapes as in Quick Settings: MinBtnIcon / MinBtnNml's only texture-list entry White1x1^r renamed to Cursor_00^t (the card mask, SleepMenu.textures.json; used there by P_BtnTouch, P_BtnDecideKey, the hidden P_BtnBase, and MinBtnIcon's P_Pict, which the Sleep Mode instance overrides with its own icon material), ring plate and card wrap mirror and coordinates 0-2.",
+  "PaneAlpha": [
+    { "Layout": "MinBtnIcon", "Pane": "P_BtnDecideKey", "Alpha": 230 },
+    { "Layout": "MinBtnNml", "Pane": "P_BtnDecideKey", "Alpha": 230 }
+  ],
+  "TexName": [
+    { "Layout": "MinBtnIcon", "Index": 0, "Name": "Cursor_00^t" },
+    { "Layout": "MinBtnNml", "Index": 0, "Name": "Cursor_00^t" }
+  ],
+  "TexWrap": [
+    { "Layout": "MinBtnIcon", "Material": "P_BtnTouch", "Ref": 0, "WrapS": 6, "WrapT": 6 },
+    { "Layout": "MinBtnIcon", "Material": "P_BtnDecideKey", "Ref": 0, "WrapS": 6, "WrapT": 6 },
+    { "Layout": "MinBtnNml", "Material": "P_BtnTouch", "Ref": 0, "WrapS": 6, "WrapT": 6 },
+    { "Layout": "MinBtnNml", "Material": "P_BtnDecideKey", "Ref": 0, "WrapS": 6, "WrapT": 6 }
+  ],
+  "PicCoords": [
+    { "Layout": "MinBtnIcon", "Pane": "P_BtnTouch", "Coords": [0, 0, 2, 0, 0, 2, 2, 2] },
+    { "Layout": "MinBtnIcon", "Pane": "P_BtnDecideKey", "Coords": [0, 0, 2, 0, 0, 2, 2, 2] },
+    { "Layout": "MinBtnNml", "Pane": "P_BtnTouch", "Coords": [0, 0, 2, 0, 0, 2, 2, 2] },
+    { "Layout": "MinBtnNml", "Pane": "P_BtnDecideKey", "Coords": [0, 0, 2, 0, 0, 2, 2, 2] }
+  ]
+}

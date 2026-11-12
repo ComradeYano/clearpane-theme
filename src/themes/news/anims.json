@@ -1,0 +1,24 @@
+{
+  "_about": "Animation tracks to freeze (see scripts/anim_patch.py). Background fades held at alpha 255 so the wallpaper stays solid: BaseBg/BgNml In/Out (background part) and NtfBase In/Out (main page base: its N_Root holds the background and the header). Story cards: the card base's visible alpha is its black colour's alpha (texture White1x1A0), which NtfBtnSquareList_FocusKey/UnFocusKey animate 80 <-> 180 (FLMC target 3); held at 219 (86%, the design's card alpha) so the card colour doesn't change on focus (the ring shows focus).",
+  "Tracks": [
+    { "anim": "anim/BaseBg_In.bflan",  "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/BaseBg_Out.bflan", "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/BgNml_In.bflan",   "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/BgNml_Out.bflan",  "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/NtfBase_In.bflan",  "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/NtfBase_Out.bflan", "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/NtfBtnSquareList_FocusKey.bflan",   "pane": "P_BtnCardBase", "kind": "mat", "tag": "FLMC", "target": 3, "value": 219 },
+    { "anim": "anim/NtfBtnSquareList_UnFocusKey.bflan", "pane": "P_BtnCardBase", "kind": "mat", "tag": "FLMC", "target": 3, "value": 219 }
+  ],
+  "_retarget": "Channel-page sidebar rows: as in Settings, the selected row's fill moves from P_Active (texture coordinates 0-2: a corner radius folds) to P_BtnBase through the added group G_ActiveFill; the focus animations drive the hidden P_BtnDecideKey instead of P_BtnBase (the focus ring still shows focus).",
+  "Retarget": [
+    { "anim": "anim/NtfBtnNavChannel_Active.bflan",        "group": "G_ActiveFill", "rename": { "P_Active": "P_BtnBase" } },
+    { "anim": "anim/NtfBtnNavChannel_Inactive.bflan",      "group": "G_ActiveFill", "rename": { "P_Active": "P_BtnBase" } },
+    { "anim": "anim/NtfBtnNavChannel_FocusKey.bflan",      "rename": { "P_BtnBase": "P_BtnDecideKey" } },
+    { "anim": "anim/NtfBtnNavChannel_UnFocusKey.bflan",    "rename": { "P_BtnBase": "P_BtnDecideKey" } },
+    { "anim": "anim/NtfBtnNavAddChannel_Active.bflan",     "group": "G_ActiveFill", "rename": { "P_Active": "P_BtnBase" } },
+    { "anim": "anim/NtfBtnNavAddChannel_Inactive.bflan",   "group": "G_ActiveFill", "rename": { "P_Active": "P_BtnBase" } },
+    { "anim": "anim/NtfBtnNavAddChannel_FocusKey.bflan",   "rename": { "P_BtnBase": "P_BtnDecideKey" } },
+    { "anim": "anim/NtfBtnNavAddChannel_UnFocusKey.bflan", "rename": { "P_BtnBase": "P_BtnDecideKey" } }
+  ]
+}

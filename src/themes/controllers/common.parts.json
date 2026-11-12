@@ -1,0 +1,12 @@
+{
+  "_comment": "Two-button popups (DBtnNml2): each BtnDialogNml at magnify 0.43615 x 1.16667 (stock 0.4571), so the 541.09 px card draws 236 px; with the buttons at x -130 / +130 (common.json) the pair spans 496 px, 24 px apart, like the single OK card. Dialog button card BtnDialogNml P_BtnBase: pane alpha 220 (86%, stock 0), so a button that hasn't had focus yet shows its card too (user 2026-11-10: the unselected button had no background until hovered; only the focus fades, held at 220, raised it).",
+  "Magnify": [
+    { "Layout": "DBtnNml2", "Instances": ["L_Btn_00", "L_Btn_01"], "X": 0.43615, "Y": 1.16667 }
+  ],
+  "PaneAlpha": [
+    { "Layout": "BtnDialogNml", "Pane": "P_BtnBase", "Alpha": 220 }
+  ],
+  "TexRename": [
+    { "Layout": "BgNml", "Index": 0, "Name": "White1x1_180^r" }
+  ]
+}

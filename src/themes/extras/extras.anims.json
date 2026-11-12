@@ -1,0 +1,8 @@
+{
+  "_about": "Animation tracks to freeze in the HOME Menu's other archives (Vgc, DataTransfer, Migration, Interrupt, Gift, Eula; SaveMove has no BgNml). Their background BgNml (P_Bg_00: the wallpaper gradient from extras.json) fades from / to alpha 0 (BgNml_In / _Out) and drops to 210 (BgNml_Color), each letting the system theme's grey through: held at 255 (user 2026-11-11: no grey flashes anywhere).",
+  "Tracks": [
+    { "anim": "anim/BgNml_In.bflan",    "pane": "N_Root",  "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/BgNml_Out.bflan",   "pane": "N_Root",  "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/BgNml_Color.bflan", "pane": "P_Bg_00", "tag": "FLVC", "target": 16, "value": 255 }
+  ]
+}

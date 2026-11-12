@@ -1,0 +1,18 @@
+{
+  "ClearUserData": [
+    { "Layout": "SwkbdBaseKeytopSign", "Instances": ["L_InputMode_00", "L_InputMode_01", "L_InputMode_02", "L_InputMode_03"], "Panes": ["P_BtnBase"] }
+  ],
+  "ClearBasicInfo": [
+    { "Layout": "SwkbdBaseKeytopSign", "Instances": ["L_InputMode_00", "L_InputMode_01", "L_InputMode_02", "L_InputMode_03"], "Panes": ["P_BtnBase"] }
+  ],
+  "PaneAlpha": [
+    { "Layout": "SwkbdBtn_Root", "Pane": "P_BtnBase", "Alpha": 36 },
+    { "Layout": "SwkbdBtnOptRpt", "Pane": "P_BtnBase", "Alpha": 36 },
+    { "Layout": "SwkbdBtnBS", "Pane": "P_BtnBase", "Alpha": 15 },
+    { "Layout": "SwkbdBtnBS", "Pane": "P_BtnBaseInv", "Alpha": 15 },
+    { "Layout": "SwkbdBtnEnter", "Pane": "P_BtnBase_01", "Alpha": 15 },
+    { "Layout": "SwkbdBtnEnter", "Pane": "P_BtnBaseInv", "Alpha": 15 },
+    { "Layout": "SwkbdBtnOptNml", "Pane": "P_BtnBase", "Alpha": 15 },
+    { "Layout": "SwkbdBtnOptCheck", "Pane": "P_BtnBase", "Alpha": 15 }
+  ]
+}

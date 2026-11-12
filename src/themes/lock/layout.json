@@ -1,0 +1,38 @@
+{
+  "PatchName": "Clearpane Lock",
+  "AuthorName": "ComradeYano",
+  "ID": "clearpane_lock_v1",
+  "TargetFirmware": 200000,
+  "Files": [
+    {
+      "FileName": "blyt/EntMain.bflyt",
+      "Patches": [
+        { "PaneName": "N_News", "Visible": false },
+        { "PaneName": "L_BtnNtf", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        { "PaneName": "N_CntRMain", "Position": { "X": -180, "Y": 0, "Z": 0 } },
+        { "PaneName": "N_AlarmCtrlSystemApplet", "Position": { "X": -180, "Y": 0, "Z": 0 } },
+        { "PaneName": "N_AlarmCtrlResume", "Position": { "X": -180, "Y": -300, "Z": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/Cursor3.bflyt",
+      "Patches": [
+        { "PaneName": "P_Grow", "Visible": false },
+        {
+          "PaneName": "P_Main",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_BorderColor0", "PropValues": ["0", "0", "0", "0"], "type": 2 },
+            { "PropName": "S_DropShadowColorSelect", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 }
+          ]
+        }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+      ]
+    }
+  ]
+}

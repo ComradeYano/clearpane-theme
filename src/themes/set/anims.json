@@ -1,0 +1,17 @@
+{
+  "_about": "Animation tracks to freeze or retarget (see scripts/anim_patch.py). TextH1Ex_Icon moves the header title T_00 to x -510 when the header shows its icon (Settings' gear) and to -570 without one. The gear is scaled to 0 in layout.json, so the title is held at -596 (screen x 44, the design's title spot) in both states, in line with the sidebar row text (rows shifted 56 px left in layout.json). TextH1Ex_Type moves the next-page title T_01 (centre origin, scaled 1.35 in layout.json) to x -20 or -152; held at 146.5 so its left edge also lands on x 44. BaseBg_In/Out and BgNml_In/Out fade the background (our wallpaper) to alpha 0 when leaving or entering the screen; held at 255. Retarget: the selected sidebar row's fill moves from P_Active (texture coordinates run 0-2 vertically, so a corner radius folds) to P_BtnBase (0-1, rounds like the Home tiles). BtnNav_Root_Active/Inactive drive P_BtnBase through a new group G_ActiveFill (layout.json AddGroups), and the focus animations, which used P_BtnBase as the focus plate, drive the hidden P_BtnDecideKey instead.",
+  "Tracks": [
+    { "anim": "anim/TextH1Ex_Icon.bflan", "pane": "T_00", "tag": "FLPA", "target": 0, "value": -596 },
+    { "anim": "anim/TextH1Ex_Type.bflan", "pane": "T_01", "tag": "FLPA", "target": 0, "value": 146.5 },
+    { "anim": "anim/BaseBg_In.bflan",  "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/BaseBg_Out.bflan", "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/BgNml_In.bflan",   "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/BgNml_Out.bflan",  "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 }
+  ],
+  "Retarget": [
+    { "anim": "anim/BtnNav_Root_Active.bflan",     "group": "G_ActiveFill", "rename": { "P_Active": "P_BtnBase" } },
+    { "anim": "anim/BtnNav_Root_Inactive.bflan",   "group": "G_ActiveFill", "rename": { "P_Active": "P_BtnBase" } },
+    { "anim": "anim/BtnNav_Root_FocusKey.bflan",   "rename": { "P_BtnBase": "P_BtnDecideKey" } },
+    { "anim": "anim/BtnNav_Root_UnFocusKey.bflan", "rename": { "P_BtnBase": "P_BtnDecideKey" } }
+  ]
+}

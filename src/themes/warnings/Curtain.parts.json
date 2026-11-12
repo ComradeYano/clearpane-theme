@@ -1,0 +1,9 @@
+{
+  "_about": "Warning screens, in-place edits before NxThemeTool: the Close button's tap plate P_BtnTouch (stock White1x1^r, coordinates 0-1, square: the overlay draws no S_RoundRadius) drawn with P_BtnFrameBold's material (the button's mask texture, mirror wrap; Curtain.json colours it #0974E0 and hides P_BtnFrameBold) and coordinates 0-2, so the touch highlight is the card's rounded shape.",
+  "PicMaterial": [
+    { "Layout": "CtnBtnNml", "Pane": "P_BtnTouch", "Material": "P_BtnFrameBold" }
+  ],
+  "PicCoords": [
+    { "Layout": "CtnBtnNml", "Pane": "P_BtnTouch", "Coords": [0, 0, 2, 0, 0, 2, 2, 2] }
+  ]
+}

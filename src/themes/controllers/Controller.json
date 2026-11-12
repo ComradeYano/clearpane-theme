@@ -1,0 +1,261 @@
+{
+  "PatchName": "Clearpane Controllers",
+  "AuthorName": "ComradeYano",
+  "ID": "clearpane_controllers_v1",
+  "TargetFirmware": 200000,
+  "_about": "Controllers applet (0100000000001003) lyt/Controller.szs, per design/proposals/Controllers*.html (approved 2026-11-09 with: popup OK like Close, distance from the box, Find Controllers designed). Sheet = the theme's popup glass, #2D3038 at 90% (user 2026-11-10: every popup at 90%; was the options popup's 45% tint); rows white with a #2C2C2E focus plate; dialog buttons = filled #1C1C1E 86% cards (P_BtnLine, drawn first); Find tiles = white 6% cards; ring radius 14. Part-instance colour overrides cleared in Controller.parts.json.",
+  "Files": [
+    {
+      "FileName": "blyt/Cursor3.bflyt",
+      "Patches": [
+        { "PaneName": "P_Grow", "Visible": false },
+        {
+          "PaneName": "P_Main",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_BorderColor0", "PropValues": ["0", "0", "0", "0"], "type": 2 },
+            { "PropName": "S_DropShadowColorSelect", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 }
+          ]
+        }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+      ]
+    },
+    {
+      "FileName": "blyt/CtrlDBase2.bflyt",
+      "Patches": [
+        {
+          "PaneName": "P_Base",
+          "ColorTL": "E638302D", "ColorTR": "E638302D", "ColorBL": "E638302D", "ColorBR": "E638302D",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["32"], "type": 2 },
+            { "PropName": "S_DropShadowColorSelect", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 }
+          ]
+        }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Base", "ForegroundColor": "00000000", "BackgroundColor": "FFFFFFFF" }
+      ]
+    },
+    {
+      "FileName": "blyt/CtrlDCntInfo.bflyt",
+      "Patches": [
+        { "PaneName": "N_Header", "Position": { "X": 0, "Y": 304, "Z": 0 } },
+        { "PaneName": "P_HeaderLine", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        {
+          "PaneName": "T_Console", "ColorTL": "99F5EBEB", "ColorBL": "99F5EBEB",
+          "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
+        },
+        { "PaneName": "P_Line_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Line_00", "ForegroundColor": "00AAA4A4", "BackgroundColor": "FFAAA4A4" }
+      ]
+    },
+    {
+      "FileName": "blyt/BgNav_Root.bflyt",
+      "Patches": [
+        { "PaneName": "P_NavBg", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
+      ]
+    },
+    {
+      "FileName": "blyt/BtnListPlateNml.bflyt",
+      "Patches": [
+        {
+          "PaneName": "T_00", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF",
+          "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
+        },
+        {
+          "PaneName": "P_BtnBase",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 }
+          ]
+        },
+        { "PaneName": "P_BtnDecideKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] },
+        { "PaneName": "N_BtnFocusKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_BtnBase", "ForegroundColor": "002E2C2C", "BackgroundColor": "FF2E2C2C" }
+      ]
+    },
+    {
+      "FileName": "blyt/CtrlBtnListPlateClose.bflyt",
+      "Patches": [
+        {
+          "PaneName": "T_00", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF",
+          "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
+        },
+        {
+          "PaneName": "P_BtnBase",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 }
+          ]
+        },
+        { "PaneName": "P_BtnFocusKeyInv", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] },
+        { "PaneName": "P_BtnDecideKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] },
+        { "PaneName": "N_BtnFocusKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_BtnBase", "ForegroundColor": "002E2C2C", "BackgroundColor": "FF2E2C2C" }
+      ]
+    },
+    {
+      "FileName": "blyt/BtnLinePlateNml.bflyt",
+      "Patches": [
+        {
+          "PaneName": "P_BtnLine",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_BorderColor0", "PropValues": ["0", "0", "0", "0"], "type": 2 },
+            { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 }
+          ]
+        },
+        {
+          "PaneName": "P_BtnBase", "Size": { "X": 840, "Y": 60 },
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 }
+          ]
+        },
+        {
+          "PaneName": "T_00", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF",
+          "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
+        },
+        { "PaneName": "N_BtnFocusKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_BtnLine", "ForegroundColor": "DB1E1C1C", "BackgroundColor": "DB1E1C1C" },
+        { "MaterialName": "P_BtnBase", "ForegroundColor": "FF1E1C1C", "BackgroundColor": "FF1E1C1C" }
+      ],
+      "PullFrontPanes": ["N_BtnLine"]
+    },
+    {
+      "FileName": "blyt/BtnLineNml.bflyt",
+      "Patches": [
+        {
+          "PaneName": "P_BtnLine",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_BorderColor0", "PropValues": ["0", "0", "0", "0"], "type": 2 },
+            { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 }
+          ]
+        },
+        {
+          "PaneName": "P_BtnBase", "Size": { "X": 840, "Y": 60 },
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 }
+          ]
+        },
+        {
+          "PaneName": "T_00", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF",
+          "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
+        },
+        { "PaneName": "N_BtnFocusKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_BtnLine", "ForegroundColor": "DB1E1C1C", "BackgroundColor": "DB1E1C1C" },
+        { "MaterialName": "P_BtnBase", "ForegroundColor": "FF1E1C1C", "BackgroundColor": "FF1E1C1C" }
+      ],
+      "PullFrontPanes": ["N_BtnLine"]
+    },
+    {
+      "FileName": "blyt/BtnLineCenterNml.bflyt",
+      "Patches": [
+        {
+          "PaneName": "P_BtnLine",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_BorderColor0", "PropValues": ["0", "0", "0", "0"], "type": 2 },
+            { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 }
+          ]
+        },
+        {
+          "PaneName": "P_BtnBase", "Size": { "X": 840, "Y": 60 },
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 }
+          ]
+        },
+        {
+          "PaneName": "T_00", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF",
+          "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
+        },
+        { "PaneName": "P_Pict", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "N_BtnFocusKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_BtnLine", "ForegroundColor": "DB1E1C1C", "BackgroundColor": "DB1E1C1C" },
+        { "MaterialName": "P_BtnBase", "ForegroundColor": "FF1E1C1C", "BackgroundColor": "FF1E1C1C" }
+      ],
+      "PullFrontPanes": ["N_BtnLine"]
+    },
+    {
+      "FileName": "blyt/CtrlDCntFindCtrl.bflyt",
+      "Patches": [
+        {
+          "PaneName": "T_Main", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF",
+          "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
+        },
+        {
+          "PaneName": "T_Sub", "ColorTL": "99F5EBEB", "ColorBL": "99F5EBEB",
+          "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
+        }
+      ]
+    },
+    {
+      "FileName": "blyt/CtrlBtnFind.bflyt",
+      "Patches": [
+        {
+          "PaneName": "P_BlankBase",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 },
+            { "PropName": "S_DropShadowColorSelect", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 }
+          ]
+        },
+        {
+          "PaneName": "P_ActiveBase",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 },
+            { "PropName": "S_DropShadowColorSelect", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 }
+          ]
+        },
+        {
+          "PaneName": "P_InvalidBase",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 },
+            { "PropName": "S_DropShadowColorSelect", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 }
+          ]
+        },
+        { "PaneName": "P_InnerCursor", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        {
+          "PaneName": "T_Console", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF",
+          "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
+        },
+        { "PaneName": "N_BtnFocusKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_BlankBase", "ForegroundColor": "0FFFFFFF", "BackgroundColor": "0FFFFFFF" },
+        { "MaterialName": "P_ActiveBase", "ForegroundColor": "0FFFFFFF", "BackgroundColor": "0FFFFFFF" },
+        { "MaterialName": "P_InvalidBase", "ForegroundColor": "0FFFFFFF", "BackgroundColor": "0FFFFFFF" }
+      ]
+    }
+  ]
+}

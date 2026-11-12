@@ -1,0 +1,9 @@
+{
+  "_about": "Animation tracks to freeze in the User page's and Player Select's common.szs (see scripts/anim_patch.py). BgNml is the background of the applet's common BaseBg (Player Select's add-user and icon editor screens) and of the fader's L_Bg, and its P_Bg_00 draws the wallpaper (common.textures.json). BgNml_In / _Out fade it from / to alpha 0, BgNml_Color drops P_Bg_00 to 210 (82%): each let the applet's own clear colour (the system theme's grey, light under Basic White) through, the grey flash (user 2026-11-11). All held at 255. Flash test 3 (2026-11-11): SystemAppletFader_In (N_Root 0 -> 255 over 6 frames: the full-screen P_Capture plate covering the app as it closes; SystemAppletFader_Out reveals the app as it opens and stays stock) held at 0, so the app no longer covers itself on exit.",
+  "Tracks": [
+    { "anim": "anim/SystemAppletFader_In.bflan", "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 0 },
+    { "anim": "anim/BgNml_In.bflan",    "pane": "N_Root",  "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/BgNml_Out.bflan",   "pane": "N_Root",  "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/BgNml_Color.bflan", "pane": "P_Bg_00", "tag": "FLVC", "target": 16, "value": 255 }
+  ]
+}

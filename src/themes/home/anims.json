@@ -1,0 +1,7 @@
+{
+  "_about": "Animation tracks to freeze (see scripts/anim_patch.py). BgNml_In/Out fade the whole background part (our wallpaper pane included) between alpha 0 and 255 when the screen changes, so the menu's dark-grey clear colour showed between screens (user, 2026-11-08: grey flash going from Settings back to HOME). Held at 255, the wallpaper stays solid through the change.",
+  "Tracks": [
+    { "anim": "anim/BgNml_In.bflan",  "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/BgNml_Out.bflan", "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 }
+  ]
+}

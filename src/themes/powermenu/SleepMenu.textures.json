@@ -1,0 +1,6 @@
+{
+  "_about": "POWER menu row card mask (scripts/masks.py), as Quick Settings' (MiniSet.textures.json): a 380x70 radius-14 rounded rectangle as a 192x36 quarter, drawn with mirror wrap and texture coordinates 0-2; it replaces Cursor_00^t, which only the four-bar row cursor (MinCursor, hidden in both row layouts) used. The 388x78 ring plate uses it too.",
+  "Textures": [
+    { "Replace": "Cursor_00^t", "Width": 380, "Height": 70, "Radius": 14, "Texels": [192, 36] }
+  ]
+}

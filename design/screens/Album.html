@@ -1,0 +1,88 @@
+<!doctype html>
+<!--
+  Album: the Album's grid (PhotoViewer applet 010000000000100D, lyt/PhotoViewer.szs PvrVwrMain), 1280x720.
+  Approved 2026-11-10 (user: "just work on the album grid"; the screenshot view stays stock). No console
+  screenshot exists for reference: the Album blocks the Capture Button, so geometry comes from the layout:
+  header TextH1 ("Album", T_00 at x 70, box y 92-134), filter title T_Title + T_Number right-aligned to x 1220
+  (y 99-133), rows of five PvrThumb (boxes 214x124 at x 93 + 220k, image 210x118) every 130 px from y 177, list
+  clipped to y 88-648, footer hints from the Album's own common.szs (patched like the other applets: centred y 679,
+  ink ending at x 1216).
+  Baked (data-bake): only the wallpaper (PhotoViewer.szs has no theme part; scripts/build_applets.py bakes it with
+  NxThemeTool's local "album" background template). Hints change with focus (X Delete, Y Filter or B Clear
+  Filter, A OK), so no hint pill, as on Home and News.
+  Live: title white, header rule off, filter title secondary (#EBEBF5 60%); thumbnails rounded 10 with the blue
+  ring (radius 14) instead of the cyan square, inner cursor off; video length badge a dark capsule. Thumbnails here
+  are colour placeholders (2026-11-12, stage 5: the approved preview showed the console's own screenshots, which stay
+  private); only the wallpaper is baked, so the background image doesn't change.
+  Render with scripts/render_screens.py; add class "bake" to <html> to see only the baked parts.
+-->
+<html lang="en"><head><meta charset="utf-8"><title>Album</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&amp;display=swap">
+<style>
+body{margin:0}
+.scr{position:relative;width:1280px;height:720px;overflow:hidden;background:#000000;color:#FFFFFF;font-family:Inter,system-ui,sans-serif;font-weight:600;letter-spacing:0.02em;-webkit-font-smoothing:antialiased}
+.wall{position:absolute;inset:0;background-color:#000;background-position:center;background-size:cover;background-repeat:no-repeat}
+.wall-Midnight{background-image:url(../../art/wallpaper.png)}
+.t{position:absolute;line-height:1;white-space:nowrap}
+.l2{color:rgba(235,235,245,.6)}
+.list{position:absolute;left:0;top:88px;width:1280px;height:560px;overflow:hidden}
+.th{position:absolute;width:210px;height:118px;border-radius:10px;overflow:hidden;background:#1C1C1E}
+.th .ph{width:210px;height:118px;display:block}
+.p0{background:linear-gradient(135deg,#3B2F8F,#6E4BC2)}
+.p1{background:linear-gradient(135deg,#1F6F5C,#7FD1A8)}
+.p2{background:linear-gradient(135deg,#8C1D4F,#E0457B)}
+.p3{background:linear-gradient(135deg,#0F5C8C,#4FC3F7)}
+.p4{background:linear-gradient(135deg,#7A4B12,#F2B35B)}
+.badge{position:absolute;right:6px;bottom:6px;height:20px;padding:0 8px;border-radius:10px;background:rgba(0,0,0,.55);font-size:13px;line-height:20px;letter-spacing:0}
+.ring{position:absolute;box-sizing:border-box;border:4px solid #0A84FF;border-radius:14px}
+.hints{position:absolute;right:64px;top:667px;display:flex;align-items:center;gap:33px;height:24px}
+.hint{display:flex;align-items:center;gap:14px;font-size:21px}
+.bt{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#FFFFFF;color:#1C1C1E;font-size:13px;font-weight:700;letter-spacing:0}
+/* Baked vs live: html.bake hides every live part, leaving what goes into the background image */
+html.bake .scr *:not([data-bake]){visibility:hidden!important}
+html.bake .scr [data-bake]{visibility:visible!important}
+</style>
+</head><body>
+<div class="scr">
+
+<div class="wall wall-Midnight" aria-hidden="true" data-bake></div>
+
+<!-- header: TextH1 "Album" (stock box x 70, y 92-134), rule off; filter title on the right -->
+<div class="t" style="left: 70px; top: 99.3px; font-size: 27.5px">Album</div>
+<div class="t l2" style="right: 60px; top: 106.5px; font-size: 21.2px">All Screenshots and Videos (20)</div>
+
+<!-- grid: image 210x118 at x 95 + 220k, y 179 + 130k (list y 88-648; offsets inside the list) -->
+<div class="list">
+  <div class="th" style="left: 95px; top: 91px"><i class="ph p0"></i></div>
+  <div class="th" style="left: 315px; top: 91px"><i class="ph p1"></i></div>
+  <div class="th" style="left: 535px; top: 91px"><i class="ph p2"></i><span class="badge">30s</span></div>
+  <div class="th" style="left: 755px; top: 91px"><i class="ph p3"></i></div>
+  <div class="th" style="left: 975px; top: 91px"><i class="ph p4"></i></div>
+  <div class="th" style="left: 95px; top: 221px"><i class="ph p1"></i></div>
+  <div class="th" style="left: 315px; top: 221px"><i class="ph p2"></i></div>
+  <div class="th" style="left: 535px; top: 221px"><i class="ph p3"></i></div>
+  <div class="th" style="left: 755px; top: 221px"><i class="ph p4"></i><span class="badge">30s</span></div>
+  <div class="th" style="left: 975px; top: 221px"><i class="ph p0"></i></div>
+  <div class="th" style="left: 95px; top: 351px"><i class="ph p2"></i></div>
+  <div class="th" style="left: 315px; top: 351px"><i class="ph p3"></i></div>
+  <div class="th" style="left: 535px; top: 351px"><i class="ph p4"></i></div>
+  <div class="th" style="left: 755px; top: 351px"><i class="ph p0"></i></div>
+  <div class="th" style="left: 975px; top: 351px"><i class="ph p1"></i></div>
+  <div class="th" style="left: 95px; top: 481px"><i class="ph p3"></i></div>
+  <div class="th" style="left: 315px; top: 481px"><i class="ph p4"></i></div>
+  <div class="th" style="left: 535px; top: 481px"><i class="ph p0"></i></div>
+  <div class="th" style="left: 755px; top: 481px"><i class="ph p1"></i></div>
+  <div class="th" style="left: 975px; top: 481px"><i class="ph p2"></i></div>
+  <!-- focus: the first thumbnail -->
+  <div class="ring" style="left: 91px; top: 87px; width: 218px; height: 126px"></div>
+</div>
+
+<!-- hints: the Album's footer, right-aligned like every other screen (ink ends at x 1216, centred y 679) -->
+<div class="hints">
+  <span class="hint"><span class="bt">X</span>Delete</span>
+  <span class="hint"><span class="bt">Y</span>Filter</span>
+  <span class="hint"><span class="bt">A</span>OK</span>
+</div>
+
+</div>
+</body></html>

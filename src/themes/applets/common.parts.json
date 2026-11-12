@@ -1,0 +1,6 @@
+{
+  "_about": "User page / Player Select common.szs: BgNml's only texture-list entry (White1x1^r, used there only by P_Bg_00) renamed to White1x1_180^r, the wallpaper (common.textures.json), so the background the screen-change fader shows (its L_Bg part) is the wallpaper too; P_Bg_00's palette goes off in common.json.",
+  "TexRename": [
+    { "Layout": "BgNml", "Index": 0, "Name": "White1x1_180^r" }
+  ]
+}

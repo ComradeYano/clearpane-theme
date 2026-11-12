@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- Clearpane app icon (placeholder, stage 1): 256x256 for the homebrew menu (the .nro's icon, JPEG).
+     Background: art/wallpaper.png as-is, cropped (x 560-1280) and scaled; a glass tile in the theme's recipe;
+     a white filled window-pane glyph (one rounded square split in four by a thin cross).
+     Rendered by scripts/make_installer_icon.py to installer/SwitchThemesNX/Clearpane.jpg. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 256px; height: 256px; overflow: hidden; background: #0B1022; }
+  .bg {
+    position: absolute; inset: 0;
+    background: url("../../art/wallpaper.png") no-repeat;
+    /* 720x720 crop starting at x 560, scaled to 256: 1280 * 256/720 = 455.1 px wide */
+    background-size: 455.11px 256px;
+    background-position: -199.11px 0;
+  }
+  .tile {
+    position: absolute; left: 40px; top: 40px; width: 176px; height: 176px; border-radius: 44px;
+    background: linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,.06) 55%, rgba(255,255,255,.10));
+    backdrop-filter: blur(14px) saturate(1.5);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,255,255,.20),
+                0 10px 28px rgba(0,0,20,.45);
+  }
+  svg { position: absolute; left: 78px; top: 78px; width: 100px; height: 100px; }
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="tile"></div>
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <defs>
+      <mask id="cut">
+        <rect width="100" height="100" fill="#fff"/>
+        <rect x="46.5" y="0" width="7" height="100" fill="#000"/>
+        <rect x="0" y="46.5" width="100" height="7" fill="#000"/>
+      </mask>
+    </defs>
+    <rect x="0" y="0" width="100" height="100" rx="24" fill="#fff" mask="url(#cut)"/>
+  </svg>
+</body>
+</html>
