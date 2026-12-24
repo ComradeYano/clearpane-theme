@@ -1,5 +1,5 @@
 {
   "PaneAlpha": [
-    { "Layout": "SwkbdCounter", "Pane": "N_Root", "Alpha": 153 }
+    { "Layout": "SwkbdCounter", "Pane": "N_Root", "Alpha": "@kbd-counter-alpha" }
   ]
 }

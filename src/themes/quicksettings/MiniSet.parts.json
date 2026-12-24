@@ -31,5 +31,13 @@
     { "Layout": "MinBtnIcon", "Pane": "P_BtnDecideKey", "Coords": [0, 0, 2, 0, 0, 2, 2, 2] },
     { "Layout": "MinBtnCheck", "Pane": "P_BtnTouch", "Coords": [0, 0, 2, 0, 0, 2, 2, 2] },
     { "Layout": "MinBtnCheck", "Pane": "P_BtnDecideKey", "Coords": [0, 0, 2, 0, 0, 2, 2, 2] }
+  ],
+  "MaterialBlend": [
+    {
+      "@style": "light",
+      "_about": "Light only: the Airplane Mode notes (MinCntSet T_Sub_00 / T_Sub_01) and the volume slider's Bluetooth device name (MinSlider T_00) draw additively in stock, add(srcA, 1), which can only lighten what's behind them: their grey and black on the white panel drew nothing (2026-11-22, found with the pop-ups' same fault). The ordinary blend the rows' labels have, add(srcA, 1-srcA); dark keeps stock.",
+      "Layout": "MinCntSet", "Materials": ["T_Sub_00", "T_Sub_01"], "Blend": ["add", "srcA", "1-srcA"]
+    },
+    { "@style": "light", "Layout": "MinSlider", "Materials": ["T_00"], "Blend": ["add", "srcA", "1-srcA"] }
   ]
 }

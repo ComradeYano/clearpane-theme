@@ -1,19 +1,21 @@
-"""Checks Clearpane's Install / Remove on the console against the private bundle (build/bundle/), over sys-ftpd.
+"""Checks Clearpane's Install / Remove on the console against the private bundles (build/bundle/), over sys-ftpd.
 
-  record    fetch SD:/config/clearpane/installed.json (one small RETR) to build/bundle/installed-record.json and check
-            it. Formats 1 to 3 (stage 5, Clearpane 0.5.0: one install per firmware). The full install for the bundle's
-            firmware: paths against the bundle manifest (plus the boot guard's module, and NXThemes Installer's
-            lock-screen patch when Clearpane wrote it), the recorded hash of every non-archive file against the
-            bundle's copy (archives are Clearpane's own Yaz0, so their bytes differ from the bundle's: `make
-            bundle-compare` checks their content). Every install: each recorded size against the console's STAT
-            listing, or against the copy in a set the boot guard stores. .cptmp leftovers.
+  record    fetch SD:/config/clearpane/installed.json and the boot guard's list (two small RETRs) to
+            build/bundle/installed-record.json and check them. Formats 1 to 4 (stage 5, Clearpane 0.5.0: one install per
+            firmware; 1.1.0: each style's files apart). Every install: each recorded file is where it belongs, at its
+            recorded size (STAT listing, no other transfers): the shared files and the active style's in place, the other
+            style's in the set the boot guard stores. An install for the bundles' firmware also: paths against the bundle
+            manifests (plus the boot guard's module, and NXThemes Installer's lock-screen patch when Clearpane wrote
+            it), and every recorded hash: the archives against build/bundle/expected-szs.json (patchset.py: each archive
+            as the app compresses it), the rest against the bundle's copy. .cptmp leftovers. A 1.0.0 install is checked
+            against 1.0.0's bundle (build/reference/), its archives by size only.
   removed   after Remove and a restart: STAT listing of the theme's folders (no data transfers) saved to
             build/bundle/console-inventory-removed.json, sorted against the last fetched record (every install), the
             bundle and the inventory taken before Clearpane's first install (build/bundle/console-inventory.json).
             --stock-module: NXThemes Installer's own boot module is expected back (Remove puts back what Install
             replaced), at the sizes of the reference copy in build/guard/stock-module/ if there is one. --kept PATH
             (repeatable): a recorded file the user kept at Remove ("Keep it"), expected to stay.
-  diff A B  compare two local record copies (per install: paths, sizes, SHA-256, order)
+  diff A B  compare two local record copies (per install and style: paths, sizes, SHA-256, order)
   change    for the console check of Remove's question: rewrites SD:/atmosphere/contents/0100000000000039/romfs/dummy.bin
             (the font switch's 3-byte file, which nothing reads) with 3 other bytes, so it no longer matches the record
 
@@ -22,114 +24,170 @@ Exit code 1 on any finding. Usage: python -I scripts/clearpane_check.py record |
 import hashlib
 import io
 import json
-import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+from bundle import INFO, moves_with_style, tree  # noqa: E402
 from deploy import settings  # noqa: E402
 from deploy_font import connect  # noqa: E402
 from pull_screenshot import Ftp  # noqa: E402
 from console_inventory import ROOTS, TITLES, walk  # noqa: E402
 
 B = ROOT / "build" / "bundle"
-TREE = B / "Clearpane-SD"
-FIRMWARE = "21.0.0"  # the bundle's firmware
+EXPECTED = B / "expected-szs.json"
+FIRMWARE = "21.0.0"  # the bundles' firmware
+OLD = {"1.0.0": ROOT / "build" / "reference" / "dark-1.0.0" / "Clearpane-SD"}  # earlier versions' own bundles
 RECORD = "/config/clearpane/installed.json"
+LIST = "config/clearpane/guard.txt"
+SETS = "config/clearpane/sets/"
 SD = "sdmc:"  # the record's path prefix
 GUARD_MODULE = "atmosphere/contents/00FF007468656D65/"  # Clearpane's boot guard (stage 4)
 LOCK_PATCH = "atmosphere/exefs_patches/NxThemesInstaller/"
 DUMMY = "/atmosphere/contents/0100000000000039/romfs/dummy.bin"
-SET = re.compile(r"^config/clearpane/sets/([^/]+)/(.+)$")
 
 
-def bundle_files() -> dict:
-    m = json.loads((TREE / "themes/Clearpane/bundle/manifest.json").read_text(encoding="utf-8"))
+def bundle_files(folder: Path) -> dict:
+    m = json.loads((folder / INFO / "manifest.json").read_text(encoding="utf-8"))
     return {f["path"]: f for f in m["files"]}
 
 
 def installs(rec: dict) -> list[dict]:
-    """Each install of a record as a format 3 entry (formats 1 and 2 hold one, at the top level)."""
-    if rec.get("format") == 3:
+    """Each install of a record as a format 4 entry: "files" shared by the styles, "styles" by name. Formats 1 and 2 hold
+    one install at the top level, format 3 one per firmware; their one list holds the shared and the dark files."""
+    if rec.get("format") == 4:
         return rec["installs"]
-    return [{"firmware": rec.get("firmware"), "hash": "", "kind": "full", "complete": rec.get("complete"),
-             "app_version": "", "files": rec.get("files", [])}]
+    entries = rec["installs"] if rec.get("format") == 3 else [
+        {"firmware": rec.get("firmware"), "hash": "", "kind": "full", "complete": rec.get("complete"),
+         "app_version": "", "files": rec.get("files", [])}]
+    out = []
+    for e in entries:
+        moves = [moves_with_style(x["path"].removeprefix(SD + "/")) for x in e["files"]]
+        out.append({**e, "files": [x for x, m in zip(e["files"], moves) if not m],
+                    "styles": {"dark": [x for x, m in zip(e["files"], moves) if m]}})
+    return out
+
+
+def read_list(data: bytes) -> dict:
+    """The header of a boot guard list: version, hash, firmware, style (Clearpane 1.0.0's lists are dark), and its paths"""
+    lines = data.decode("ascii", "replace").split("\n")
+    out = {"version": lines[0].removeprefix("clearpane-guard ") if lines[0].startswith("clearpane-guard ") else "",
+           "hash": "", "firmware": "", "style": "dark", "paths": [x for x in lines[1:] if x.startswith("/")]}
+    for x in lines[1:]:
+        key, _, value = x.partition(" ")
+        if key in ("hash", "firmware", "style"):
+            out[key] = value
+    return out
+
+
+def check(rec: dict, listed: dict | None, console: dict) -> bool:
+    """A record against the console's files (path: size, no leading slash) and the active list (None if there's none)"""
+    ok = True
+    predicted = json.loads(EXPECTED.read_text(encoding="utf-8")) if EXPECTED.exists() else {}
+    print(f"boot guard's list: " + (f"version {listed['version']}, firmware {listed['firmware']}, {listed['style']} style, "
+                                    f"{len(listed['paths'])} files" if listed else "not active"))
+    known = set()
+    for e in installs(rec):
+        kind, fw, version = e.get("kind", "full"), e.get("firmware"), (e.get("hash") or "").lower()
+        n = len(e["files"]) + sum(len(x) for x in e["styles"].values())
+        print(f"\ninstall: firmware {fw}, hash {version[:12] or '?'}, {kind}, complete {e.get('complete')}, app "
+              f"{e.get('app_version') or '?'}, {n} files: {len(e['files'])} shared"
+              + "".join(f", {len(x)} {st}" for st, x in e["styles"].items()))
+        ok &= e.get("complete") is True
+        old = OLD.get(e.get("app_version") or "")
+        ours = fw == FIRMWARE and (kind == "full" or bool(predicted))
+        for st, files in [("", e["files"]), *e["styles"].items()]:
+            label = st or "shared"
+            paths = {x["path"][len(SD) + 1:]: x for x in files if x["path"].startswith(SD + "/")}
+            odd = [x["path"] for x in files if not x["path"].startswith(SD + "/")]
+            folders = [""]  # where the files belong: in place, or in the guard's stored set for the style
+            here = bool(listed) and (listed["hash"].lower() == version or (not version and listed["firmware"] == fw))
+            if st and not (here and listed["style"] == st):
+                folders = [f"{SETS}{version}-{st}/", f"{SETS}{version}/"]
+                folder = next((d for d in folders if any(p.lower().startswith(d.lower()) for p in console)), folders[0])
+                folders = [folder]
+            at = {p.lower(): s for p, s in console.items()} if st else console
+            missing, size_bad = [], []
+            for p, x in paths.items():
+                where = folders[0] + p
+                known.add(where.lower())
+                got = at.get(where.lower() if st else where)
+                if got is None:
+                    missing.append(where)
+                elif got != x["size"]:
+                    size_bad.append((where, got, x["size"]))
+            place = "in place" if not folders[0] else f"stored in {folders[0]}"
+            print(f"  {label}: {len(paths) - len(missing)} of {len(paths)} {place}")
+            for title, found in (("unexpected path prefix", odd), ("missing", missing), ("size differs from the record", size_bad)):
+                if found:
+                    print(f"    {title}: {found[:20]}{f' (and {len(found) - 20} more)' if len(found) > 20 else ''}")
+                    ok = False
+            if not (ours or (old and fw == FIRMWARE)):
+                continue
+            folder = old or tree(st or "dark")
+            want = {p: w for p, w in bundle_files(folder).items() if moves_with_style(p) == bool(st)}
+            if kind == "full":
+                # the boot guard's module, and the lock-screen patch if Clearpane wrote it, aren't in the bundle's list
+                extra = sorted(p for p in paths if p.startswith((GUARD_MODULE, LOCK_PATCH)) and p not in want)
+                outside, absent = sorted(set(paths) - set(want) - set(extra)), sorted(set(want) - set(paths))
+                absent = [p for p in absent if not p.startswith(LOCK_PATCH)]  # there before, so not recorded
+                if extra:
+                    print(f"    boot guard / lock-screen patch files: {extra}")
+                for title, found in (("paths outside the bundle", outside), ("bundle paths not in the record", absent)):
+                    if found:
+                        print(f"    {title}: {found}")
+                        ok = False
+            sha_bad, checked = [], 0
+            for p, x in paths.items():
+                if p.endswith(".szs"):
+                    w = None if old else predicted.get(st, {}).get(p, {}).get("sha256")
+                else:
+                    w = hashlib.sha256((folder / p).read_bytes()).hexdigest() if p in want else None
+                if w is None:
+                    continue
+                checked += 1
+                if x.get("sha256", "").lower() != w:
+                    sha_bad.append(p)
+            print(f"    hashes: {checked - len(sha_bad)} of {checked} as this version's files"
+                  + (f"; {len(paths) - checked} not compared" if checked < len(paths) else ""))
+            if sha_bad:
+                print(f"    hash isn't this version's: {sha_bad[:20]}{f' (and {len(sha_bad) - 20} more)' if len(sha_bad) > 20 else ''}")
+                ok = False
+    leftovers = sorted(p for p in console if p.endswith((".cptmp", ".cpoff")))
+    strays = sorted(p for p in console if p.startswith(SETS) and p.lower() not in known and not p.endswith("/guard.txt"))
+    print(f"\n.cptmp / .cpoff leftovers: {leftovers or 'none'}")
+    print(f"files in the guard's sets that no install names: {strays[:10] or 'none'}")
+    return ok and not leftovers and not strays
 
 
 def record() -> bool:
-    want = bundle_files()
     f = Ftp(settings())
     try:
         console = {}
         for r in ROOTS:
             walk(f, r, console)
         console = {p.lstrip("/"): s for p, s in console.items()}
+        if RECORD.lstrip("/") not in console:
+            print(f"no install record on the console: Clearpane's theme isn't installed ({len(console)} files in the "
+                  "folders it uses; `removed` sorts them)")
+            return False
         raw = f.get(RECORD)
+        listed = read_list(f.get("/" + LIST)) if LIST in console else None
     finally:
         f.quit()
     out = B / "installed-record.json"
     out.write_bytes(raw)
     rec = json.loads(raw)
-    entries = installs(rec)
-    print(f"record: {len(raw)} bytes, format {rec.get('format')}, {len(entries)} install(s) -> {out.relative_to(ROOT)}")
-    stored = {}  # (set hash, path) -> size of the copy the boot guard keeps
-    for p, s in console.items():
-        m = SET.match(p)
-        if m:
-            stored[m.group(2)] = (m.group(1), s)
-    ok = True
-    for e in entries:
-        kind = e.get("kind", "full")
-        print(f"\ninstall: firmware {e.get('firmware')}, hash {(e.get('hash') or '?')[:12]}, {kind}, complete "
-              f"{e.get('complete')}, app {e.get('app_version') or '?'}, {len(e['files'])} files")
-        paths, odd = {}, []
-        for x in e["files"]:
-            if x["path"].startswith(SD + "/"):
-                paths[x["path"][len(SD) + 1:]] = x
-            else:
-                odd.append(x["path"])
-        size_bad, missing, in_set = [], [], 0
-        for p, x in paths.items():
-            if p in console:
-                if console[p] != x["size"]:
-                    size_bad.append((p, console[p], x["size"]))
-            elif p in stored:
-                in_set += 1
-                if stored[p][1] != x["size"]:
-                    size_bad.append((p, stored[p][1], x["size"]))
-            else:
-                missing.append(p)
-        if e.get("firmware") == FIRMWARE and kind == "full":
-            # the files of the bundle, the boot guard's module, and the lock-screen patch if Clearpane wrote it
-            extra = sorted(p for p in paths if p.startswith((GUARD_MODULE, LOCK_PATCH)) and p not in want)
-            outside = sorted(set(paths) - set(want) - set(extra))
-            print(f"boot guard / lock-screen patch files in the record: {extra}")
-            print(f"record paths outside the bundle: {outside}")
-            print(f"bundle paths not in the record (expected: files that were on the card before, e.g. "
-                  f"NxThemesInstaller's IPS): {sorted(set(want) - set(paths))}")
-        else:
-            outside = []
-            print(f"paths: {sorted(paths)[:12]}{' ...' if len(paths) > 12 else ''}")
-        # non-archive files the bundle has too are the bundle's bytes (version_hash.bin carries each install's stamp)
-        sha_bad = [p for p, x in paths.items() if p in want and not p.endswith((".szs", "version_hash.bin"))
-                   and hashlib.sha256((TREE / p).read_bytes()).hexdigest() != x.get("sha256", "").lower()]
-        print(f"unexpected path prefix: {odd}")
-        print(f"in place: {len(paths) - in_set - len(missing)}, in a set the boot guard stores: {in_set}, "
-              f"missing: {missing}")
-        print(f"size differs from the record: {size_bad}")
-        print(f"non-archive files whose recorded hash differs from the bundle's: {sha_bad}")
-        ok &= e.get("complete") is True and not (odd or outside or missing or size_bad or sha_bad)
-    leftovers = sorted(p for p in console if p.endswith(".cptmp"))
-    print(f"\n.cptmp leftovers: {leftovers}")
-    return ok and not leftovers
-
+    print(f"record: {len(raw)} bytes, format {rec.get('format')}, {len(installs(rec))} install(s) -> {out.relative_to(ROOT)}")
+    return check(rec, listed, console)
 
 def removed(stock_module: bool, kept: list[str]) -> bool:
     """kept: recorded files the user chose to keep at Remove (changed since install), expected to stay"""
     rec = json.loads((B / "installed-record.json").read_text(encoding="utf-8"))
-    recorded = {x["path"][len(SD):] for e in installs(rec) for x in e["files"]}  # "/atmosphere/..."
-    bundle = {"/" + p for p in bundle_files()}
+    recorded = {x["path"][len(SD):] for e in installs(rec) for files in (e["files"], *e["styles"].values())
+                for x in files}  # "/atmosphere/..."
+    bundle = {"/" + p for p in bundle_files(tree("dark"))}  # both styles' bundles have the same paths
     before = json.loads((B / "console-inventory.json").read_text(encoding="utf-8"))
     f = Ftp(settings())
     try:
@@ -206,21 +264,23 @@ def diff(pa: str, pb: str) -> bool:
     for k in sorted(set(ia) & set(ib)):
         ea, eb = ia[k], ib[k]
         print(f"\n{k}: complete {ea.get('complete')!r} vs {eb.get('complete')!r}")
-        fa = {x["path"]: x for x in ea["files"]}
-        fb = {x["path"]: x for x in eb["files"]}
-        print(f"files: {len(fa)} vs {len(fb)}")
-        only_a, only_b = sorted(set(fa) - set(fb)), sorted(set(fb) - set(fa))
-        print(f"only in the first: {only_a}")
-        print(f"only in the second: {only_b}")
-        changed = [p for p in sorted(set(fa) & set(fb))
-                   if (fa[p]["size"], fa[p].get("sha256", "").lower()) != (fb[p]["size"], fb[p].get("sha256", "").lower())]
-        print(f"same path, different size or hash: {len(changed)}")
-        for p in changed:
-            print(f"  {p}: {fa[p]['size']} {fa[p].get('sha256', '')[:12]} vs {fb[p]['size']} {fb[p].get('sha256', '')[:12]}")
-        print(f"same order: {[x['path'] for x in ea['files']] == [x['path'] for x in eb['files']]}")
-        same &= not (only_a or only_b or changed) and ea.get("complete") == eb.get("complete")
+        same &= ea.get("complete") == eb.get("complete")
+        for st in ["", *sorted(set(ea["styles"]) | set(eb["styles"]))]:
+            la = ea["styles"].get(st, []) if st else ea["files"]
+            lb = eb["styles"].get(st, []) if st else eb["files"]
+            fa, fb = {x["path"]: x for x in la}, {x["path"]: x for x in lb}
+            print(f"{st or 'shared'} files: {len(fa)} vs {len(fb)}")
+            only_a, only_b = sorted(set(fa) - set(fb)), sorted(set(fb) - set(fa))
+            print(f"  only in the first: {only_a}")
+            print(f"  only in the second: {only_b}")
+            changed = [p for p in sorted(set(fa) & set(fb))
+                       if (fa[p]["size"], fa[p].get("sha256", "").lower()) != (fb[p]["size"], fb[p].get("sha256", "").lower())]
+            print(f"  same path, different size or hash: {len(changed)}")
+            for p in changed:
+                print(f"    {p}: {fa[p]['size']} {fa[p].get('sha256', '')[:12]} vs {fb[p]['size']} {fb[p].get('sha256', '')[:12]}")
+            print(f"  same order: {[x['path'] for x in la] == [x['path'] for x in lb]}")
+            same &= not (only_a or only_b or changed)
     return same
-
 
 def change(wait: float) -> bool:
     ftp = connect(settings(), wait)

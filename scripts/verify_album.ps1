@@ -1,11 +1,12 @@
-# Reads the patched Album archives (build/out/applets/010000000000100D/PhotoViewer.szs and common.szs) back and
+# Reads the patched Album archives (build/out/applets/010000000000100D/PhotoViewer.szs and common.szs; build/light/out/...
+# for STYLE=light, colours by role, the wallpaper Daylight) back and
 # checks every change in src/themes/album/ (PhotoViewer.json / .anims.json / .parts.json, common.json /
 # .anims.json / .parts.json) and the baked wallpaper landed (design/screens/Album.html, approved 2026-11-10;
 # delete mode and its popup: design/proposals/AlbumDelete.html, AlbumDeletePopup.html). Exits 1 on any failure.
 # Usage: powershell -File scripts/verify_album.ps1
 . (Join-Path $PSScriptRoot 'verify_common.ps1')
 $tid = '010000000000100D'
-$script:szs = Join-Path $root "build/out/applets/$tid/PhotoViewer.szs"
+$script:szs = Join-Path $root "$outDir/applets/$tid/PhotoViewer.szs"
 $script:stockSzs = Join-Path $root "build/applets/$tid/romfs/lyt/PhotoViewer.szs"
 $script:new = [PaneDump.Dumper]::LoadSzs($script:szs, [ref]$null)
 $script:old = [PaneDump.Dumper]::LoadSzs($script:stockSzs, [ref]$null)
@@ -41,25 +42,40 @@ Check-FrozenTrack 'TextH1_Icon' 'T_00' 'FLPA' 0 -570
 # the wallpaper (BgNml, drawn on its own) held at alpha 255 when the Album opens and closes: its fades let the app's
 # clear colour (the system theme's grey) through, the grey flash on leaving (user 2026-11-11)
 Check-FrozenAlpha @('BgNml_In', 'BgNml_Out')
-TextColour 'PvrVwrMain' 'T_Title' '#EBEBF599'
-TextColour 'PvrVwrMain' 'T_Number' '#EBEBF599'
+TextColour 'PvrVwrMain' 'T_Title' (RoleRgba 'secondary')
+TextColour 'PvrVwrMain' 'T_Number' (RoleRgba 'secondary')
 
 # thumbnails: image, shadow, loading and press plates rounded 10, ring rounded 14, inner cursor off; multi-select
 # tick circle #0A84FF with a white tick
 foreach ($n in 'P_Picture', 'P_BtnShdw', 'P_Loading', 'P_BtnImageBaseInv', 'P_BtnDecideKey') { UsdHas 'PvrThumb' $n @('S_RoundRadius=\[10\.0\]') }
 UsdHas 'PvrThumb' 'N_BtnFocusKey' @('S_RoundRadius=\[14\.0\]')
 Hidden 'PvrThumb' 'P_InnerCursor'
-Material 'tick circle #0A84FF' 'PvrThumb' 'P_CheckBaseOn' '#0A84FF00' '#0A84FFFF'; PaletteOff 'PvrThumb' 'P_CheckBaseOn'
+Material "tick circle $(RoleRgba 'accent')" 'PvrThumb' 'P_CheckBaseOn' (RoleRgba 'accent-clear') (RoleRgba 'accent'); PaletteOff 'PvrThumb' 'P_CheckBaseOn'
 Material 'tick white' 'PvrThumb' 'P_Check' '#FFFFFF00' '#FFFFFFFF'; PaletteOff 'PvrThumb' 'P_Check'
+# the empty circles (UI review 2026-12-23): black at 45% (White1x1A0: colour from the white point, alpha from the black
+# point) in a solid white 2 px ring off the palette; the pane alpha 160 -> 255 in the layout and in both tick animations,
+# which are otherwise stock
+Material 'empty circle black at 45%' 'PvrThumb' 'P_CheckBaseOff' '#00000073' '#000000FF'
+UsdHas 'PvrThumb' 'P_CheckBaseOff' @($off, 'S_BorderColorSelect0=\[0\]', 'S_BorderColor0=\[1\.0, 1\.0, 1\.0, 1\.0\]', 'S_BorderSize=\[2\.0\]', 'S_RoundRadius=\[20\.0\]')
+$p = Pane $script:new 'PvrThumb' 'P_CheckBaseOff'; Check 'empty circle 30x30, pane alpha 255' ($p.Width -eq 30 -and $p.Height -eq 30 -and $p.Alpha -eq 255) "size=$($p.Width)x$($p.Height) alpha=$($p.Alpha)"
+# a track's keys replaced, every other line of the animation as stock
+function KeysReplaced($anim, $pane, $from, $to) {
+  $f = "anim/$anim.bflan"; $n = @(& $py -I $dump $script:szs $f); $hits = 0
+  $want = @(& $py -I $dump $script:stockSzs $f | ForEach-Object { if ($_ -match "^\s+pane $pane\s+FLVC \[0\] alpha\s+$([regex]::Escape($from))\s*$") { $hits++; $_.TrimEnd().Substring(0, $_.TrimEnd().Length - $from.Length) + $to } else { $_ } })
+  $track = @($n | Where-Object { $_ -match "^\s+pane $pane\s+FLVC" })
+  Check "$anim $pane alpha $from -> $to, the rest stock" ($hits -eq 1 -and $want.Count -gt 2 -and (($want -join "`n").TrimEnd() -ceq ($n -join "`n").TrimEnd())) ($track -join ' | ').Trim()
+}
+KeysReplaced 'PvrThumb_Check' 'P_CheckBaseOff' '0:160 2:0' '0:255 2:0'
+KeysReplaced 'PvrThumb_UnCheck' 'P_CheckBaseOff' '0:160' '0:255'
 
 # delete mode's side panel (design/proposals/AlbumDelete.html, user: top level with the header text, bottom with
 # the gallery's edge): BgNav_Root P_NavBg glass 304x541 (bottom-anchored at y 648: y 107-648), its instance at
 # x -168 (x 960-1264); content centred in it (N_Delete -168, -22). PhotoViewer.parts.json: the instance's stock
 # size override (440x562, which won on the console in round 1) cleared, magnify 1, and P_NavBg's texture
 # coordinates 0..1 (stock v -1..1; the corner radius is computed from them): prt_patch prints one line for the
-# instance and one for the coordinates
+# instance, one for the coordinates and one for the empty selection circle's pane alpha
 $p = Pane $script:new 'BgNav_Root' 'P_NavBg'; Check 'panel 304x541' ($p.Width -eq 304 -and $p.Height -eq 541 -and $p.PosY -eq -288) "size=$($p.Width)x$($p.Height) pos=$($p.PosX),$($p.PosY)"
-Check 'panel glass #2D3038 at 90% (every popup, user 2026-11-10)' (($p.VertexColors -join ',') -eq '#2D3038E6,#2D3038E6,#2D3038E6,#2D3038E6') ($p.VertexColors -join ',')
+Check "panel glass $(RoleRgba 'popup') (every popup, user 2026-11-10)" (($p.VertexColors -join ',') -eq (@(1..4 | ForEach-Object { RoleRgba 'popup' }) -join ',')) ($p.VertexColors -join ',')
 UsdHas 'BgNav_Root' 'P_NavBg' @($off, 'S_RoundRadius=\[28\.0\]')
 $m = @(& $py -I (Join-Path $root 'scripts/mat_dump.py') $script:szs 'blyt/BgNav_Root.bflyt' | Where-Object { $_ -match '^P_NavBg' })
 Check 'panel texture White1x1^r (wallpaper template fallback)' (($m -join ' ') -match "White1x1\^r" -and ($m -join ' ') -notmatch 'NavBg_03') ($m -join ' ').Trim()
@@ -68,22 +84,29 @@ Check-Transform 'panel content centred' 'PvrVwrMain' 'N_Delete' -168 -22 1 1
 $out = @(& $py -I (Join-Path $root 'scripts/prt_patch.py') check $script:szs $script:stockSzs (Join-Path $root 'src/themes/album/PhotoViewer.parts.json'))
 $out | ForEach-Object { Write-Host $_ }
 $bad = @($out | Where-Object { $_ -match '^\s+FAIL' }).Count
-if ($bad) { $script:fail += $bad } elseif ($LASTEXITCODE -ne 0 -or $out.Count -lt 2) { Check 'panel instance overrides' $false "prt_patch.py exited $LASTEXITCODE, $($out.Count) lines" }
+if ($bad) { $script:fail += $bad } elseif ($LASTEXITCODE -ne 0 -or $out.Count -lt 3) { Check 'panel instance overrides, circle alpha' $false "prt_patch.py exited $LASTEXITCODE, $($out.Count) lines" }
 # storage meters: track rgba(118,118,128,.32) rounded, border off; fills white / #0A84FF rounded; labels and counts'
 # names secondary, counts white, the size after deleting #54A9FF
-Material 'meter track' 'MeterPrvVwrSide' 'P_MeterBase' '#76768052' '#76768052'
+Material "meter track $(RoleRgba 'track')" 'MeterPrvVwrSide' 'P_MeterBase' (RoleRgba 'track') (RoleRgba 'track')
 UsdHas 'MeterPrvVwrSide' 'P_MeterBase' @($off, 'S_RoundRadius=\[8\.0\]', 'S_BorderColorSelect0=\[0\]', 'S_BorderColor0=\[0\.0, 0\.0, 0\.0, 0\.0\]')
-Material 'meter fill white' 'MeterPrvVwrSide' 'P_MeterF' '#FFFFFF00' '#FFFFFFFF'; UsdHas 'MeterPrvVwrSide' 'P_MeterF' @($off, 'S_RoundRadius=\[5\.0\]')
-Material 'meter fill blue' 'MeterPrvVwrSide' 'P_MeterB' '#0A84FF00' '#0A84FFFF'; UsdHas 'MeterPrvVwrSide' 'P_MeterB' @($off, 'S_RoundRadius=\[5\.0\]')
-foreach ($n in 'T_FreeSpace', 'T_Picture', 'T_Movie') { TextColour 'MeterPrvVwrSide' $n '#EBEBF599' }
-foreach ($n in 'T_PNum', 'T_MNum') { TextColour 'MeterPrvVwrSide' $n '#FFFFFFFF' }
-foreach ($n in 'T_SizeAfter', 'T_UnitAfter') { TextColour 'MeterPrvVwrSide' $n '#54A9FFFF' }
+Material "meter fill $(RoleRgba 'meter-used')" 'MeterPrvVwrSide' 'P_MeterF' (RoleRgba 'meter-used-clear') (RoleRgba 'meter-used'); UsdHas 'MeterPrvVwrSide' 'P_MeterF' @($off, 'S_RoundRadius=\[5\.0\]')
+Material "meter fill $(RoleRgba 'accent')" 'MeterPrvVwrSide' 'P_MeterB' (RoleRgba 'accent-clear') (RoleRgba 'accent'); UsdHas 'MeterPrvVwrSide' 'P_MeterB' @($off, 'S_RoundRadius=\[5\.0\]')
+foreach ($n in 'T_FreeSpace', 'T_Picture', 'T_Movie') { TextColour 'MeterPrvVwrSide' $n (RoleRgba 'secondary') }
+foreach ($n in 'T_PNum', 'T_MNum') { TextColour 'MeterPrvVwrSide' $n (RoleRgba 'label') }
+foreach ($n in 'T_SizeAfter', 'T_UnitAfter') { TextColour 'MeterPrvVwrSide' $n (RoleRgba 'accent-text-popup') }
 # island buttons (Delete; also the send-to-phone End and post-mode buttons): #0A84FF rounded 14, shadow off, white
-# text; disabled plate rgba(118,118,128,.24); ring rounded 16, inner cursor off
-Material 'island button #0A84FF' 'BtnIslandNml' 'P_BtnBase' '#0A84FF00' '#0A84FFFF'
+# text; disabled plate rgba(118,118,128,.24), light #8E8E93 with its label left at alpha 255 (stock 80; UI review
+# 2026-12-23); ring rounded 16, inner cursor off
+Material "island button $(RoleRgba 'accent-button')" 'BtnIslandNml' 'P_BtnBase' (RoleRgba 'accent-button-clear') (RoleRgba 'accent-button')
 UsdHas 'BtnIslandNml' 'P_BtnBase' @($off, 'S_RoundRadius=\[14\.0\]', 'S_DropShadowColorSelect=\[0\]')
-Material 'island button disabled' 'BtnIslandNml' 'P_BtnInvalid' '#7676803D' '#7676803D'; UsdHas 'BtnIslandNml' 'P_BtnInvalid' @($off, 'S_RoundRadius=\[14\.0\]')
+Material "island button disabled $(RoleRgba 'button-disabled')" 'BtnIslandNml' 'P_BtnInvalid' (RoleRgba 'button-disabled') (RoleRgba 'button-disabled'); UsdHas 'BtnIslandNml' 'P_BtnInvalid' @($off, 'S_RoundRadius=\[14\.0\]')
 TextColour 'BtnIslandNml' 'T_00' '#FFFFFFFF'
+if ($light) {
+  Check-FrozenTracks 'BtnIslandNml_Invalid' @(@('N_BtnCnt', 'FLVC', 'alpha', 255), @('N_BtnCntF', 'FLVC', 'alpha', 255))
+} else {
+  $s = @(& $py -I $dump $script:stockSzs 'anim/BtnIslandNml_Invalid.bflan') -join "`n"; $n = @(& $py -I $dump $script:szs 'anim/BtnIslandNml_Invalid.bflan') -join "`n"
+  Check 'disabled button animation stock' ($s.Length -gt 100 -and $s -ceq $n) ''
+}
 PaletteOff 'BtnIslandNml' 'P_Image'
 UsdHas 'BtnIslandNml' 'N_BtnFocusKey' @('S_RoundRadius=\[16\.0\]')
 Hidden 'BtnIslandNml' 'P_InnerCursor'
@@ -96,7 +119,7 @@ Check-Accent 'src/themes/album/PhotoViewer.json'
 Check-Lock 'src/themes/album/PhotoViewer.json'
 
 Write-Host '== common.szs'
-$script:szs = Join-Path $root "build/out/applets/$tid/common.szs"
+$script:szs = Join-Path $root "$outDir/applets/$tid/common.szs"
 $script:stockSzs = Join-Path $root "build/applets/$tid/romfs/lyt/common.szs"
 $script:new = [PaneDump.Dumper]::LoadSzs($script:szs, [ref]$null)
 $script:old = [PaneDump.Dumper]::LoadSzs($script:stockSzs, [ref]$null)
@@ -108,7 +131,7 @@ $p = Pane $script:new 'FooterBtn' 'N_HeadPadding'; Check 'footer hint head space
 # popups: the Controllers patch with the theme's popup glass (#2D3038 at 90%, user 2026-11-10), lines off
 # (incl. the stacked three-button popup), cards, ring, buttons 36 px up, two-button layout
 Check-Transform 'popup plate stock box' 'DBaseNml' 'P_Base' 0 0 1 1 770 600
-$p = Pane $script:new 'DBaseNml' 'P_Base'; Check 'popup box #2D3038 at 90%' (($p.VertexColors -join ',') -eq '#2D3038E6,#2D3038E6,#2D3038E6,#2D3038E6') ($p.VertexColors -join ',')
+$p = Pane $script:new 'DBaseNml' 'P_Base'; Check "popup box $(RoleRgba 'popup')" (($p.VertexColors -join ',') -eq (@(1..4 | ForEach-Object { RoleRgba 'popup' }) -join ',')) ($p.VertexColors -join ',')
 UsdHas 'DBaseNml' 'P_Base' (@($off, 'S_RoundRadius=\[28\.0\]', 'S_DropShadowColorSelect=\[0\]'))
 Hidden 'DBtnNml1' 'L_Line_00'
 foreach ($n in 'L_Line_00', 'L_Line_01') { Hidden 'DBtnNml2' $n }
@@ -118,10 +141,10 @@ Check-Transform 'two-button popup: right button' 'DBtnNml2' 'L_Btn_00' 130 -37 1
 Check-Transform 'popup buttons 36 px up' 'BtnDialogNml' 'N_Root' 0 36 1 1
 # the grid's scroll indicator in the gap right of the delete-mode panel (x 1270-1274; stock 1263-1267)
 Check-Transform 'scroll indicator 7 px right' 'ScrollIndicator' 'L_ScrollIndicator' 632 -8 1 1
-Material 'popup button card #1C1C1E' 'BtnDialogNml' 'P_BtnBase' '#1C1C1E00' '#1C1C1EFF'
+Material "popup button card $(RoleRgba 'popup-row-p220')" 'BtnDialogNml' 'P_BtnBase' (RoleRgba 'popup-row-p220-clear') (RoleRgba 'popup-row-p220')
 UsdHas 'BtnDialogNml' 'P_BtnBase' @($off, 'S_RoundRadius=\[14\.0\]')
 foreach ($n in 'P_BtnBase', 'P_BtnFocusKeyInv', 'P_BtnDecideKey', 'P_BtnTouch', 'N_BtnFocusKey', 'B_Hit') { $p = Pane $script:new 'BtnDialogNml' $n; Check "BtnDialogNml $n 541.09x56.57" ([math]::Abs($p.Width - 541.0909) -lt 0.01 -and [math]::Abs($p.Height - 56.5714) -lt 0.01) "size=$($p.Width)x$($p.Height)" }
-TextColour 'BtnDialogNml' 'T_00' '#FFFFFFFF'
+TextColour 'BtnDialogNml' 'T_00' (RoleRgba 'label')
 Check-FrozenTrack 'BtnDialogNml_FocusKey' 'P_BtnBase' 'FLVC' 'alpha' 220
 Check-FrozenTrack 'BtnDialogNml_UnFocusKey' 'P_BtnBase' 'FLVC' 'alpha' 220
 $out = @(& $py -I (Join-Path $root 'scripts/prt_patch.py') check $script:szs $script:stockSzs (Join-Path $root 'src/themes/album/common.parts.json'))

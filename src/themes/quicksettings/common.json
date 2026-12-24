@@ -20,7 +20,13 @@
     {
       "FileName": "blyt/FooterBtn.bflyt",
       "Patches": [
-        { "PaneName": "N_HeadPadding", "Size": { "X": 6, "Y": 6 } }
+        { "PaneName": "N_HeadPadding", "Size": { "X": 6, "Y": 6 } },
+        { "@style": "light", "PaneName": "T_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "4", "0"], "type": 1 } ] },
+        { "@style": "light", "PaneName": "T_Key", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "4", "0"], "type": 1 } ] }
+      ],
+      "Materials": [
+        { "@style": "light", "MaterialName": "T_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "@style": "light", "MaterialName": "T_Key", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" }
       ]
     }
   ]

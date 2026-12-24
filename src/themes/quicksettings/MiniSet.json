@@ -1,5 +1,5 @@
 {
-  "_about": "Quick Settings (hold HOME; overlay applet 010000000000100C lyt/MiniSet.szs), per design/proposals/QuickSettings.html (approved 2026-11-10). Panel MinBase P_Bg: floating x 836-1264, y 16-704 (428x688 about N_Normal's centre 1050, 360), the popup glass at 96%; its 1 px edge off. Round 1 on the console (2026-11-10 photo): the overlay ignores this untextured pane's vertex colour RGB (the dark gradient came out white, the material's colour), and draws no S_RoundRadius at all (panel, ring and card square). Round 2: the colour is the material's (black and white both #2D3038, the gradient's middle; flat), vertex colours white at alpha 245 (96%, needs pane alpha 255: MiniSet.parts.json); the radii stay in the file (harmless; would round if a firmware draws them). N_Footer stays stock: the overlay lays its footer out at the full screen width anyway (common.json moves the hints). Round 2 on the console: dark, but the HOME Menu showed through more than 96% would (its hints ghosted under ours; S_Type 1's own drawing). Round 3: rounded by a mask texture (MiniSet.textures.json, MiniSet.parts.json: P_Bg now draws with P_LineU's material, so the colour is set on P_LineU), S_Type 0 (the plain textured path), vertex alpha 250 (98%). Round 3 on the console (user: 'looks good. just make the background of the box slightly less transparent'): round 4 vertex alpha 255, the panel opaque inside its rounded edge. Round 4 on the console (photos 13:31): still clearly see-through (the HOME Menu's tiles and its Options / Start hints under ours): P_Bg's drawing lets the menu through whatever its alpha (S_Type is the one setting it has that the opaque row cards don't). Round 5: the 1 px edge pane P_BgEdgeNormal (no user data, so no S_Type; drawn right after P_Bg) becomes a second copy of the panel: 428x688 on P_Bg (its origin is its right edge, so x +214), P_LineU's material (the mask, MiniSet.parts.json), vertex colours white, pane alpha 255. Dividers: all off (user: the tap highlight overlapped them). On / Off: drawn from udsgr_40 instead of udsgr_20 (MiniSet.parts.json TextFont: 1.5x magnified glyphs looked soft and cramped), On's outline (material black) back to black (it was #54A9FF: doubled look). Round 5 on the console (user: 'its good but we have fully lost the transparence effect ... make the box slightly transparent'): so the edge pane draws opaque (the S_Type-less path honours alpha), and P_Bg is what let the menu through. Round 6: P_Bg hidden, the edge pane alone at vertex alpha 217 (85%). Round 7 (user: 'lets make it 90%'): vertex alpha 230. Round 8 (OK still right of Off; round 7 photo measured against the panel's own edges: Off's ink ends at x 1224, OK's at 1243): the overlay fits its footer to N_Footer's width after all (as qlaunch's popups: buttons' right edge = frame right - 42 x W/1280, ink 22 px further in) and sets N_Right's x itself; round 1's 407 frame gave OK at 1218, the stock 460 at 1243 in rounds 2-7 (N_Right x changes did nothing). N_Footer 419.5 wide (centred at 1050): OK's ink at 1224. Separators between the controls only, grey (#545458 at 65% over the panel = #46474D). Note text #EBEBF5 60% as its material colour (vertex colours stock, in case the overlay ignores text vertex colours too); the overlay draws a thin outline around every glyph in the text material's black colour, so that stays black (round 2 set it to the text colour: a light halo, the note looked doubled). Rows (MinBtnIcon Sleep Mode, MinBtnCheck Airplane Mode): the stock ring is four bars (MinCursor) and can't be rounded, so the ring is P_BtnTouch (388x78 #0A84FF rounded 18) behind the card P_BtnDecideKey (380x70 rounded 14, drawn at the focus anim's 220 = 86%; its colour #311E0D makes 86% card + 14% blue = #2C2C2E), both pulled behind the text; MiniSet.anims.json points the focus anims at them (new group G_BtnFocus) and the decide flash at the hidden P_BtnBase. P_BtnTouch keeps its touch anims: a tap shows it at 12.5% (the theme's tap plate, in the ring blue). 'On' #54A9FF (palette off); 'Off' keeps the stock #A4A4A4 (= the secondary colour over this panel; its Invalid anim holds that value). Sliders: fill #0A84FF (palette off), track (120,120,128) at the stock pane alpha 80 (31%), knob white (OvlSliderPinBase_01: a disc of radius 0.398 x the pane, so 35.2 px = a 28 px disc; its touch anims' colour keys held white), knob ring #0A84FF (OvlCursorPin_01: ring radii 0.366-0.473 x the pane, so 38.3 px = 14-18 px, hugging the knob), its pulse held at frame 0.",
+  "_about": "Quick Settings (hold HOME; overlay applet 010000000000100C lyt/MiniSet.szs), per design/proposals/QuickSettings.html (approved 2026-11-10). Panel MinBase P_Bg: floating x 836-1264, y 16-704 (428x688 about N_Normal's centre 1050, 360), the popup glass at 96%; its 1 px edge off. Round 1 on the console (2026-11-10 photo): the overlay ignores this untextured pane's vertex colour RGB (the dark gradient came out white, the material's colour), and draws no S_RoundRadius at all (panel, ring and card square). Round 2: the colour is the material's (black and white both #2D3038, the gradient's middle; flat), vertex colours white at alpha 245 (96%, needs pane alpha 255: MiniSet.parts.json); the radii stay in the file (harmless; would round if a firmware draws them). N_Footer stays stock: the overlay lays its footer out at the full screen width anyway (common.json moves the hints). Round 2 on the console: dark, but the HOME Menu showed through more than 96% would (its hints ghosted under ours; S_Type 1's own drawing). Round 3: rounded by a mask texture (MiniSet.textures.json, MiniSet.parts.json: P_Bg now draws with P_LineU's material, so the colour is set on P_LineU), S_Type 0 (the plain textured path), vertex alpha 250 (98%). Round 3 on the console (user: 'looks good. just make the background of the box slightly less transparent'): round 4 vertex alpha 255, the panel opaque inside its rounded edge. Round 4 on the console (photos 13:31): still clearly see-through (the HOME Menu's tiles and its Options / Start hints under ours): P_Bg's drawing lets the menu through whatever its alpha (S_Type is the one setting it has that the opaque row cards don't). Round 5: the 1 px edge pane P_BgEdgeNormal (no user data, so no S_Type; drawn right after P_Bg) becomes a second copy of the panel: 428x688 on P_Bg (its origin is its right edge, so x +214), P_LineU's material (the mask, MiniSet.parts.json), vertex colours white, pane alpha 255. Dividers: all off (user: the tap highlight overlapped them). On / Off: drawn from udsgr_40 instead of udsgr_20 (MiniSet.parts.json TextFont: 1.5x magnified glyphs looked soft and cramped), On's outline (material black) back to black (it was #54A9FF: doubled look). Round 5 on the console (user: 'its good but we have fully lost the transparence effect ... make the box slightly transparent'): so the edge pane draws opaque (the S_Type-less path honours alpha), and P_Bg is what let the menu through. Round 6: P_Bg hidden, the edge pane alone at vertex alpha 217 (85%). Round 7 (user: 'lets make it 90%'): vertex alpha 230. Round 8 (OK still right of Off; round 7 photo measured against the panel's own edges: Off's ink ends at x 1224, OK's at 1243): the overlay fits its footer to N_Footer's width after all (as qlaunch's popups: buttons' right edge = frame right - 42 x W/1280, ink 22 px further in) and sets N_Right's x itself; round 1's 407 frame gave OK at 1218, the stock 460 at 1243 in rounds 2-7 (N_Right x changes did nothing). N_Footer 419.5 wide (centred at 1050): OK's ink at 1224. Round 9 (UI review 2026-12-23, approved: 'yes i want you to do that'): vertex alpha 245 (96%) in both styles: at 90% the HOME Menu's tiles and hints read through the text. Knob and track by role (slider-knob, track-p80): light #1C1C1E and #64646D, dark unchanged. Separators between the controls only, grey (#545458 at 65% over the panel = #46474D). Note text #EBEBF5 60% as its material colour (vertex colours stock, in case the overlay ignores text vertex colours too); the overlay draws a thin outline around every glyph in the text material's black colour, so that stays black (round 2 set it to the text colour: a light halo, the note looked doubled). Rows (MinBtnIcon Sleep Mode, MinBtnCheck Airplane Mode): the stock ring is four bars (MinCursor) and can't be rounded, so the ring is P_BtnTouch (388x78 #0A84FF rounded 18) behind the card P_BtnDecideKey (380x70 rounded 14, drawn at the focus anim's 220 = 86%; its colour #311E0D makes 86% card + 14% blue = #2C2C2E), both pulled behind the text; MiniSet.anims.json points the focus anims at them (new group G_BtnFocus) and the decide flash at the hidden P_BtnBase. P_BtnTouch keeps its touch anims: a tap shows it at 12.5% (the theme's tap plate, in the ring blue). 'On' #54A9FF (palette off); 'Off' keeps the stock #A4A4A4 (= the secondary colour over this panel; its Invalid anim holds that value). Sliders: fill #0A84FF (palette off), track (120,120,128) at the stock pane alpha 80 (31%), knob white (OvlSliderPinBase_01: a disc of radius 0.398 x the pane, so 35.2 px = a 28 px disc; its touch anims' colour keys held white), knob ring #0A84FF (OvlCursorPin_01: ring radii 0.366-0.473 x the pane, so 38.3 px = 14-18 px, hugging the knob), its pulse held at frame 0.",
   "PatchName": "Clearpane Quick Settings",
   "AuthorName": "ComradeYano",
   "ID": "clearpane_quicksettings_v1",
@@ -19,12 +19,12 @@
         { "PaneName": "N_Footer", "Size": { "X": 419.5, "Y": 72 } },
         {
           "PaneName": "P_BgEdgeNormal", "Position": { "X": 214, "Y": 0, "Z": 0 }, "Size": { "X": 428, "Y": 688 },
-          "ColorTL": "E6FFFFFF", "ColorTR": "E6FFFFFF", "ColorBL": "E6FFFFFF", "ColorBR": "E6FFFFFF"
+          "ColorTL": "F5FFFFFF", "ColorTR": "F5FFFFFF", "ColorBL": "F5FFFFFF", "ColorBR": "F5FFFFFF"
         }
       ],
       "Materials": [
-        { "MaterialName": "P_LineU", "ForegroundColor": "0038302D", "BackgroundColor": "FF38302D" },
-        { "MaterialName": "P_Bg", "ForegroundColor": "0038302D", "BackgroundColor": "FF38302D" }
+        { "MaterialName": "P_LineU", "ForegroundColor": "@popup-opaque-clear", "BackgroundColor": "@popup-opaque" },
+        { "MaterialName": "P_Bg", "ForegroundColor": "@popup-opaque-clear", "BackgroundColor": "@popup-opaque" }
       ]
     },
     {
@@ -37,15 +37,17 @@
         { "PaneName": "L_LineBtm", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
       ],
       "Materials": [
-        { "MaterialName": "T_Sub_00", "ForegroundColor": "00000000", "BackgroundColor": "99F5EBEB" },
-        { "MaterialName": "T_Sub_01", "ForegroundColor": "00000000", "BackgroundColor": "99F5EBEB" }
+        { "MaterialName": "T_Sub_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@secondary" },
+        { "MaterialName": "T_Sub_01", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@secondary" },
+        { "@style": "light", "MaterialName": "P_Pict", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "@style": "light", "MaterialName": "P_Icon", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" }
       ]
     },
     {
       "FileName": "blyt/MinLine.bflyt",
       "Patches": [],
       "Materials": [
-        { "MaterialName": "White1x1", "ForegroundColor": "004D4746", "BackgroundColor": "FF4D4746" }
+        { "MaterialName": "White1x1", "ForegroundColor": "@qs-line-clear", "BackgroundColor": "@qs-line" }
       ]
     },
     {
@@ -69,8 +71,10 @@
         { "PaneName": "L_Cursor", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
       ],
       "Materials": [
-        { "MaterialName": "P_BtnTouch", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" },
-        { "MaterialName": "P_BtnDecideKey", "ForegroundColor": "000D1E31", "BackgroundColor": "FF0D1E31" }
+        { "MaterialName": "P_BtnTouch", "ForegroundColor": "@accent-clear", "BackgroundColor": "@accent" },
+        { "MaterialName": "P_BtnDecideKey", "ForegroundColor": "@qs-focus-card-clear", "BackgroundColor": "@qs-focus-card" },
+        { "@style": "light", "MaterialName": "T_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "@style": "light", "MaterialName": "P_Pict", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" }
       ],
       "AddGroups": [
         { "GroupName": "G_BtnFocus", "Panes": ["P_BtnTouch", "P_BtnDecideKey"] }
@@ -104,9 +108,11 @@
         }
       ],
       "Materials": [
-        { "MaterialName": "P_BtnTouch", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" },
-        { "MaterialName": "P_BtnDecideKey", "ForegroundColor": "000D1E31", "BackgroundColor": "FF0D1E31" },
-        { "MaterialName": "T_CheckOn", "ForegroundColor": "00000000", "BackgroundColor": "FFFFA954" }
+        { "MaterialName": "P_BtnTouch", "ForegroundColor": "@accent-clear", "BackgroundColor": "@accent" },
+        { "MaterialName": "P_BtnDecideKey", "ForegroundColor": "@qs-focus-card-clear", "BackgroundColor": "@qs-focus-card" },
+        { "MaterialName": "T_CheckOn", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@accent-text-popup" },
+        { "@style": "light", "MaterialName": "T_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "@style": "light", "MaterialName": "T_CheckOff", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@secondary" }
       ],
       "AddGroups": [
         { "GroupName": "G_BtnFocus", "Panes": ["P_BtnTouch", "P_BtnDecideKey"] }
@@ -124,8 +130,11 @@
         }
       ],
       "Materials": [
-        { "MaterialName": "P_Meter", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" },
-        { "MaterialName": "P_MeterBg", "ForegroundColor": "00807878", "BackgroundColor": "FF807878" }
+        { "MaterialName": "P_Meter", "ForegroundColor": "@accent-clear", "BackgroundColor": "@accent" },
+        { "MaterialName": "P_MeterBg", "ForegroundColor": "@track-p80-clear", "BackgroundColor": "@track-p80" },
+        { "@style": "light", "MaterialName": "P_Icon", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "@style": "light", "MaterialName": "P_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "@style": "light", "MaterialName": "T_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" }
       ]
     },
     {
@@ -134,7 +143,7 @@
         { "PaneName": "P_BtnBase", "Size": { "X": 35.2, "Y": 35.2 } }
       ],
       "Materials": [
-        { "MaterialName": "P_BtnBase", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" }
+        { "MaterialName": "P_BtnBase", "ForegroundColor": "@slider-knob-clear", "BackgroundColor": "@slider-knob" }
       ]
     },
     {
@@ -149,7 +158,79 @@
         }
       ],
       "Materials": [
-        { "MaterialName": "P_Cursor", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+        { "MaterialName": "P_Cursor", "ForegroundColor": "@accent-clear", "BackgroundColor": "@accent" }
+      ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/GTNumL.bflyt",
+      "Patches": [ { "PaneName": "P_GTNum_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] } ],
+      "Materials": [ { "MaterialName": "P_GTNum_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" } ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/GTNumM.bflyt",
+      "Patches": [ { "PaneName": "P_GTNum_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] } ],
+      "Materials": [ { "MaterialName": "P_GTNum_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" } ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/HudBatteryNum.bflyt",
+      "Patches": [ { "PaneName": "P_Per", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] } ],
+      "Materials": [
+        { "MaterialName": "P_Per", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_GTNum_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" }
+      ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/HudSignal.bflyt",
+      "Patches": [
+        { "PaneName": "P_Wifi", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_Plane", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_Local", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_WireLine", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Wifi", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_Plane", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_Local", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_WireLine", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" }
+      ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/HudTime.bflyt",
+      "Patches": [
+        { "PaneName": "P_Colon", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_Dot", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_Comma", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_A", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_M", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_P", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Colon", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_Dot", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_Comma", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_A", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_M", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_P", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" }
+      ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/BatteryConsole.bflyt",
+      "Patches": [
+        { "PaneName": "P_GaugeNml", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "2", "4", "0"], "type": 1 } ] },
+        { "PaneName": "P_BatBase", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_Ico00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_Per", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_Charge", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_Error", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_GaugeNml", "ForegroundColor": "@battery-level-clear", "BackgroundColor": "@battery-level" },
+        { "MaterialName": "P_BatBase", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_Ico00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_Per", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_Charge", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_Error", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_GTNum_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" }
       ]
     }
   ]

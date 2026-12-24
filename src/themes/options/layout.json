@@ -22,7 +22,7 @@
         }
       ],
       "Materials": [
-        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+        { "MaterialName": "P_Main", "ForegroundColor": "@accent-clear", "BackgroundColor": "@accent" }
       ]
     },
     {
@@ -31,16 +31,16 @@
         { "PaneName": "N_Meta", "Position": { "X": -28, "Y": -27, "Z": 0 } },
         { "PaneName": "P_Banner", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["20"], "type": 2 } ] },
         {
-          "PaneName": "T_Title", "Position": { "X": -340, "Y": 327, "Z": 0 }, "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF",
+          "PaneName": "T_Title", "Position": { "X": -340, "Y": 327, "Z": 0 }, "ColorTL": "@label", "ColorBL": "@label",
           "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
         },
         { "PaneName": "N_Size", "Position": { "X": -337, "Y": 273, "Z": 0 } },
         {
-          "PaneName": "T_Version", "ColorTL": "99F5EBEB", "ColorBL": "99F5EBEB",
+          "PaneName": "T_Version", "ColorTL": "@secondary", "ColorBL": "@secondary",
           "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
         },
         {
-          "PaneName": "T_Publisher", "ColorTL": "99F5EBEB", "ColorBL": "99F5EBEB",
+          "PaneName": "T_Publisher", "ColorTL": "@secondary", "ColorBL": "@secondary",
           "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
         },
         { "PaneName": "P_Sepalate_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
@@ -48,7 +48,7 @@
         { "PaneName": "N_Footer", "Size": { "X": 1110, "Y": 72 } }
       ],
       "Materials": [
-        { "MaterialName": "P_Sepalate_00", "ForegroundColor": "00F5EBEB", "BackgroundColor": "4DF5EBEB" }
+        { "MaterialName": "P_Sepalate_00", "ForegroundColor": "@secondary-clear", "BackgroundColor": "@tertiary" }
       ]
     },
     {
@@ -58,7 +58,7 @@
         { "PaneName": "L_MaskR", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
         {
           "PaneName": "P_PlateBg", "Position": { "X": 0, "Y": 33, "Z": 0 }, "Size": { "X": 1040, "Y": 622 },
-          "ColorTL": "E638302D", "ColorTR": "E638302D", "ColorBL": "E638302D", "ColorBR": "E638302D",
+          "ColorTL": "@popup", "ColorTR": "@popup", "ColorBL": "@popup", "ColorBR": "@popup",
           "UsdPatches": [
             { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
             { "PropName": "S_RoundRadius", "PropValues": ["32"], "type": 2 }
@@ -77,7 +77,7 @@
       ],
       "Materials": [
         { "MaterialName": "P_PlateBg", "ForegroundColor": "00000000", "BackgroundColor": "FFFFFFFF" },
-        { "MaterialName": "P_PlateShdwR", "ForegroundColor": "00746E6E", "BackgroundColor": "FF746E6E" }
+        { "MaterialName": "P_PlateShdwR", "ForegroundColor": "@options-pill-clear", "BackgroundColor": "@options-pill" }
       ]
     },
     {
@@ -86,7 +86,7 @@
         { "PaneName": "P_Mask", "Size": { "X": 1260, "Y": 100 } }
       ],
       "Materials": [
-        { "MaterialName": "P_Mask", "ForegroundColor": "001E140A", "BackgroundColor": "801E140A" }
+        { "MaterialName": "P_Mask", "ForegroundColor": "@options-dim-clear", "BackgroundColor": "@options-dim" }
       ]
     },
     {
@@ -113,7 +113,7 @@
         { "PaneName": "P_Line", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
       ],
       "Materials": [
-        { "MaterialName": "P_Line", "ForegroundColor": "00AAA4A4", "BackgroundColor": "FFAAA4A4" }
+        { "MaterialName": "P_Line", "ForegroundColor": "@separator-line-clear", "BackgroundColor": "@separator-line" }
       ]
     },
     {
@@ -140,15 +140,18 @@
         { "PaneName": "B_Hit", "Position": { "X": 28, "Y": 0, "Z": 0 }, "Size": { "X": 351.4286, "Y": 61.25 } },
         {
           "PaneName": "T_00", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF",
-          "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
+          "UsdPatches": [
+            { "@style": "dark", "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "@style": "light", "PropName": "C_W", "PropValues": ["9", "20", "0", "0"], "type": 1 }
+          ]
         },
         { "PaneName": "T_Sub", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["12", "0", "12", "0"], "type": 1 } ] },
         { "PaneName": "N_BtnFocusKey", "Position": { "X": 28, "Y": 0, "Z": 0 }, "Size": { "X": 351.4286, "Y": 61.25 }, "Scale": { "X": 0, "Y": 0 } }
       ],
       "Materials": [
-        { "MaterialName": "P_BtnBase", "ForegroundColor": "00E07409", "BackgroundColor": "FFE07409" },
-        { "MaterialName": "P_BtnTouch", "ForegroundColor": "00E07409", "BackgroundColor": "FFE07409" },
-        { "MaterialName": "T_00", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" }
+        { "MaterialName": "P_BtnBase", "ForegroundColor": "@accent-fill-clear", "BackgroundColor": "@accent-fill" },
+        { "MaterialName": "P_BtnTouch", "ForegroundColor": "@accent-fill-clear", "BackgroundColor": "@accent-fill" },
+        { "MaterialName": "T_00", "ForegroundColor": "@nav-label-material-clear", "BackgroundColor": "@nav-label-material" }
       ],
       "AddGroups": [
         { "GroupName": "G_ActiveFill", "Panes": ["P_Active", "T_00", "T_Sub", "P_BtnBase"] }
@@ -159,12 +162,12 @@
       "Patches": [
         { "PaneName": "P_BtnBase", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
         {
-          "PaneName": "T_00", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF",
+          "PaneName": "T_00", "ColorTL": "@label", "ColorBL": "@label",
           "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
         }
       ],
       "Materials": [
-        { "MaterialName": "P_BtnBase", "ForegroundColor": "002E2C2C", "BackgroundColor": "FF2E2C2C" }
+        { "MaterialName": "P_BtnBase", "ForegroundColor": "@popup-row-alt-p220-clear", "BackgroundColor": "@popup-row-alt-p220" }
       ]
     }
   ]

@@ -28,9 +28,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bflan_dump as bd  # noqa: E402
+import style  # noqa: E402
 
 TOUCH = ("P_BtnTouch", "P_TouchEff", "P_ArwEffTouch", "P_BtnFocusTouch", "P_EffectDecideTouch")
-FILL = "E07409"            # #0974E0, as the layout JSON's BBGGRR
+FILL = style.value("accent-fill")[2:]   # the accent fill (#0974E0 / #0070EB) as the layout JSON's BBGGRR
 RADIUS = 14
 CAPSULE = {"FooterBtn": 50, "EntBtnBack": 50}   # layout -> plate height (radius = half)
 PANES = (b"pan1", b"pic1", b"txt1", b"wnd1", b"prt1", b"bnd1")
@@ -151,7 +152,7 @@ def merge(layout: dict, stock: Path) -> list[dict]:
 
 
 def check(patched: Path, stock: Path, src_layout: Path) -> int:
-    items = plan(stock, json.loads(src_layout.read_text(encoding="utf-8")))
+    items = plan(stock, style.load(src_layout))
     new = {n: read_layout(d) for n, d in layouts(patched).items()}
     rgb = FILL[4:6] + FILL[2:4] + FILL[0:2]  # BBGGRR -> RRGGBB
     fails, radii = 0, set()

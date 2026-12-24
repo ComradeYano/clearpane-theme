@@ -27,7 +27,7 @@
             { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
             { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
       ],
-      "Materials": [ { "MaterialName": "P_Capture", "ForegroundColor": "00481B10", "BackgroundColor": "FF481B10" } ]
+      "Materials": [ { "MaterialName": "P_Capture", "ForegroundColor": "@fade-clear", "BackgroundColor": "@fade" } ]
     },
     {
       "FileName": "blyt/SystemAppletFader.bflyt",
@@ -37,7 +37,7 @@
             { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
             { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
       ],
-      "Materials": [ { "MaterialName": "P_Base", "ForegroundColor": "00481B10", "BackgroundColor": "FF481B10" } ]
+      "Materials": [ { "MaterialName": "P_Base", "ForegroundColor": "@fade-clear", "BackgroundColor": "@fade" } ]
     },
     {
       "FileName": "blyt/BgNml.bflyt",
@@ -46,7 +46,7 @@
             { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
             { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
       ],
-      "Materials": [ { "MaterialName": "P_Bg_00", "ForegroundColor": "00481B10", "BackgroundColor": "FF481B10" } ]
+      "Materials": [ { "MaterialName": "P_Bg_00", "ForegroundColor": "@fade-clear", "BackgroundColor": "@fade" } ]
     },
     {
       "FileName": "blyt/Cursor3.bflyt",
@@ -65,7 +65,7 @@
         }
       ],
       "Materials": [
-        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+        { "MaterialName": "P_Main", "ForegroundColor": "@accent-clear", "BackgroundColor": "@accent" }
       ]
     },
     {
@@ -73,7 +73,7 @@
       "Patches": [
         {
           "PaneName": "P_Base",
-          "ColorTL": "E638302D", "ColorTR": "E638302D", "ColorBL": "E638302D", "ColorBR": "E638302D",
+          "ColorTL": "@popup", "ColorTR": "@popup", "ColorBL": "@popup", "ColorBR": "@popup",
           "UsdPatches": [
             { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
             { "PropName": "S_RoundRadius", "PropValues": ["28"], "type": 2 },
@@ -90,7 +90,7 @@
       "FileName": "blyt/DCntIconLauncherText.bflyt",
       "Patches": [
         {
-          "PaneName": "T_00", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF",
+          "PaneName": "T_00", "ColorTL": "@label", "ColorBL": "@label",
           "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
         }
       ],
@@ -178,12 +178,12 @@
         { "PaneName": "N_BtnFocusKey", "Size": { "X": 541.0909, "Y": 56.5714 }, "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] },
         { "PaneName": "B_Hit", "Size": { "X": 541.0909, "Y": 56.5714 } },
         {
-          "PaneName": "T_00", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF",
+          "PaneName": "T_00", "ColorTL": "@label", "ColorBL": "@label",
           "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
         }
       ],
       "Materials": [
-        { "MaterialName": "P_BtnBase", "ForegroundColor": "001E1C1C", "BackgroundColor": "FF1E1C1C" }
+        { "MaterialName": "P_BtnBase", "ForegroundColor": "@popup-row-p220-clear", "BackgroundColor": "@popup-row-p220" }
       ]
     }
   ]

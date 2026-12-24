@@ -1,10 +1,11 @@
 # Shared helpers for the overlay applet's verify scripts (verify_quicksettings.ps1, verify_powermenu.ps1): the
 # overlay (010000000000100C) archives are patched outside the theme (build_applets.py), stock files in
-# build/applets/<tid>/romfs/lyt/, patched ones in build/out/applets/<tid>/. Dot-source this file.
+# build/applets/<tid>/romfs/lyt/, patched ones in build/out/applets/<tid>/ (build/light/out/... for STYLE=light).
+# Dot-source this file; scripts for other apps set $tid after it.
 . (Join-Path $PSScriptRoot 'verify_common.ps1')
 $tid = '010000000000100C'
 function Open-Applet($archive) {
-  $script:szs = Join-Path $root "build/out/applets/$tid/$archive"
+  $script:szs = Join-Path $root "$outDir/applets/$tid/$archive"
   $script:stockSzs = Join-Path $root "build/applets/$tid/romfs/lyt/$archive"
   $script:new = [PaneDump.Dumper]::LoadSzs($script:szs, [ref]$null)
   $script:old = [PaneDump.Dumper]::LoadSzs($script:stockSzs, [ref]$null)
@@ -85,5 +86,16 @@ function MasksCheck($spec, $min) {
   $bad = @($out | Where-Object { $_ -match '^\s+FAIL' }).Count
   if ($bad) { $script:fail += $bad } elseif ($LASTEXITCODE -ne 0 -or $out.Count -lt $min) { Check "mask textures ($spec)" $false "check_masks.py exited $LASTEXITCODE, $($out.Count) lines" }
 }
+# no text or icon draws a dark colour additively (blend_check.py): add(srcA, 1) can only lighten, so the overlay's stock
+# text blend showed light's black texts as light edges (pop-ups, console 2026-11-22; fixed by parts.json MaterialBlend)
+function NoDarkAdditive {
+  $out = @(& $py -I (Join-Path $root 'scripts/blend_check.py') $script:szs)
+  $out | ForEach-Object { Write-Host $_ }
+  $bad = @($out | Where-Object { $_ -match '^\s+FAIL' }).Count
+  if ($bad) { $script:fail += $bad } elseif ($LASTEXITCODE -ne 0 -or $out.Count -lt 1) { Check 'no dark colour drawn additively' $false "blend_check.py exited $LASTEXITCODE" }
+}
 $off = 'C_W=\[0, 0, 0, 0\]'
-$blue = @('#0A84FF00', '#0A84FFFF')
+$blue = @((RoleRgba 'accent-clear'), (RoleRgba 'accent'))   # the accent for STYLE (dark #0A84FF)
+# light: an overlay text or icon on the light panels: the material's black point (the glyph outline) invisible white, the
+# white point the role given (label, glyph, secondary)
+function OvlMat($file, $pane, $role) { Material "$file $pane $(RoleRgba $role), outline $(RoleRgba 'overlay-text-outline')" $file $pane (RoleRgba 'overlay-text-outline') (RoleRgba $role) }

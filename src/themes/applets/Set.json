@@ -17,7 +17,7 @@
           { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 } ] }
       ],
       "Materials": [
-        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+        { "MaterialName": "P_Main", "ForegroundColor": "@accent-clear", "BackgroundColor": "@accent" }
       ]
     },
     {
@@ -27,7 +27,7 @@
     {
       "FileName": "blyt/Line_Root.bflyt",
       "Patches": [ { "PaneName": "P_Line", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] } ],
-      "Materials": [ { "MaterialName": "P_Line", "ForegroundColor": "00AAA4A4", "BackgroundColor": "FFAAA4A4" } ]
+      "Materials": [ { "MaterialName": "P_Line", "ForegroundColor": "@separator-line-clear", "BackgroundColor": "@separator-line" } ]
     },
     {
       "FileName": "blyt/TextH2.bflyt",

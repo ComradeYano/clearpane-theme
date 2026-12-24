@@ -1,4 +1,5 @@
-"""Upload the archives no theme part reaches (build/out/applets/<titleid>/<archive>) over FTP.
+"""Upload the archives no theme part reaches (build/out/applets/<titleid>/<archive>) over FTP. With STYLE=light: the
+light style's built ones (build/light/out/applets/; build_applets.LIGHT_TARGETS).
 
 The User page (0100000000001013) and Player Select (0100000000001007) load romfs:/lyt/common.szs when they
 open; the HOME Menu (0100000000001000) loads lyt/Option.szs (software options); Controllers (0100000000001003)
@@ -25,7 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from deploy import ROOT, ensure_dirs, settings  # noqa: E402
 from deploy_font import connect  # noqa: E402
-from build_applets import TARGETS, out_path  # noqa: E402
+from build_applets import out_path, targets  # noqa: E402
 
 
 def main() -> None:
@@ -35,11 +36,12 @@ def main() -> None:
     ap.add_argument("--only", default="", help="comma-separated title IDs to upload (default: all)")
     args = ap.parse_args()
     only = {t.strip().upper() for t in args.only.split(",") if t.strip()}
-    known = {tid for tid, *_ in TARGETS}
+    chosen = targets()   # every archive in dark; the light style's built ones in light (build_applets.LIGHT_TARGETS)
+    known = {tid for tid, *_ in chosen}
     if only - known:
         raise SystemExit(f"--only: unknown title IDs {sorted(only - known)} (known: {sorted(known)})")
     files = []
-    for tid, name, archive, _, _ in TARGETS:
+    for tid, name, archive, _, _ in chosen:
         if only and tid not in only:
             continue
         src = out_path(tid, archive)

@@ -40,8 +40,9 @@ def lz4_block(src: bytes, size: int) -> bytes:
     return bytes(dst)
 
 
-def load(path: Path):
-    """(flags, build id hex (32 bytes), [(name, memory offset, size, extra, decompressed bytes)])"""
+def load(path: Path, want: tuple[str, ...] = ("text", "ro", "data")):
+    """(flags, build id hex (32 bytes), [(name, memory offset, size, extra, decompressed bytes)]); a segment not in
+    `want` keeps its header values with no bytes (decompressing is the slow part)"""
     d = Path(path).read_bytes()
     if d[:4] != b"NSO0":
         raise SystemExit(f"{path}: not an NSO (magic {d[:4]!r})")
@@ -50,6 +51,9 @@ def load(path: Path):
     segs = []
     for k, name in enumerate(("text", "ro", "data")):
         foff, moff, size, extra = struct.unpack_from("<4I", d, 0x10 + 0x10 * k)
+        if name not in want:
+            segs.append((name, moff, size, extra, b""))
+            continue
         raw = d[foff:foff + csizes[k]]
         seg = lz4_block(raw, size) if flags & (1 << k) else raw[:size]
         segs.append((name, moff, size, extra, seg))

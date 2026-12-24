@@ -3,19 +3,36 @@
 
 # full path: `python` isn't always on PATH in the shell make runs from
 PY      ?= $(LOCALAPPDATA)\Programs\Python\Python312\python.exe
+# STYLE=dark (default) or light (design/proposals/LightStyle.md): every script that reads src/themes resolves its roles
+# (design/roles.json) for it through scripts/style.py. Light builds into build/light/ (OUT; style.out()): renders,
+# backgrounds, the seven parts and their apply folder, the apps' archives. Dark rebuilds the 1.0.0 bundle byte for byte,
+# apart from the changes listed in design/dark-changes.txt (`make dark-proof`).
+STYLE   ?= dark
+export CLEARPANE_STYLE := $(STYLE)
+ifeq ($(STYLE),light)
+OUT     := build/light
+RENDER  := --style light
+WALL    := light/art/wallpaper.png design/screens/light.css
+else
+OUT     := build
+RENDER  :=
+WALL    := art/wallpaper.png
+endif
 PS      := powershell -NoProfile -ExecutionPolicy Bypass -File
+# how many independent checks or part builds run at the same time (make applets, bundle, dark-proof)
+JOBS    ?= 8
 # Plain `dotnet` resolves to Program Files (no SDK); the .NET 8 SDK is per-user.
 DOTNET  ?= $(LOCALAPPDATA)\Microsoft\dotnet\dotnet.exe
 
 SCREENS := Home LockScreen AllSoftware SystemSettings News UserPage PlayerSelect Album
 HTML    := $(wildcard design/screens/*.html)
-BAKE    := $(SCREENS:%=build/bake/%.png)
-DDS     := $(SCREENS:%=build/bake/%.dds)
+BAKE    := $(SCREENS:%=$(OUT)/bake/%.png)
+DDS     := $(SCREENS:%=$(OUT)/bake/%.dds)
 # the system font (`make font`, Phase 6 below); defined here because `pack` and `bundle` name it as a prerequisite
 FONT_WEIGHT ?= SemiBold
 FONT    := build/font/Inter-$(FONT_WEIGHT)-Clearpane.ttf
 
-.PHONY: help wallpapers panes panemap banding clean build deploy deploy-all deploy-dry deploy-ftp screenshot screenshots font deploy-font applets-extract applets deploy-applets pack fade-patch deploy-fade-patch remove-fade-patch bundle bundle-fetch bundle-compare installer-icon installer-check installer-push installer-build installer-release deploy-installer patchset deploy-guard-test deploy-guard remove-guard guard-report guard-log public-export public-push
+.PHONY: help wallpapers panes panemap banding clean build deploy deploy-all deploy-dry deploy-ftp screenshot screenshots font deploy-font applets-extract applets applets-build deploy-applets pack fade-patch deploy-fade-patch remove-fade-patch bundle bundles bundle-fetch bundle-compare installer-icon installer-check installer-push installer-build installer-drop installer-releasedeploy-installer patchset deploy-guard-test deploy-guard remove-guard guard-report guard-log public-export public-push light-review dark-proof
 
 help:
 	@echo make wallpapers   render previews + backgrounds, encode backgrounds to DXT1 DDS
@@ -33,29 +50,51 @@ help:
 	@echo make deploy-ftp   direct FTP upload + reboot (only for files the menu has never opened)
 	@echo make applets      patch + verify the apps' own archives;  make deploy-applets [ONLY=titleid,...]  upload them (FTP)
 	@echo make fade-patch   HOME Menu fade colour exefs patch;  make deploy-fade-patch / remove-fade-patch (FTP)
-	@echo make bundle       private SD-root backup of everything installed (never share);  bundle-fetch / bundle-compare
+	@echo make bundle       private SD-root copy of everything the theme installs (never share), STYLE=light for the light style
+	@echo make bundles      both styles' bundles, which make patchset needs;  bundle-fetch / bundle-compare
 	@echo make installer-push   check, then push the installer fork (installer/) to GitHub;  installer-build waits + downloads
+	@echo make installer-drop BRANCH=work/name  delete a finished work branch on GitHub, once main there has all of it
 	@echo make installer-release TAG=v1.0.0 [DRY=1]  draft GitHub release of that build (you publish it)
 	@echo make deploy-installer upload build/installer/Clearpane.nro to SD:/switch/Clearpane/ (FTP)
-	@echo make patchset     the installer's patch set from the bundle (deltas, checks, audit) and the parts into installer/
+	@echo make patchset     the installer's patch set from both bundles (deltas, checks, audit) and the parts into installer/
 	@echo make public-export    the theme's public repository in ../clearpane-theme (allowlist, commit, push check);  public-push also pushes
+	@echo make light-review the light style's renders, review sheets and contrast reports into build/light, build/review/light
+	@echo make dark-proof   rebuild the bundle, prove dark is 1.0.0 byte for byte apart from design/dark-changes.txt (scripts/dark_proof.py)
 	@echo make clean        delete build/ outputs (keeps tools/)
 
 # Phase 2: seven 1280x720 backgrounds, PNG + DDS
 wallpapers: $(DDS)
 
-build/bake/.rendered: $(HTML) scripts/render_screens.py art/wallpaper.png
-	$(PY) -I scripts/render_screens.py
+$(OUT)/bake/.rendered: $(HTML) scripts/render_screens.py $(WALL)
+	$(PY) -I scripts/render_screens.py$(if $(RENDER), $(RENDER))
 	@echo rendered> $@
 
-$(BAKE): build/bake/.rendered ;
+$(BAKE): $(OUT)/bake/.rendered ;
 
 # backgrounds use the dithered fit (about 7 s each); icons keep the plain fit
-build/bake/%.dds: build/bake/%.png scripts/dxt1.py
+$(OUT)/bake/%.dds: $(OUT)/bake/%.png scripts/dxt1.py
 	$(PY) -I scripts/dxt1.py background $< $@
 
 banding: $(BAKE)
 	$(PY) -I scripts/check_banding.py
+
+# The light style's review (design/proposals/LightStyle.md, section 4): every design page rendered in light (each
+# page's light block plus its folder's light.css), the light backdrops made from those renders, the kit's own light
+# screens, fresh dark renders beside them, the review sheets in build/review/light/ and the text contrast reports.
+# Order matters: the proposals' backdrops come from the light Home and User page renders, SystemDialog sits on
+# SystemApp's render. Dark renders and bakes don't change (checked 2026-11-14).
+LIGHT_PROPOSALS = $(filter-out %Stock,$(basename $(notdir $(wildcard design/proposals/*.html))))
+light-review:
+	$(PY) -I scripts/render_screens.py --style light
+	$(PY) -I scripts/proposal_assets.py --light
+	$(PY) -I scripts/render_screens.py --screens design/proposals --style light --out build/light/proposals $(LIGHT_PROPOSALS)
+	$(PY) -I scripts/render_screens.py --screens light/screens --out build/light/kit
+	$(PY) -I scripts/render_screens.py --screens design/proposals --out build/proposals SystemApp
+	$(PY) -I scripts/render_screens.py --out build/light/dark/screens
+	$(PY) -I scripts/render_screens.py --screens design/proposals --out build/light/dark/proposals
+	$(PY) -I scripts/review_sheet.py
+	$(PY) -I scripts/contrast_check.py --style light --out build/review/light/contrast-screens-light.txt
+	$(PY) -I scripts/contrast_check.py --screens design/proposals --style light --out build/review/light/contrast-proposals-light.txt $(LIGHT_PROPOSALS)
 
 panes:
 	$(PS) scripts/dump_panes.ps1
@@ -86,7 +125,7 @@ DEPS_set :=
 DEPS_user :=
 DEPS_news :=
 
-build: build/bake/$(SCREEN_$(PART)).dds $(DEPS_$(PART))
+build: $(OUT)/bake/$(SCREEN_$(PART)).dds $(DEPS_$(PART))
 	$(PY) -I scripts/build_theme.py $(PART)
 	$(PS) scripts/verify_$(PART).ps1
 
@@ -115,13 +154,33 @@ pack: $(FONT)
 # out like the SD root, with a manifest, an uninstaller and a README. NEVER SHARE IT: it holds patched copies of
 # Nintendo's files. bundle-fetch copies the installer's own small files from the console (version hash, flags, its
 # HOME Menu patch); bundle-compare reads the console's files back and compares. BUNDLE_FONT: the TTF installed on the
-# console (the installer's BFTTF of it goes in): `make font`'s build.
+# console (the installer's BFTTF of it goes in): `make font`'s build. STYLE=light: the light style's own bundle
+# (build/bundle/Clearpane-SD-light); `bundles` makes both, one after the other (they share build/sysdata and the fade
+# patches' folder). Clearpane 1.1.0 installs both.
 BUNDLE_FONT ?= $(FONT)
-bundle: $(BUNDLE_FONT) applets fade-patch
-	$(foreach p,$(PACK_PARTS),"$(SELF)" build PART=$(p) &&) echo parts built: $(PACK_PARTS)
+# each part has its own work folder and archives, so the seven build side by side, in one pool with the app checks; the
+# backgrounds and build/sysdata, which they share, are brought up to date first
+bundle: $(BUNDLE_FONT) wallpapers fade-patch applets-build
+	$(PY) -I scripts/build_theme.py stage
+	"$(SELF)" -j$(JOBS) -Orecurse $(APP_CHECKS:%=app-check-%) $(PACK_PARTS:%=part-%)
 	$(PY) -I scripts/bundle.py build --font $(BUNDLE_FONT)
+part-%:
+	"$(SELF)" build PART=$*
+bundles:
+	"$(SELF)" bundle STYLE=dark
+	"$(SELF)" bundle STYLE=light
 bundle-fetch:
 	$(PY) -I scripts/bundle.py fetch$(if $(WAIT), --wait $(WAIT))
+# The light work's safety net (design/proposals/LightStyle.md, 3.3): the dark build against the 1.0.0 reference
+# (build/reference/dark-1.0.0/), the patch files' role resolution and the fork's patch set. First passed 2026-11-14.
+# Deliberate changes are listed in design/dark-changes.txt (bundle paths and the patch files behind them; the title,
+# lock icons and All Software name 2026-11-15, the fade patch set in stage 6); EXPECT="path ..." adds one-off ones.
+# It also says whether the fork's patch set holds this dark (it's behind until the next `make bundles` + `make
+# patchset`). FORK=1 rebuilds that set too, both styles, and fails if git sees any change in it.
+dark-proof:
+	"$(SELF)" $(if $(FORK),bundles,bundle STYLE=dark)
+	$(if $(FORK),"$(SELF)" patchset)
+	$(PY) -I scripts/dark_proof.py$(if $(FORK), --fork)$(if $(EXPECT), --expect $(EXPECT))
 bundle-compare:
 	$(PY) -I scripts/bundle.py compare$(if $(WAIT), --wait $(WAIT))
 
@@ -131,20 +190,26 @@ bundle-compare:
 UPSTREAM_BASE := 66ccc56c6370908cbc1b09059122004cbb6ee605
 installer-icon:
 	$(PY) -I scripts/make_installer_icon.py
-# The patch set (deltas from the console's originals to the bundle's archives, fade patches, font) in the fork's
+# The patch set (deltas from the console's originals to both bundles' archives, fade patches, font) in the fork's
 # RomFS, then an independent rebuild of every archive and the audit that no Nintendo bytes are carried. Then the
 # parts for the parts-only install (stage 5: the seven parts without whole animations, plus their edit lists) and the
-# check that they rebuild the bundle's theme-part archives exactly.
+# check that they rebuild the bundles' theme-part archives exactly. Both styles always (1.1.0): run `make bundles`
+# first; it refuses a bundle that wasn't made from the theme's files as they are now.
 patchset:
 	$(PY) -I scripts/patchset.py build
 	$(PY) -I scripts/patchset.py parts
+# BRANCH=work/<name>: unfinished work, built by GitHub like main but only pushed while the repository is private
+BRANCH ?= main
 installer-check:
-	$(PY) -I scripts/prepush_check.py installer --ref main --base $(UPSTREAM_BASE)
+	$(PY) -I scripts/prepush_check.py installer --ref $(BRANCH) --base $(UPSTREAM_BASE)
 installer-push:
-	$(PY) -I scripts/github_ci.py push
+	$(PY) -I scripts/github_ci.py push $(BRANCH)
 installer-build:
-	$(PY) -I scripts/github_ci.py wait
-	$(PY) -I scripts/github_ci.py fetch
+	$(PY) -I scripts/github_ci.py wait $(BRANCH)
+	$(PY) -I scripts/github_ci.py fetch $(BRANCH)
+# a finished BRANCH=work/<name> off GitHub, once all of it is on main there (it refuses otherwise)
+installer-drop:
+	$(PY) -I scripts/github_ci.py drop $(BRANCH)
 # Stage 5: a draft GitHub release of main's checked build (TAG=v1.0.0, notes from design/release/TAG.md, DRY=1 sends
 # nothing). Never published: you press Publish on GitHub.
 installer-release:
@@ -192,27 +257,33 @@ deploy-font: $(FONT)
 # (your own console's files: see BUILDING.md; this repository holds none); deploy-applets uploads them over FTP.
 # Getting the originals out of the console's own content needs its keys; those steps are in private.mk, which isn't
 # published. Redo after a firmware update.
-# the Album's grid gets the wallpaper through NxThemeTool's local "album" template (src/patches/), hence its DDS
-applets: build/bake/Album.dds
+# the Album's grid gets the wallpaper through NxThemeTool's local "album" template (src/patches/), hence its DDS.
+# STYLE=light builds build_applets.py's LIGHT_TARGETS (since light stages 3-5 every app archive: the User page's and
+# Player Select's own, the options menu and the HOME Menu's other archives, Controllers, the Album, the keyboard, the
+# overlay, the system apps) into build/light/out/applets/ and runs every app verify script in light; deploy-applets
+# STYLE=light uploads them.
+# The 12 checks (the system apps' in three groups) only read finished archives, so they run side by side (JOBS at a
+# time, longest first, 2026-12-23), each one's output printed whole; one failing check fails the target. `bundle` runs
+# them together with the theme parts.
+APP_CHECKS := controllers extras keyboard sysapps-1-3 sysapps-2-3 sysapps-3-3 album applets quicksettings options \
+              powermenu notifications warnings zoomguide
+applets: applets-build
+	"$(SELF)" -j$(JOBS) -Otarget $(APP_CHECKS:%=app-check-%)
+applets-build: $(OUT)/bake/Album.dds
 	$(PY) -I scripts/build_applets.py
-	$(PS) scripts/verify_applets.ps1
-	$(PS) scripts/verify_options.ps1
-	$(PS) scripts/verify_controllers.ps1
-	$(PS) scripts/verify_album.ps1
-	$(PS) scripts/verify_quicksettings.ps1
-	$(PS) scripts/verify_powermenu.ps1
-	$(PS) scripts/verify_notifications.ps1
-	$(PS) scripts/verify_warnings.ps1
-	$(PS) scripts/verify_zoomguide.ps1
-	$(PS) scripts/verify_keyboard.ps1
-	$(PS) scripts/verify_extras.ps1
-	$(PS) scripts/verify_sysapps.ps1
+app-check-sysapps-%:
+	$(PS) scripts/verify_sysapps.ps1 -Group $*
+app-check-%:
+	$(PS) scripts/verify_$*.ps1
 
 deploy-applets: applets
 	$(PY) -I scripts/deploy_applets.py$(if $(WAIT), --wait $(WAIT))$(if $(ONLY), --only $(ONLY))
 
 # Screen-change fade colour (2026-11-11): Atmosphère exefs patches for the HOME Menu's and the themed apps' programs
-# (scripts/fade_patch.py): the framework's code fader in the wallpaper's navy instead of the system theme's grey.
+# (scripts/fade_patch.py): the framework's code fader in the wallpaper's colour instead of the system theme's grey. One
+# patch set for both styles, whatever STYLE says: navy under Basic Dark, #E1E6F4 under Basic Light (light style stage
+# 6, 2026-12-23; navy in either setting up to 1.0.0). Going back to 1.0.0's: `python -I scripts/fade_patch.py deploy
+# build/reference/dark-1.0.0/Clearpane-SD/atmosphere/exefs_patches/clearpane_fade`.
 # Firmware 21.0.0 only (build IDs). The HOME Menu loads its patch after a restart, the apps when they open.
 # Recovery: delete SD:/atmosphere/exefs_patches/clearpane_fade/ (or `make remove-fade-patch`), restart. The programs'
 # ExeFS (build/exefs/<title>/main) come from your own console (BUILDING.md; private.mk here).

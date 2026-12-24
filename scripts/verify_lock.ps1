@@ -1,20 +1,9 @@
 # Reads the patched Entrance.szs back and checks every change in src/themes/lock/layout.json
 # landed, and that EntMain is otherwise unchanged. Exits 1 on any failure.
 # Usage: powershell -File scripts/verify_lock.ps1
-$ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
-Add-Type -Path (Join-Path $root 'src/panedump/PaneDump.cs')
-$szs = Join-Path $root 'build/out/apply/0100000000001000/Entrance.szs'
-$new = [PaneDump.Dumper]::LoadSzs($szs, [ref]$null)
-$old = [PaneDump.Dumper]::LoadSzs((Join-Path $root 'build/sysdata/0100000000001000/Entrance.szs'), [ref]$null)
-$fail = 0
-function Pane($layouts, $file, $name) {
-  $p = [PaneDump.Dumper]::Flatten($layouts["blyt/$file.bflyt"], $layouts, 0) | Where-Object { $_.Name -eq $name }
-  if (-not $p) { throw "$file/$name not found" }; $p
-}
-function Check($label, $ok, $detail) {
-  if ($ok) { Write-Host ("  ok    {0}  {1}" -f $label, $detail) } else { Write-Host ("  FAIL  {0}  {1}" -f $label, $detail); $script:fail++ }
-}
+# (verify_common.ps1: the style's apply folder, Pane, Check, Role / RoleRgba)
+. (Join-Path $PSScriptRoot 'verify_common.ps1')
+Open-Szs '0100000000001000' 'Entrance.szs'
 
 $p = Pane $new 'EntMain' 'N_News';   Check 'news cards hidden' (-not $p.Visible) "visible=$($p.Visible)"
 # Featured News: the menu turns its visibility back on in code, so it's also scaled to 0
@@ -24,7 +13,7 @@ $p = Pane $new 'EntMain' 'N_CntRMain';              Check 'HOME button centred' 
 $p = Pane $new 'EntMain' 'N_AlarmCtrlSystemApplet'; Check 'HOME lock copy centred' ($p.PosX -eq -180 -and $p.PosY -eq 0) "pos=$($p.PosX),$($p.PosY)"
 $p = Pane $new 'EntMain' 'N_AlarmCtrlResume';       Check 'Start centred' ($p.PosX -eq -180 -and $p.PosY -eq -300) "pos=$($p.PosX),$($p.PosY)"
 $p = Pane $new 'Cursor3' 'P_Grow';   Check 'cursor glow hidden' (-not $p.Visible) "visible=$($p.Visible)"
-$p = Pane $new 'Cursor3' 'P_Main';   Check 'cursor colour #0A84FF' ($p.MatBack -eq '#0A84FFFF' -and $p.MatFore -eq '#0A84FF00') "black=$($p.MatFore) white=$($p.MatBack)"
+$p = Pane $new 'Cursor3' 'P_Main';   Check "cursor colour $(RoleRgba 'accent')" ($p.MatBack -eq (RoleRgba 'accent') -and $p.MatFore -eq (RoleRgba 'accent-clear')) "black=$($p.MatFore) white=$($p.MatBack)"
 # Big clock dropped (2026-11-08): the status-bar clock must be stock again
 $p = Pane $new 'Hud' 'L_Time';       Check 'clock stock size and place' ($p.ScaleX -eq 1 -and $p.ScaleY -eq 1 -and $p.PosX -eq 0 -and $p.PosY -eq 0) "scale=$($p.ScaleX),$($p.ScaleY) pos=$($p.PosX),$($p.PosY)"
 foreach ($n in 'P_A','P_M','P_P') { $p = Pane $new 'HudTime' $n; Check "AM/PM $n stock" ($p.VertexColors[0] -eq '#FFFFFFFF') ($p.VertexColors -join ' ') }
@@ -64,6 +53,34 @@ Check 'EntMain otherwise unchanged' ($changed.Count -eq 0) "changed: $($changed 
 $added = $b | Where-Object { -not ($a.Name -contains $_.Name) } | ForEach-Object { $_.Name }
 Check 'background panes added' ($added.Count -ge 1) ($added -join ',')
 
+# the centre button's picture of the applet left open (HOME, News, Shop, Album, Settings, Controllers, All Software,
+# Parental Controls, Nintendo Switch Online, virtual game cards, GameShare) and its rings: stock gives each applet its
+# own colour (the _Image animation's C_Id picks a slot per applet: 58 HOME, 88 News, 90 Shop, 92 Album, 34, 101, 110,
+# 32), so both styles take the glyph colour with the palette off, whatever the applet (user 2026-11-15, light; dark the
+# same day: "the same colour across the theme"). Online's red disc (P_PictLHUBBase, slot 32) is hidden, so its logo is
+# a glyph in the ring like the others. EntMain's two instances (L_BtnSystemApplet, L_BtnSystemAppletLock) override
+# only B_Hit. A game shows its own image (EntBtnResumeGame), not a glyph
+$icons = 'P_Circle_00','P_Circle_01','P_Circle_02','P_CircleEffect_00','P_CircleEffect_01','P_CircleEffect_02','P_PictHome',
+         'P_PictNews_00','P_PictNews_01','P_PictShop','P_PictPvr','P_PictSet','P_PictCtrl','P_PictFlc_00','P_PictFlc_01',
+         'P_PictFlc_02','P_PictFlc_03','P_PictPcl','P_PictVgc','P_PictSplay'
+$all = @(& $py -I (Join-Path $root 'scripts/usd_dump.py') $szs 'blyt/EntBtnResumeSystemApplet.bflyt')
+$off = @(foreach ($n in $icons) { $p = Pane $new 'EntBtnResumeSystemApplet' $n; $u = "$($all | Where-Object { $_ -match "^\s+${n}:" })"
+  if ($p.MatBack -ne (RoleRgba 'glyph') -or $p.MatFore -ne (RoleRgba 'glyph-clear') -or $u -notmatch 'C_W=\[0, 0, 0, 0\]') { $n } })
+Check "lock centre icons and rings $(RoleRgba 'glyph'), palette off (all $($icons.Count))" ($off.Count -eq 0) "off: $($off -join ',')"
+$p = Pane $new 'EntBtnResumeSystemApplet' 'P_PictLHUB'; Check "lock centre icon P_PictLHUB $(RoleRgba 'glyph')" ($p.MatBack -eq (RoleRgba 'glyph') -and $p.MatFore -eq (RoleRgba 'glyph-clear')) "black=$($p.MatFore) white=$($p.MatBack)"
+$p = Pane $new 'EntBtnResumeSystemApplet' 'P_PictLHUBBase'; Check 'Online disc hidden' (-not $p.Visible) "visible=$($p.Visible)"
+# nothing else in the centre button changed visibility (the applet pictures and rings stay for the animation to switch)
+$a = [PaneDump.Dumper]::Flatten($old['blyt/EntBtnResumeSystemApplet.bflyt'], $old, 0); $b = @{}
+foreach ($x in [PaneDump.Dumper]::Flatten($new['blyt/EntBtnResumeSystemApplet.bflyt'], $new, 0)) { $b[$x.Name] = $x }
+$vis = @(foreach ($x in $a) { if ($x.Name -ne 'P_PictLHUBBase' -and $b[$x.Name] -and $b[$x.Name].Visible -ne $x.Visible) { $x.Name } })
+Check 'centre button: no other visibility changed' ($vis.Count -eq 0) "changed: $($vis -join ',')"
+if ($light) {
+  # the A glyph: EntMain's instances draw their own copy (a parent material, white), so only the slot reaches it:
+  # stock slot 9, the system's text grey under Basic Light
+  $u = Usd 'EntBtnCenter' 'P_Pict'; Check 'A glyph on the palette, slot 9' ($u -match 'C_W=\[9, 0, 0, 0\]') $u.Trim()
+  Write-Host '  [status bar battery, light]'; Check-LightBattery
+}
+
 # tap highlights (touch_patch.py, merged at build time): every touch plate #0974E0 with the palette off and
 # rounded; the unlock prompt's "B Back" (EntBtnBack) a 50 px capsule; the parental-controls ripple without glow
 $out = @(& $py -I (Join-Path $root 'scripts/touch_patch.py') check $szs (Join-Path $root 'build/sysdata/0100000000001000/Entrance.szs') (Join-Path $root 'src/themes/lock/layout.json'))
@@ -76,5 +93,6 @@ $out = @(& $py -I (Join-Path $root 'scripts/palette_lock.py') check $szs (Join-P
 $out | ForEach-Object { Write-Host $_ }
 $bad = @($out | Where-Object { $_ -match '^\s+FAIL' }).Count
 if ($bad) { $fail += $bad } elseif ($LASTEXITCODE -ne 0) { Check 'palette lock' $false "palette_lock.py exited $LASTEXITCODE" }
+Check-CopyLock 'src/themes/lock/layout.json'
 
 if ($fail) { Write-Host "$fail check(s) failed"; exit 1 } else { Write-Host 'all checks passed' }

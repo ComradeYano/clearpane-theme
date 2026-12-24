@@ -17,7 +17,17 @@
     { "anim": "anim/MinBtnNml_UnFocusTouch.bflan",  "pane": "P_BtnTouch", "tag": "FLVC", "target": 16, "value": [255, 0] },
     { "anim": "anim/MinBtnNml_DecideTouch.bflan",   "pane": "P_BtnTouch", "tag": "FLVC", "target": 16, "value": [255, 255, 0] },
 
-    { "anim": "anim/SlpBase_Sv.bflan", "pane": "L_Line_00", "tag": "FLPA", "target": 1, "value": 420 }
+    { "anim": "anim/SlpBase_Sv.bflan", "pane": "L_Line_00", "tag": "FLPA", "target": 1, "value": 420 },
+
+    { "@style": "light", "anim": "anim/MinBtnIcon_Invalid.bflan", "kind": "mat", "pane": "T_00", "tag": "FLMC", "target": 4, "value": [0, 0, 199] },
+    { "@style": "light", "anim": "anim/MinBtnIcon_Invalid.bflan", "kind": "mat", "pane": "T_00", "tag": "FLMC", "target": 5, "value": [0, 0, 199] },
+    { "@style": "light", "anim": "anim/MinBtnIcon_Invalid.bflan", "kind": "mat", "pane": "T_00", "tag": "FLMC", "target": 6, "value": [0, 0, 204] },
+    { "@style": "light", "anim": "anim/MinBtnIcon_Invalid.bflan", "kind": "mat", "pane": "P_Pict", "tag": "FLMC", "target": 4, "value": [28, 28, 199] },
+    { "@style": "light", "anim": "anim/MinBtnIcon_Invalid.bflan", "kind": "mat", "pane": "P_Pict", "tag": "FLMC", "target": 5, "value": [28, 28, 199] },
+    { "@style": "light", "anim": "anim/MinBtnIcon_Invalid.bflan", "kind": "mat", "pane": "P_Pict", "tag": "FLMC", "target": 6, "value": [30, 30, 204] },
+    { "@style": "light", "anim": "anim/MinBtnNml_Invalid.bflan", "kind": "mat", "pane": "T_00", "tag": "FLMC", "target": 4, "value": [0, 0, 199] },
+    { "@style": "light", "anim": "anim/MinBtnNml_Invalid.bflan", "kind": "mat", "pane": "T_00", "tag": "FLMC", "target": 5, "value": [0, 0, 199] },
+    { "@style": "light", "anim": "anim/MinBtnNml_Invalid.bflan", "kind": "mat", "pane": "T_00", "tag": "FLMC", "target": 6, "value": [0, 0, 204] }
   ],
   "Retarget": [
     { "anim": "anim/MinBtnIcon_FocusKey.bflan",   "group": "G_BtnFocus", "rename": { "L_Cursor": "P_BtnTouch" } },

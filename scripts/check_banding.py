@@ -23,6 +23,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import dxt1  # noqa: E402
+import style  # noqa: E402  (STYLE=light: build/light/bake, build/light/review/banding)
 
 
 def blur(a: np.ndarray, sigma: int = 3) -> np.ndarray:
@@ -43,9 +44,9 @@ def main() -> None:
     ap.add_argument("--grain", type=float, default=0)
     ap.add_argument("names", nargs="*")
     args = ap.parse_args()
-    out = ROOT / "build/review/banding"
+    out = style.out("review", "banding")
     out.mkdir(parents=True, exist_ok=True)
-    files = sorted((ROOT / "build/bake").glob("*.png"))
+    files = sorted(style.out("bake").glob("*.png"))
     if args.names:
         files = [f for f in files if f.stem in args.names]
     rng = np.random.default_rng(7)

@@ -3,7 +3,7 @@
   "AuthorName": "ComradeYano",
   "ID": "clearpane_album_v1",
   "TargetFirmware": 200000,
-  "_about": "Album (PhotoViewer applet 010000000000100D) lyt/PhotoViewer.szs, the grid only (design/screens/Album.html, approved 2026-11-10: 'just work on the album grid'; the screenshot view stays stock). The wallpaper is baked by NxThemeTool's local 'album' background template (src/patches/nxthemetool-album-template.patch; build_applets.py passes build/bake/Album.dds). Header: rules off, the icon off with the title held at x 70 (PhotoViewer.anims.json), filter title secondary; P_Bg (a full-screen palette plate PvrVwrMain_Bg can show) scale 0 so the wallpaper shows. Thumbnails: image/shadow/loading plates rounded 10 (they grow by the parts bound: 210x120 drawn), ring rounded 14, inner cursor off, multi-select tick circle #0A84FF with a white tick. The video length badge P_TimeBg has no user data, so it stays square. Delete mode's side panel (BgNav_Root P_NavBg, design/proposals/AlbumDelete.html): the theme's popup glass, #2D3038 at 90% (user 2026-11-10: every popup at 90%; was the options sheet's 45% tint), rounded 28.",
+  "_about": "Album (PhotoViewer applet 010000000000100D) lyt/PhotoViewer.szs, the grid only (design/screens/Album.html, approved 2026-11-10: 'just work on the album grid'; the screenshot view stays stock). The wallpaper is baked by NxThemeTool's local 'album' background template (src/patches/nxthemetool-album-template.patch; build_applets.py passes build/bake/Album.dds). Header: rules off, the icon off with the title held at x 70 (PhotoViewer.anims.json), filter title secondary; P_Bg (a full-screen palette plate PvrVwrMain_Bg can show) scale 0 so the wallpaper shows. Thumbnails: image/shadow/loading plates rounded 10 (they grow by the parts bound: 210x120 drawn), ring rounded 14, inner cursor off, multi-select tick circle #0A84FF with a white tick. The empty circles (P_CheckBaseOff, UI review 2026-12-23, approved: 'yes i want you to do that'): black at 45% inside a solid white 2 px ring in both styles, so they show on light and dark pictures alike (stock: the ring alone at 63%). Its texture White1x1A0^t takes the colour from the white point and the alpha from the black point; the ring is the border, off the palette (it isn't tinted by the fill, as the stock 'Playing' badge P_Suspend_00 shows); the pane alpha 160 -> 255 is in PhotoViewer.parts.json and .anims.json. The video length badge P_TimeBg has no user data, so it stays square. Delete mode's side panel (BgNav_Root P_NavBg, design/proposals/AlbumDelete.html): the theme's popup glass, #2D3038 at 90% (user 2026-11-10: every popup at 90%; was the options sheet's 45% tint), rounded 28.",
   "Files": [
     {
       "FileName": "blyt/Cursor3.bflyt",
@@ -22,7 +22,7 @@
         }
       ],
       "Materials": [
-        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+        { "MaterialName": "P_Main", "ForegroundColor": "@accent-clear", "BackgroundColor": "@accent" }
       ]
     },
     {
@@ -33,11 +33,11 @@
         { "PaneName": "L_NavBg", "Position": { "X": -168, "Y": 0, "Z": 0 } },
         { "PaneName": "N_Delete", "Position": { "X": -168, "Y": -22, "Z": 0 } },
         {
-          "PaneName": "T_Title", "ColorTL": "99F5EBEB", "ColorBL": "99F5EBEB",
+          "PaneName": "T_Title", "ColorTL": "@secondary", "ColorBL": "@secondary",
           "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
         },
         {
-          "PaneName": "T_Number", "ColorTL": "99F5EBEB", "ColorBL": "99F5EBEB",
+          "PaneName": "T_Number", "ColorTL": "@secondary", "ColorBL": "@secondary",
           "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
         }
       ]
@@ -59,11 +59,20 @@
         { "PaneName": "P_BtnDecideKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["10"], "type": 2 } ] },
         { "PaneName": "N_BtnFocusKey", "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] },
         { "PaneName": "P_InnerCursor", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
+        {
+          "PaneName": "P_CheckBaseOff",
+          "UsdPatches": [
+            { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+            { "PropName": "S_BorderColorSelect0", "PropValues": ["0"], "type": 1 },
+            { "PropName": "S_BorderColor0", "PropValues": ["1", "1", "1", "1"], "type": 2 }
+          ]
+        },
         { "PaneName": "P_CheckBaseOn", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
         { "PaneName": "P_Check", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
       ],
       "Materials": [
-        { "MaterialName": "P_CheckBaseOn", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" },
+        { "MaterialName": "P_CheckBaseOff", "ForegroundColor": "73000000", "BackgroundColor": "FF000000" },
+        { "MaterialName": "P_CheckBaseOn", "ForegroundColor": "@accent-clear", "BackgroundColor": "@accent" },
         { "MaterialName": "P_Check", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" }
       ]
     },
@@ -72,7 +81,7 @@
       "Patches": [
         {
           "PaneName": "P_NavBg", "Size": { "X": 304, "Y": 541 },
-          "ColorTL": "E638302D", "ColorTR": "E638302D", "ColorBL": "E638302D", "ColorBR": "E638302D",
+          "ColorTL": "@popup", "ColorTR": "@popup", "ColorBL": "@popup", "ColorBR": "@popup",
           "UsdPatches": [
             { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
             { "PropName": "S_RoundRadius", "PropValues": ["28"], "type": 2 }
@@ -106,18 +115,18 @@
             { "PropName": "S_RoundRadius", "PropValues": ["5"], "type": 2 }
           ]
         },
-        { "PaneName": "T_FreeSpace", "ColorTL": "99F5EBEB", "ColorBL": "99F5EBEB", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
-        { "PaneName": "T_Picture", "ColorTL": "99F5EBEB", "ColorBL": "99F5EBEB", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
-        { "PaneName": "T_Movie", "ColorTL": "99F5EBEB", "ColorBL": "99F5EBEB", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
-        { "PaneName": "T_PNum", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
-        { "PaneName": "T_MNum", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
-        { "PaneName": "T_SizeAfter", "ColorTL": "FFFFA954", "ColorBL": "FFFFA954", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
-        { "PaneName": "T_UnitAfter", "ColorTL": "FFFFA954", "ColorBL": "FFFFA954", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+        { "PaneName": "T_FreeSpace", "ColorTL": "@secondary", "ColorBL": "@secondary", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "T_Picture", "ColorTL": "@secondary", "ColorBL": "@secondary", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "T_Movie", "ColorTL": "@secondary", "ColorBL": "@secondary", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "T_PNum", "ColorTL": "@label", "ColorBL": "@label", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "T_MNum", "ColorTL": "@label", "ColorBL": "@label", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "T_SizeAfter", "ColorTL": "@accent-text-popup", "ColorBL": "@accent-text-popup", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "T_UnitAfter", "ColorTL": "@accent-text-popup", "ColorBL": "@accent-text-popup", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
       ],
       "Materials": [
-        { "MaterialName": "P_MeterBase", "ForegroundColor": "52807676", "BackgroundColor": "52807676" },
-        { "MaterialName": "P_MeterF", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" },
-        { "MaterialName": "P_MeterB", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+        { "MaterialName": "P_MeterBase", "ForegroundColor": "@track", "BackgroundColor": "@track" },
+        { "MaterialName": "P_MeterF", "ForegroundColor": "@meter-used-clear", "BackgroundColor": "@meter-used" },
+        { "MaterialName": "P_MeterB", "ForegroundColor": "@accent-clear", "BackgroundColor": "@accent" }
       ]
     },
     {
@@ -146,8 +155,8 @@
         { "PaneName": "P_InnerCursor", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
       ],
       "Materials": [
-        { "MaterialName": "P_BtnBase", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" },
-        { "MaterialName": "P_BtnInvalid", "ForegroundColor": "3D807676", "BackgroundColor": "3D807676" }
+        { "MaterialName": "P_BtnBase", "ForegroundColor": "@accent-button-clear", "BackgroundColor": "@accent-button" },
+        { "MaterialName": "P_BtnInvalid", "ForegroundColor": "@button-disabled", "BackgroundColor": "@button-disabled" }
       ]
     }
   ]

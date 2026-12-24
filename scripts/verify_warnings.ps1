@@ -10,7 +10,7 @@ Write-Host "== Curtain.szs"
 Open-Applet 'Curtain.szs'
 
 # battery depleted: the charge bar in the tokens' red (stock #FF0000), Nintendo's battery outline as it is
-Material 'battery charge bar #FF453A' 'CtnCntLowBattery' 'P_BatteryRest' '#00000000' '#FF453AFF'
+Material "battery charge bar $(RoleRgba 'red')" 'CtnCntLowBattery' 'P_BatteryRest' '#00000000' (RoleRgba 'red')
 Material 'battery outline stock white' 'CtnCntLowBattery' 'P_Battery' '#00000000' '#FFFFFFFF'
 # VR exit: the separator under the text in the theme's grey, #545458 at 65% (stock white)
 Material 'VR separator #545458 at 65%' 'CtnCntTakeOff' 'P_Line' '#00000000' '#545458A6'
@@ -22,7 +22,7 @@ Material 'Close card #2D3038' 'CtnBtnNml' 'P_BtnFrame' '#2D303800' '#2D3038FF'
 $p = Pane $script:new 'CtnBtnNml' 'P_BtnFrame'
 Check 'Close card at 90%: vertex alpha 230, pane alpha 255, shown' ((@($p.VertexColors) -join ',') -eq '#FFFFFFE6,#FFFFFFE6,#FFFFFFE6,#FFFFFFE6' -and $p.Alpha -eq 255 -and $p.EffVisible) "$($p.VertexColors -join ',') alpha=$($p.Alpha) visible=$($p.EffVisible)"
 Hidden 'CtnBtnNml' 'P_BtnFrameBold'
-Material 'tap plate material (P_BtnFrameBold) #0974E0' 'CtnBtnNml' 'P_BtnFrameBold' '#0974E000' '#0974E0FF'
+Material "tap plate material (P_BtnFrameBold) $(RoleRgba 'accent-fill')" 'CtnBtnNml' 'P_BtnFrameBold' (RoleRgba 'accent-fill-clear') (RoleRgba 'accent-fill')
 $p = Pane $script:new 'CtnBtnNml' 'P_BtnTouch'; Check 'tap plate drawn with the rounded mask material' ($p.Material -eq 'P_BtnFrameBold') "material=$($p.Material)"
 Material 'Close label white, outline colour black' 'CtnBtnNml' 'T_00' '#00000000' '#FFFFFFFF'
 TextColour 'CtnBtnNml' 'T_00' '#FFFFFFFF'
@@ -30,5 +30,6 @@ PartsCheck 'src/themes/warnings/Curtain.parts.json' 2
 MasksCheck 'src/themes/warnings/Curtain.textures.json' 1
 # the tap plate (touch_patch.py): #0974E0 with the palette off (here through P_BtnFrameBold's material)
 Check-TouchPlates 'src/themes/warnings/Curtain.json'
+NoDarkAdditive
 OnlyChanged @('blyt/CtnCntLowBattery.bflyt', 'blyt/CtnBtnNml.bflyt', 'blyt/CtnCntTakeOff.bflyt', 'timg/__Combined.bntx')
 Finish

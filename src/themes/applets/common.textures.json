@@ -1,6 +1,7 @@
 {
   "_about": "Screen-change backdrop (user 2026-11-11: the grey flash when pressing HOME to leave an app should show the wallpaper; under Basic White it flashed the light grey). The applets' own SystemAppletFader draws its backdrop P_Base (1280x720 at scale 1.12) from White1x1_180^r (a 1x1 grey, used by nothing else) in palette slot 5, the system theme's background grey. That texture becomes the plain wallpaper (build/bake/Album.dds, pixel-identical to art/wallpaper.png) and P_Base's palette goes off (common.json), so it draws the wallpaper; BgNml P_Bg_00 (the fader's L_Bg part, palette 5 too) samples it as well through its renamed texture-list entry (common.parts.json). Same in the Controllers and Album common.szs.",
   "Textures": [
-    { "Replace": "White1x1_180^r", "Dds": "build/bake/Album.dds" }
+    { "@style": "dark", "Replace": "White1x1_180^r", "Dds": "build/bake/Album.dds" },
+    { "@style": "light", "Replace": "White1x1_180^r", "Dds": "build/light/bake/Album.dds" }
   ]
 }

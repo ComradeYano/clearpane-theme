@@ -25,13 +25,18 @@ scripts/*.ps1
 !scripts/find_*
 !scripts/proposal_assets.py
 !scripts/make_store_images.py
+!scripts/readme_pictures.py
 
 # Design and art
 design/screens/*.html
+design/screens/light.css
 design/screens/README.md
 design/tokens.json
+design/roles.json
 design/installer/icon.html
 art/wallpaper.png
 art/source/make_walls.py
+light/art/wallpaper.png
+light/art/make_walls.py
 fonts/Inter-SemiBold.ttf
 fonts/OFL.txt

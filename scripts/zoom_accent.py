@@ -20,14 +20,22 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bflan_dump as bd  # noqa: E402
+import style  # noqa: E402
 
-BLUE = (10, 132, 255)
+
+def _rgb(role: str) -> tuple[int, int, int]:
+    """(R, G, B) of a design/roles.json role (AABBGGRR) for STYLE."""
+    v = style.value(role)
+    return int(v[6:8], 16), int(v[4:6], 16), int(v[2:4], 16)
+
+
+BLUE = _rgb("accent")
 # stock triple -> theme triple. (0,255,200) the accent; (40,173,142) = 48% of it over #606060 (game frame, outer);
-# (22,145,116) = 54% over #0F0F0F (header tint); same blends toward BLUE.
+# (22,145,116) = 54% over #0F0F0F (header tint); same blends toward BLUE (roles zoom-frame-dim, zoom-header-tint).
 MAP = {
     (0, 255, 200): BLUE,
-    (40, 173, 142): (54, 113, 173),
-    (22, 145, 116): (12, 78, 145),
+    (40, 173, 142): _rgb("zoom-frame-dim"),
+    (22, 145, 116): _rgb("zoom-header-tint"),
 }
 ANIMS = ["anim/ZoomGuide_Active.bflan", "anim/ZoomGuide_ModeChange.bflan", "anim/ZoomGuide_Mode.bflan"]
 LINE = re.compile(r"^\s+mat\s+(\S+)\s+FLMC \[0\] (\d+)\s+(.*)$")

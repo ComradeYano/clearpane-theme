@@ -1,8 +1,12 @@
 {
-  "_about": "Animation tracks to freeze in the Album's PhotoViewer.szs (see scripts/anim_patch.py). TextH1_Icon shows the header icon with the title at x 130 (frame 0, T_00 X -510) or hides it with the title at x 70 (frame 1, X -570); the design has no icon (P_Icon scale 0 in PhotoViewer.json), so the title is held at -570 (x 70) in both, as Settings' TextH1Ex_Icon. BgNml_In/Out fade the Album's background layout (our wallpaper, drawn on its own) from / to alpha 0 when the Album opens or closes, so the app's own clear colour (the system theme's grey, light under Basic White) showed through: the grey flash on leaving the Album (user 2026-11-11). Held at 255, like every HOME Menu screen's background.",
+  "_about": "Animation tracks to freeze in the Album's PhotoViewer.szs (see scripts/anim_patch.py). TextH1_Icon shows the header icon with the title at x 130 (frame 0, T_00 X -510) or hides it with the title at x 70 (frame 1, X -570); the design has no icon (P_Icon scale 0 in PhotoViewer.json), so the title is held at -570 (x 70) in both, as Settings' TextH1Ex_Icon. BgNml_In/Out fade the Album's background layout (our wallpaper, drawn on its own) from / to alpha 0 when the Album opens or closes, so the app's own clear colour (the system theme's grey, light under Basic White) showed through: the grey flash on leaving the Album (user 2026-11-11). Held at 255, like every HOME Menu screen's background. UI review 2026-12-23 (approved: 'yes i want you to do that'): PvrThumb_Check / UnCheck give the empty selection circle pane alpha 160 at rest, now 255 (it still fades to 0 when ticked); light only, BtnIslandNml_Invalid dimmed the disabled Delete button's label to alpha 80, which left white text at 1.2:1 on the plate, now 255 (the grey plate says disabled).",
   "Tracks": [
     { "anim": "anim/TextH1_Icon.bflan", "pane": "T_00", "tag": "FLPA", "target": 0, "value": -570 },
     { "anim": "anim/BgNml_In.bflan",  "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
-    { "anim": "anim/BgNml_Out.bflan", "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 }
+    { "anim": "anim/BgNml_Out.bflan", "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
+    { "anim": "anim/PvrThumb_Check.bflan",   "pane": "P_CheckBaseOff", "tag": "FLVC", "target": 16, "value": [255, 0] },
+    { "anim": "anim/PvrThumb_UnCheck.bflan", "pane": "P_CheckBaseOff", "tag": "FLVC", "target": 16, "value": 255 },
+    { "@style": "light", "anim": "anim/BtnIslandNml_Invalid.bflan", "pane": "N_BtnCnt",  "tag": "FLVC", "target": 16, "value": 255 },
+    { "@style": "light", "anim": "anim/BtnIslandNml_Invalid.bflan", "pane": "N_BtnCntF", "tag": "FLVC", "target": 16, "value": 255 }
   ]
 }

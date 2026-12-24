@@ -17,7 +17,11 @@ P_Line, with their stock palette slots: grey square fill, cyan text). This tool:
     with NxThemeTool's `texrep` (src/patches/nxthemetool-texrep.patch) replacing a texture's image, that is how
     the Quick Settings overlay, which draws no S_RoundRadius, gets rounded shapes from mask textures;
   - renames a pane's user-data key in place (same length): the overlay lets the screen through any pane carrying
-    S_Type whatever its alpha, so the pop-up frame's P_Base, which has to draw at 90%, gets "X_Type" instead.
+    S_Type whatever its alpha, so the pop-up frame's P_Base, which has to draw at 90%, gets "X_Type" instead;
+  - sets a material's colour blend (op, source and destination factors; the logic op and a separate alpha blend
+    stay): the overlay draws most of its texts additively, add(srcA, 1), which can only lighten what's behind, so a
+    black text on the light style's white card drew nothing but its soft light edges (console 2026-11-22: the capture
+    pop-up's "light text"); add(srcA, 1-srcA) is the ordinary blend the volume pop-up's text already had.
 A longer texture name ("TexRename": the pop-up frame OvnBaseNml lists only White1x1^r, 12 bytes, and needs
 Raund_32_00^d) changes the section size, so build_applets.py does it with NxThemeTool's `texname` (same local
 patch) after `apply`; `check` verifies it like TexName.
@@ -42,7 +46,11 @@ Spec (src/themes/<x>/parts.json):
    "TexWrap": [{"Layout": "MinBase", "Material": "P_LineU", "Ref": 0, "WrapS": 6, "WrapT": 6}],
    "TextFont": [{"Layout": "MinBtnCheck", "Pane": "T_CheckOff", "Font": "udsgr_40"}],
    "UsdRename": [{"Layout": "OvnBaseNml", "Pane": "P_Base", "Key": "S_Type", "NewKey": "X_Type"}],
-   "TexRename": [{"Layout": "OvnBaseNml", "Index": 0, "Name": "Raund_32_00^d"}]}
+   "TexRename": [{"Layout": "OvnBaseNml", "Index": 0, "Name": "Raund_32_00^d"}],
+   "MaterialBlend": [{"Layout": "OvnCapture", "Materials": ["T_00", "T_01"], "Blend": ["add", "srcA", "1-srcA"]}]}
+MaterialBlend changes every material of that name in the layout (same-named copies too); each must already have a
+blend block (material flags bit 10), so the edit is in place. Ops: off add sub rsub min max; factors: 0 1 dstC 1-dstC
+srcA 1-srcA dstA 1-dstA srcC 1-srcC (nn::ui2d's order).
 TextFont points a text pane at another font of its layout's font list (fnl1): the HOME Menu apps rasterise each
 udsgr_<n> font at base size n, so a pane drawn at 30 px from udsgr_20 is magnified 1.5x (soft, the glyph outline
 fattens it), from udsgr_40 it's drawn smaller and sharp; the pane's own font size stays.
@@ -58,6 +66,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import style  # noqa: E402
 from bflan_dump import yaz0  # noqa: E402
 
 ENTRY = 0x28
@@ -100,6 +109,28 @@ def entries(d: bytes, sec: int) -> dict[str, int]:
         if name:
             out[name] = e
     return out
+
+
+def spec_path(src: Path, archive: str) -> Path:
+    """The part-instance spec build_applets.py applies for a layout JSON: <archive stem>.parts.json next to it (one
+    layout JSON shared by several archives), else <stem>.parts.json, or parts.json next to a layout.json. The file
+    may not exist (no edits)."""
+    per_archive = src.parent / f"{Path(archive).stem}.parts.json"
+    if per_archive.exists():
+        return per_archive
+    own = src.parent / f"{src.stem}.parts.json"
+    return own if own.exists() or src.stem != "layout" else src.parent / "parts.json"
+
+
+def cleared_user_data(spec: Path | None) -> set[tuple[str, str, str]]:
+    """(layout, instance, pane) whose prt1 user-data override the spec's ClearUserData removes. The build applies the
+    spec after the generators (palette_lock, copy_lock) read the stock archive, so they ask here which overrides the
+    built archive won't have (light stage 5 on the console, 2026-11-16: Controllers' four main buttons kept Nintendo's
+    white because copy_lock still saw their cleared overrides)."""
+    if spec is None or not spec.exists():
+        return set()
+    return {(item["Layout"], inst, pane) for item in style.load(spec).get("ClearUserData", [])
+            for inst in item["Instances"] for pane in item["Panes"]}
 
 
 def targets(d: bytes, spec: dict):
@@ -236,6 +267,43 @@ def usd_keys(d: bytes, layout: str, pane: str) -> list[tuple[str, int]]:
     return out
 
 
+BLEND_OPS = ["off", "add", "sub", "rsub", "min", "max"]
+BLEND_FACTORS = ["0", "1", "dstC", "1-dstC", "srcA", "1-srcA", "dstA", "1-dstA", "srcC", "1-srcC"]
+
+
+def blend_bytes(blend: list[str]) -> tuple[int, int, int]:
+    """["add", "srcA", "1-srcA"] -> (op, source factor, destination factor) as the material stores them."""
+    op, src, dst = blend
+    if op not in BLEND_OPS or src not in BLEND_FACTORS or dst not in BLEND_FACTORS:
+        raise SystemExit(f"prt_patch: blend {blend}: ops {BLEND_OPS}, factors {BLEND_FACTORS}")
+    return BLEND_OPS.index(op), BLEND_FACTORS.index(src), BLEND_FACTORS.index(dst)
+
+
+def blend_name(b: bytes) -> str:
+    name = lambda t, v: t[v] if v < len(t) else str(v)  # noqa: E731
+    return f"{name(BLEND_OPS, b[0])}({name(BLEND_FACTORS, b[1])}, {name(BLEND_FACTORS, b[2])})"
+
+
+def material_blends(d: bytes, layout: str, material: str) -> list[int]:
+    """Absolute offsets of the colour blend block (u8 op, source, destination, logic op) of every material named
+    `material` in `layout`. BFLYT v8 material: name[28], flags, u32, black, white, then texture references (4 bytes x
+    flags & 3), texture SRTs (20 x (flags >> 2) & 3), texture-coordinate generators (16 x (flags >> 4) & 3), TEV stages
+    (4 x (flags >> 6) & 7), alpha compare (8 if bit 9), blend (4 if bit 10). Raises if there's no such material or one
+    has no blend block (adding one would change the material's size)."""
+    out = []
+    for name, m in materials(d, layout):
+        if name != material:
+            continue
+        flags = struct.unpack_from("<I", d, m + 28)[0]
+        if not flags >> 10 & 1:
+            raise SystemExit(f"prt_patch: {layout}/{material} has no blend block to edit (flags {flags:#x})")
+        p = m + 44 + 4 * (flags & 3) + 20 * ((flags >> 2) & 3) + 16 * ((flags >> 4) & 3) + 4 * ((flags >> 6) & 7)
+        out.append(p + (8 if flags >> 9 & 1 else 0))
+    if not out:
+        raise SystemExit(f"prt_patch: {layout} has no material {material}")
+    return out
+
+
 def material_index(d: bytes, layout: str, material: str) -> int:
     names = [n for n, _ in materials(d, layout)]
     if material not in names:
@@ -254,7 +322,7 @@ def yaz0_store(data: bytes) -> bytes:
 
 def apply(stock: Path, spec_path: Path, out: Path) -> int:
     d = bytearray(yaz0(stock.read_bytes()))
-    spec = json.loads(spec_path.read_text(encoding="utf-8"))
+    spec = style.load(spec_path)  # roles resolved for STYLE (scripts/style.py)
     n = 0
     for kind, layout, inst, pane, off, val in list(targets(bytes(d), spec)):
         if kind == "ClearUserData":
@@ -316,6 +384,12 @@ def apply(stock: Path, spec_path: Path, out: Path) -> int:
             raise SystemExit(f"prt_patch: {item['Layout']}/{item['Pane']} user data {sorted(keys)}: can't rename {item['Key']}")
         d[keys[item["Key"]]:keys[item["Key"]] + len(new)] = new
         n += 1
+    for item in spec.get("MaterialBlend", []):
+        want = blend_bytes(item["Blend"])
+        for mat in item["Materials"]:
+            for at in material_blends(bytes(d), item["Layout"], mat):
+                d[at:at + 3] = bytes(want)
+                n += 1
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(yaz0_store(bytes(d)))
     return n
@@ -324,7 +398,7 @@ def apply(stock: Path, spec_path: Path, out: Path) -> int:
 def check(patched: Path, stock: Path, spec_path: Path) -> int:
     """Print ok/FAIL per edit; every other prt1 byte must match stock. Returns the number of failures."""
     new, old = yaz0(patched.read_bytes()), yaz0(stock.read_bytes())
-    spec = json.loads(spec_path.read_text(encoding="utf-8"))
+    spec = style.load(spec_path)  # roles resolved for STYLE (scripts/style.py)
     fails = 0
     want = {}
     for kind, layout, inst, pane, off, val in targets(old, spec):
@@ -417,6 +491,18 @@ def check(patched: Path, stock: Path, spec_path: Path) -> int:
         ok = got == want
         fails += not ok
         print(f"  {'ok  ' if ok else 'FAIL'}  {item['Layout']} texture list {got} (stock {was})")
+    for item in spec.get("MaterialBlend", []):
+        want = blend_bytes(item["Blend"])
+        for mat in item["Materials"]:
+            got_at, was_at = material_blends(new, item["Layout"], mat), material_blends(old, item["Layout"], mat)
+            for k, (g, w) in enumerate(zip(got_at, was_at)):
+                got, was = new[g:g + 4], old[w:w + 4]
+                # the three edited bytes as asked; the logic op as stock
+                ok = len(got_at) == len(was_at) and tuple(got[:3]) == want and got[3] == was[3]
+                fails += not ok
+                copy = f" (copy {k + 1} of {len(got_at)})" if len(got_at) > 1 else ""
+                print(f"  {'ok  ' if ok else 'FAIL'}  {item['Layout']} {mat}{copy}: blend {blend_name(got)} "
+                      f"(stock {blend_name(was)})")
     return fails
 
 

@@ -2,8 +2,8 @@
 
 The art of the Clearpane theme, by ComradeYano:
 
-- `art/wallpaper.png` and the backgrounds made from it (rendered from `design/screens/` into the theme's background
-  images),
+- the wallpapers, `art/wallpaper.png` (dark) and `light/art/wallpaper.png` (light), and the backgrounds made from them
+  (rendered from `design/screens/` into the theme's background images),
 - the applet icons (rendered from `design/screens/Home.html`),
 
 is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0):

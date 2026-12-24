@@ -1,11 +1,15 @@
 # Reads back the other system apps' patched archives (account sign-in 1001, amiibo settings 1002, data management
 # 1004, error screens 1005, network connection 1006, first-time setup 1012, maintenance 1015, GameShare 1048;
-# build/out/applets/<tid>/) and checks the generic passes (src/themes/extras/extras.json for their own archives,
+# build/out/applets/<tid>/; build/light/out/... for STYLE=light, colours by role) and checks the generic passes (src/themes/extras/extras.json for their own archives,
 # src/themes/sysapps/ for their common.szs) landed: blue ring, wallpaper-gradient background with every background
 # fade held, side panel glass tint, header rule off, grey separators, the approved popups (glass box, #1C1C1E cards at
 # 86% from the start, white labels, separators off), footer without lines or console icon, navy fader backdrop, plus
 # the accent, palette lock and tap plates; nothing but layouts and the listed animations changed. Exits 1 on failure.
-# Usage: powershell -File scripts/verify_sysapps.ps1
+# Usage: powershell -File scripts/verify_sysapps.ps1 [-Group 2-3]    (every app; a group is every n-th app, here the
+# second of three: the Makefile runs 1-3, 2-3 and 3-3 side by side, together every app once)
+param([string]$Group = '1-1')
+if ($Group -notmatch '^([1-9])-([1-9])$' -or [int]$Matches[1] -gt [int]$Matches[2]) { Write-Host "  FAIL  -Group $Group (want 1-1, 2-3, ...)"; exit 1 }
+$groupNo = [int]$Matches[1]; $groupsOf = [int]$Matches[2]
 . (Join-Path $PSScriptRoot 'verify_overlay_common.ps1')
 function Has($file) { $script:new.ContainsKey("blyt/$file.bflyt") }
 function HasAnim($a) {
@@ -14,18 +18,18 @@ function HasAnim($a) {
   "$out".Trim() -eq 'True'
 }
 function RadiusIs($file, $pane, $r) { $u = Usd $file $pane; Check "$file $pane radius $r" ($u -match "S_RoundRadius=\[$r\.0\]") $u.Trim() }
-$gradient = '#000B13FF #220D35FF #273597FF #002951FF'
+$gradient = @('wall-fit-tl', 'wall-fit-tr', 'wall-fit-bl', 'wall-fit-br' | ForEach-Object { RoleRgba $_ }) -join ' '
 
 function Check-Generic($src) {
   Check-Cursor
   if (Has 'BgNml') {
     $u = Usd 'BgNml' 'P_Bg_00'; Check 'background palette off' ($u -match 'C_W=\[0, 0, 0, 0\]' -and $u -match 'C_B=\[0, 0, 0, 0\]') $u.Trim()
     $p = Pane $script:new 'BgNml' 'P_Bg_00'
-    Check 'background wallpaper gradient' (($p.VertexColors -join ' ') -eq $gradient -and $p.MatBack -eq '#FFFFFFFF') "$($p.VertexColors -join ' ') white=$($p.MatBack)"
+    Check "background wallpaper gradient $gradient" (($p.VertexColors -join ' ') -eq $gradient -and $p.MatBack -eq '#FFFFFFFF') "$($p.VertexColors -join ' ') white=$($p.MatBack)"
   }
-  if (Has 'BgNav_Root') { PaletteOff 'BgNav_Root' 'P_NavBg'; Material 'side panel glass tint #242428 30%' 'BgNav_Root' 'P_NavBg' '#2424284C' '#2424284C' }
+  if (Has 'BgNav_Root') { PaletteOff 'BgNav_Root' 'P_NavBg'; Material "side panel glass tint $(RoleRgba 'flat-glass')" 'BgNav_Root' 'P_NavBg' (RoleRgba 'flat-glass') (RoleRgba 'flat-glass') }
   if (Has 'LineHeader_Root') { Hidden 'LineHeader_Root' 'P_Line' }
-  if (Has 'Line_Root') { PaletteOff 'Line_Root' 'P_Line'; Material 'separator grey #A4A4AA' 'Line_Root' 'P_Line' '#A4A4AA00' '#A4A4AAFF' }
+  if (Has 'Line_Root') { PaletteOff 'Line_Root' 'P_Line'; Material "separator $(RoleRgba 'separator-line')" 'Line_Root' 'P_Line' (RoleRgba 'separator-line-clear') (RoleRgba 'separator-line') }
   Check-TouchPlates $src
   # accent_patch.py check reports "0 of 0" as a failure: only where the stock archive has accent panes
   $plan = @(& $py -I (Join-Path $root 'scripts/accent_patch.py') plan $script:stockSzs (Join-Path $root $src)) | Select-Object -Last 1
@@ -38,8 +42,8 @@ $apps = @(
   @('0100000000001004', 'Data management', @('DataErase')), @('0100000000001005', 'Error screens', @('Error')),
   @('0100000000001006', 'Network connection', @('NetConnect')), @('0100000000001012', 'First-time setup', @()),
   @('0100000000001015', 'Maintenance', @('maintenance')), @('0100000000001048', 'GameShare', @('Splay')))
-foreach ($a in $apps) {
-  $tid = $a[0]
+for ($k = $groupNo - 1; $k -lt $apps.Count; $k += $groupsOf) {
+  $a = $apps[$k]; $tid = $a[0]
   foreach ($arc in $a[2]) {
     Write-Host "== $($a[1]) $arc.szs ($tid)"
     Open-Applet "$arc.szs"
@@ -61,14 +65,14 @@ foreach ($a in $apps) {
   $p = Pane $script:new 'FooterBtn' 'N_HeadPadding'; Check 'footer head spacer 6' ($p.Width -eq 6 -and $p.Height -eq 6) "size=$($p.Width)x$($p.Height)"
   # popups: glass box #2D3038 at 90% rounded 28; buttons #1C1C1E cards (pane alpha 220, focus fades held), white labels
   $p = Pane $script:new 'DBaseNml' 'P_Base'; $u = Usd 'DBaseNml' 'P_Base'
-  Check 'popup glass box' (($p.VertexColors | Where-Object { $_ -ne '#2D3038E6' }).Count -eq 0 -and $u -match 'S_RoundRadius=\[28\.0\]' -and $u -match 'C_W=\[0, 0, 0, 0\]') "$($p.VertexColors -join ' ') $($u.Trim())"
-  Material 'popup button card #1C1C1E' 'BtnDialogNml' 'P_BtnBase' '#1C1C1E00' '#1C1C1EFF'
+  Check "popup glass box $(RoleRgba 'popup')" (($p.VertexColors | Where-Object { $_ -ne (RoleRgba 'popup') }).Count -eq 0 -and $u -match 'S_RoundRadius=\[28\.0\]' -and $u -match 'C_W=\[0, 0, 0, 0\]') "$($p.VertexColors -join ' ') $($u.Trim())"
+  Material "popup button card $(RoleRgba 'popup-row-p220')" 'BtnDialogNml' 'P_BtnBase' (RoleRgba 'popup-row-p220-clear') (RoleRgba 'popup-row-p220')
   RadiusIs 'BtnDialogNml' 'P_BtnBase' 14
   $p = Pane $script:new 'BtnDialogNml' 'P_BtnBase'; Check 'popup button card shown from the start (pane alpha 220)' ($p.Alpha -eq 220) "alpha=$($p.Alpha)"
   KeysAre 'BtnDialogNml_FocusKey' 'pane' 'P_BtnBase' 'FLVC' 'alpha' 220; KeysAre 'BtnDialogNml_UnFocusKey' 'pane' 'P_BtnBase' 'FLVC' 'alpha' 220
   foreach ($d in 'DBtnNml1', 'DBtnNml2', 'DBtnTop1Btm1', 'DBtnTop1Btm2') { if (Has $d) { Hidden $d 'L_Line_00' } }
   $anims = @('anim/BtnDialogNml_FocusKey.bflan', 'anim/BtnDialogNml_UnFocusKey.bflan')
-  if (Has 'SystemAppletFader') { PaletteOff 'SystemAppletFader' 'P_Base'; Material 'fader backdrop navy' 'SystemAppletFader' 'P_Base' '#101B48FF' '#101B48FF' }
+  if (Has 'SystemAppletFader') { PaletteOff 'SystemAppletFader' 'P_Base'; Material "fader backdrop $(RoleRgba 'fade')" 'SystemAppletFader' 'P_Base' (RoleRgba 'fade') (RoleRgba 'fade') }
   if (Has 'BgNml') { Check-FrozenAlpha @('BgNml_In', 'BgNml_Out'); Check-FrozenTrack 'BgNml_Color' 'P_Bg_00' 'FLVC' 'alpha' 255; $anims += 'anim/BgNml_In.bflan', 'anim/BgNml_Out.bflan', 'anim/BgNml_Color.bflan' }
   if (HasAnim 'BaseBg_In') { Check-FrozenAlpha @('BaseBg_In', 'BaseBg_Out'); $anims += 'anim/BaseBg_In.bflan', 'anim/BaseBg_Out.bflan' }
   if (HasAnim 'BaseBlurBg_Out') { Check-FrozenTrack 'BaseBlurBg_Out' 'N_Root' 'FLVC' 'alpha' 255; $anims += 'anim/BaseBlurBg_Out.bflan' }

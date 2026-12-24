@@ -11,15 +11,28 @@
     { "anim": "anim/OvnBaseNml_Style.bflan", "pane": "N_LineUSvPos", "tag": "FLPA", "target": 0, "value": 0 },
     { "anim": "anim/OvnBaseNml_Style.bflan", "pane": "N_LineDSvPos", "tag": "FLPA", "target": 0, "value": 0 },
 
-    { "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterL", "tag": "FLMC", "target": 4, "value": [150, 150, 10] },
-    { "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterL", "tag": "FLMC", "target": 5, "value": [150, 150, 132] },
-    { "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterL", "tag": "FLMC", "target": 6, "value": [150, 150, 255] },
-    { "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterR", "tag": "FLMC", "target": 4, "value": [150, 150, 10] },
-    { "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterR", "tag": "FLMC", "target": 5, "value": [150, 150, 132] },
-    { "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterR", "tag": "FLMC", "target": 6, "value": [150, 150, 255] },
+    { "@style": "dark", "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterL", "tag": "FLMC", "target": 4, "value": [150, 150, 10] },
+    { "@style": "dark", "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterL", "tag": "FLMC", "target": 5, "value": [150, 150, 132] },
+    { "@style": "dark", "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterL", "tag": "FLMC", "target": 6, "value": [150, 150, 255] },
+    { "@style": "dark", "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterR", "tag": "FLMC", "target": 4, "value": [150, 150, 10] },
+    { "@style": "dark", "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterR", "tag": "FLMC", "target": 5, "value": [150, 150, 132] },
+    { "@style": "dark", "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterR", "tag": "FLMC", "target": 6, "value": [150, 150, 255] },
+    { "@style": "light", "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterL", "tag": "FLMC", "target": 4, "value": [150, 150, 0] },
+    { "@style": "light", "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterL", "tag": "FLMC", "target": 5, "value": [150, 150, 122] },
+    { "@style": "light", "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterL", "tag": "FLMC", "target": 6, "value": [150, 150, 255] },
+    { "@style": "light", "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterR", "tag": "FLMC", "target": 4, "value": [150, 150, 0] },
+    { "@style": "light", "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterR", "tag": "FLMC", "target": 5, "value": [150, 150, 122] },
+    { "@style": "light", "anim": "anim/OvnVolume_Pict.bflan", "kind": "mat", "pane": "P_MaterR", "tag": "FLMC", "target": 6, "value": [150, 150, 255] },
 
-    { "anim": "anim/OvnFriend_Attention.bflan", "kind": "mat", "pane": "P_OnlineLamp", "tag": "FLMC", "target": 4, "value": [173, 48] },
-    { "anim": "anim/OvnFriend_Attention.bflan", "kind": "mat", "pane": "P_OnlineLamp", "tag": "FLMC", "target": 5, "value": [173, 209] },
-    { "anim": "anim/OvnFriend_Attention.bflan", "kind": "mat", "pane": "P_OnlineLamp", "tag": "FLMC", "target": 6, "value": [173, 88] }
+    { "@style": "dark", "anim": "anim/OvnFriend_Attention.bflan", "kind": "mat", "pane": "P_OnlineLamp", "tag": "FLMC", "target": 4, "value": [173, 48] },
+    { "@style": "dark", "anim": "anim/OvnFriend_Attention.bflan", "kind": "mat", "pane": "P_OnlineLamp", "tag": "FLMC", "target": 5, "value": [173, 209] },
+    { "@style": "dark", "anim": "anim/OvnFriend_Attention.bflan", "kind": "mat", "pane": "P_OnlineLamp", "tag": "FLMC", "target": 6, "value": [173, 88] },
+    { "@style": "light", "anim": "anim/OvnFriend_Attention.bflan", "kind": "mat", "pane": "P_OnlineLamp", "tag": "FLMC", "target": 4, "value": [173, 52] },
+    { "@style": "light", "anim": "anim/OvnFriend_Attention.bflan", "kind": "mat", "pane": "P_OnlineLamp", "tag": "FLMC", "target": 5, "value": [173, 199] },
+    { "@style": "light", "anim": "anim/OvnFriend_Attention.bflan", "kind": "mat", "pane": "P_OnlineLamp", "tag": "FLMC", "target": 6, "value": [173, 89] },
+
+    { "@style": "light", "anim": "anim/OvnBatteryConsole_Blink.bflan", "kind": "mat", "pane": "P_Ico00", "tag": "FLMC", "target": 4, "value": [28, 28, 160] },
+    { "@style": "light", "anim": "anim/OvnBatteryConsole_Blink.bflan", "kind": "mat", "pane": "P_Ico00", "tag": "FLMC", "target": 5, "value": [28, 28, 160] },
+    { "@style": "light", "anim": "anim/OvnBatteryConsole_Blink.bflan", "kind": "mat", "pane": "P_Ico00", "tag": "FLMC", "target": 6, "value": [30, 30, 165] }
   ]
 }

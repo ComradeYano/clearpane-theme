@@ -2,7 +2,10 @@
 # the frame, Qwerty / Sign / Numeric / 50on.szs the key sets, common.szs footer and ring) back and checks that
 # src/themes/keyboard/ landed, per design/proposals/Keyboard.html (approved 2026-11-11): glass panel, rounded keys
 # (letters and Space white 14%, function keys 6%, OK #0A84FF), blue ring, caret and input-mode label, secondary
-# underline and counter, console icon off. Exits 1 on any failure.
+# underline and counter, console icon off. Light (build/light/out/..., stage 5): colours by role (design/roles.json):
+# letter keys opaque white, function keys #ACB3BC, black labels, #1C1C1E glyphs and badges, OK the accent fill with a
+# white label; the input area keeps dark's colours (it sits on the keyboard's own dark dim in both styles). Exits 1 on
+# any failure.
 # Usage: powershell -File scripts/verify_keyboard.ps1
 . (Join-Path $PSScriptRoot 'verify_overlay_common.ps1')
 $tid = '0100000000001008'
@@ -35,14 +38,27 @@ function KeyShape($file) {
 # the key pop-up (hold a key: its accented letters): an opaque card in the letter keys' colour (#474C52, measured on the
 # console), rounded 14, its tail the same colour, shadow kept; the focused option a blue (#0A84FF) rounded fill, the
 # ring hidden inside the pop-up (it would overlap the neighbouring options), tap plate and decide flash rounded 10
+# light: the key labels black, glyphs and badges #1C1C1E (Keys.json's light-only materials); dark: the stock white
+function LightMat($file, $pane, $role, $darkBlack, $darkWhite) {
+  if ($light) { Material "$file $pane $(RoleRgba $role)" $file $pane (RoleRgba "$role-clear") (RoleRgba $role) }
+  else { Material "$file $pane stock" $file $pane $darkBlack $darkWhite }
+}
+$la = Role 'kbd-letter-alpha'; $fa = Role 'kbd-function-alpha'; $fk = RoleRgba 'kbd-function-key'
+
 function Check-Balloon($balloon) {
+  # the base samples White1x1_64 and the tip BalloonTip_64 (grey 64): they draw 25% of the way from the material's black
+  # to its white. Light: both points the pop-up colour, pale blue #CEE4FC (console 2026-11-16: black stock point, a
+  # #404040 pop-up; UI review 2026-12-23: white didn't stand out from the white keys), the tip's black point at alpha 0:
+  # its shape is in the texture's alpha, and an opaque black point drew the square around it. Dark keeps 1.0.0's black
+  # point (its pop-up draws near black)
   foreach ($p in 'P_BalloonBase', 'P_Tri') {
+    $black = if (-not $light) { '#00000000' } elseif ($p -eq 'P_Tri') { RoleRgba 'kbd-popup-clear' } else { RoleRgba 'kbd-popup' }
     $u = Usd $balloon $p; Check "$balloon $p palette off" ($u -match 'C_W=\[0, 0, 0, 0\]' -and $u -match 'C_B=\[0, 0, 0, 0\]') $u.Trim()
-    Material "$balloon $p key colour #474C52" $balloon $p '#00000000' '#474C52FF'
+    Material "$balloon $p $black / $(RoleRgba 'kbd-popup')" $balloon $p $black (RoleRgba 'kbd-popup')
   }
   RadiusIs $balloon 'P_BalloonBase' 14
   PaletteOff 'SwkbdBtnBalloon2' 'P_BtnBase'; RadiusIs 'SwkbdBtnBalloon2' 'P_BtnBase' 10
-  Material 'pop-up focused option #0A84FF' 'SwkbdBtnBalloon2' 'P_BtnBase' '#00000000' '#0A84FFFF'
+  Material "pop-up focused option $(RoleRgba 'accent-button')" 'SwkbdBtnBalloon2' 'P_BtnBase' '#00000000' (RoleRgba 'accent-button')
   RadiusIs 'SwkbdBtnBalloon2' 'P_BtnTouch' 10; RadiusIs 'SwkbdBtnBalloon2' 'P_BtnDecideKey' 10
   Gone 'SwkbdBtnBalloon2' 'N_BtnFocusKey'
 }
@@ -51,39 +67,45 @@ function Check-KeySet($archive) {
   Write-Host "== $archive"
   Open-Applet $archive
   if (Has 'SwkbdBtn_Root') {
-    Fill 'SwkbdBtn_Root' 'P_BtnBase' '#FFFFFFFF' 36; Gone 'SwkbdBtn_Root' 'P_BtnFocus'; KeyShape 'SwkbdBtn_Root'
+    Fill 'SwkbdBtn_Root' 'P_BtnBase' '#FFFFFFFF' $la; Gone 'SwkbdBtn_Root' 'P_BtnFocus'; KeyShape 'SwkbdBtn_Root'
+    LightMat 'SwkbdBtn_Root' 'T_00' 'label' '#00000000' '#FFFFFFFF'
   }
   if (Has 'SwkbdBtnOptRpt') {
-    Fill 'SwkbdBtnOptRpt' 'P_BtnBase' '#FFFFFFFF' 36; Gone 'SwkbdBtnOptRpt' 'P_BtnFocus'; KeyShape 'SwkbdBtnOptRpt'
+    Fill 'SwkbdBtnOptRpt' 'P_BtnBase' '#FFFFFFFF' $la; Gone 'SwkbdBtnOptRpt' 'P_BtnFocus'; KeyShape 'SwkbdBtnOptRpt'
     foreach ($p in 'P_Dummy', 'T_00', 'T_Key') { PaletteOff 'SwkbdBtnOptRpt' $p }
+    LightMat 'SwkbdBtnOptRpt' 'T_00' 'label' '#00000000' '#FFFFFFFF'; LightMat 'SwkbdBtnOptRpt' 'T_Key' 'glyph' '#00000000' '#FFFFFFFF'; LightMat 'SwkbdBtnOptRpt' 'P_Dummy' 'glyph' '#00000000' '#FFFFFFFF'
   }
   if (Has 'SwkbdBtnBS') {
-    Fill 'SwkbdBtnBS' 'P_BtnBase' '#FFFFFFFF' 15; BorderOff 'SwkbdBtnBS' 'P_BtnBase'
-    Fill 'SwkbdBtnBS' 'P_BtnBaseInv' '#FFFFFFFF' 15; KeyShape 'SwkbdBtnBS'
+    Fill 'SwkbdBtnBS' 'P_BtnBase' $fk $fa; BorderOff 'SwkbdBtnBS' 'P_BtnBase'
+    Fill 'SwkbdBtnBS' 'P_BtnBaseInv' $fk $fa; KeyShape 'SwkbdBtnBS'
     foreach ($p in 'P_00', 'T_00', 'T_Key') { PaletteOff 'SwkbdBtnBS' $p }
-    Material 'backspace glyph white (90%)' 'SwkbdBtnBS' 'P_00' '#00000032' '#FFFFFFE6'
+    LightMat 'SwkbdBtnBS' 'P_00' 'glyph' '#00000032' '#FFFFFFE6'; LightMat 'SwkbdBtnBS' 'T_00' 'label' '#00000000' '#FFFFFFFF'; LightMat 'SwkbdBtnBS' 'T_Key' 'glyph' '#00000000' '#FFFFFFFF'
   }
   if (Has 'SwkbdBtnEnter') {
-    Fill 'SwkbdBtnEnter' 'P_BtnBase_00' '#0A84FFFF' 255; BorderOff 'SwkbdBtnEnter' 'P_BtnBase_00'
-    Fill 'SwkbdBtnEnter' 'P_BtnBase_01' '#FFFFFFFF' 15; BorderOff 'SwkbdBtnEnter' 'P_BtnBase_01'
-    Fill 'SwkbdBtnEnter' 'P_BtnBaseInv' '#FFFFFFFF' 15; Gone 'SwkbdBtnEnter' 'P_BtnFocus'; KeyShape 'SwkbdBtnEnter'
-    foreach ($p in 'T_00', 'T_01', 'T_Key_00', 'T_Key_01') { PaletteOff 'SwkbdBtnEnter' $p; Material "OK $p white" 'SwkbdBtnEnter' $p '#00000000' '#FFFFFFFF' }
+    Fill 'SwkbdBtnEnter' 'P_BtnBase_00' (RoleRgba 'accent-button') 255; BorderOff 'SwkbdBtnEnter' 'P_BtnBase_00'
+    Fill 'SwkbdBtnEnter' 'P_BtnBase_01' $fk $fa; BorderOff 'SwkbdBtnEnter' 'P_BtnBase_01'
+    Fill 'SwkbdBtnEnter' 'P_BtnBaseInv' $fk $fa; Gone 'SwkbdBtnEnter' 'P_BtnFocus'; KeyShape 'SwkbdBtnEnter'
+    # the OK label on the accent fill white in both styles; the other state's label (on a function-key fill) as the key labels
+    foreach ($p in 'T_00', 'T_Key_00') { PaletteOff 'SwkbdBtnEnter' $p; Material "OK $p white" 'SwkbdBtnEnter' $p '#00000000' '#FFFFFFFF' }
+    PaletteOff 'SwkbdBtnEnter' 'T_01'; LightMat 'SwkbdBtnEnter' 'T_01' 'label' '#00000000' '#FFFFFFFF'
+    PaletteOff 'SwkbdBtnEnter' 'T_Key_01'; LightMat 'SwkbdBtnEnter' 'T_Key_01' 'glyph' '#00000000' '#FFFFFFFF'
   }
   if (Has 'SwkbdBtnOptNml') {
-    Fill 'SwkbdBtnOptNml' 'P_BtnBase' '#FFFFFFFF' 15; Gone 'SwkbdBtnOptNml' 'P_BtnFocus'; KeyShape 'SwkbdBtnOptNml'
+    Fill 'SwkbdBtnOptNml' 'P_BtnBase' $fk $fa; Gone 'SwkbdBtnOptNml' 'P_BtnFocus'; KeyShape 'SwkbdBtnOptNml'
     foreach ($p in 'P_Image', 'T_00', 'T_01', 'T_02') { PaletteOff 'SwkbdBtnOptNml' $p }
+    LightMat 'SwkbdBtnOptNml' 'P_Image' 'glyph' '#00000032' '#FFFFFFFF'; foreach ($p in 'T_00', 'T_01', 'T_02') { LightMat 'SwkbdBtnOptNml' $p 'label' '#00000000' '#FFFFFFFF' }
   }
   if (Has 'SwkbdBtnOptCheck') {
-    Fill 'SwkbdBtnOptCheck' 'P_BtnBase' '#FFFFFFFF' 15; Gone 'SwkbdBtnOptCheck' 'P_BtnFocus'; KeyShape 'SwkbdBtnOptCheck'
+    Fill 'SwkbdBtnOptCheck' 'P_BtnBase' $fk $fa; Gone 'SwkbdBtnOptCheck' 'P_BtnFocus'; KeyShape 'SwkbdBtnOptCheck'
     # the selected input mode (stock slot 77, the mint) #54A9FF, the others keep slot 71 (white)
     $u = Usd 'SwkbdBtnOptCheck' 'T_00'; Check 'input-mode label: selected state off the palette, other on 71' ($u -match 'C_W=\[0, 71, 0, 0\]') $u.Trim()
-    Material 'selected input mode #54A9FF' 'SwkbdBtnOptCheck' 'T_00' '#00000000' '#54A9FFFF'
-    PaletteOff 'SwkbdBtnOptCheck' 'P_Active_00'; Material 'input-mode underline #0A84FF' 'SwkbdBtnOptCheck' 'P_Active_00' '#00000000' '#0A84FFFF'
+    Material "selected input mode $(RoleRgba 'kbd-mode-label')" 'SwkbdBtnOptCheck' 'T_00' '#00000000' (RoleRgba 'kbd-mode-label')
+    PaletteOff 'SwkbdBtnOptCheck' 'P_Active_00'; Material "input-mode underline $(RoleRgba 'accent')" 'SwkbdBtnOptCheck' 'P_Active_00' '#00000000' (RoleRgba 'accent')
   }
   if (Has 'SwkbdBtnShift') {
-    Fill 'SwkbdBtnShift' 'P_BtnBase' '#FFFFFFFF' 15; Gone 'SwkbdBtnShift' 'P_BtnFocus'; KeyShape 'SwkbdBtnShift'
-    PaletteOff 'SwkbdBtnShift' 'P_GlowOn'; BorderOff 'SwkbdBtnShift' 'P_GlowOn'; Material 'caps lock dot #0A84FF' 'SwkbdBtnShift' 'P_GlowOn' '#00000000' '#0A84FFFF'
-    foreach ($p in 'P_ShiftOn', 'P_ShiftOff') { PaletteOff 'SwkbdBtnShift' $p }
+    Fill 'SwkbdBtnShift' 'P_BtnBase' $fk $fa; Gone 'SwkbdBtnShift' 'P_BtnFocus'; KeyShape 'SwkbdBtnShift'
+    PaletteOff 'SwkbdBtnShift' 'P_GlowOn'; BorderOff 'SwkbdBtnShift' 'P_GlowOn'; Material "caps lock dot $(RoleRgba 'accent')" 'SwkbdBtnShift' 'P_GlowOn' '#00000000' (RoleRgba 'accent')
+    foreach ($p in 'P_ShiftOn', 'P_ShiftOff') { PaletteOff 'SwkbdBtnShift' $p; LightMat 'SwkbdBtnShift' $p 'glyph' '#00000032' '#FFFFFFDC' }
   }
   if (Has 'SwkbdBaseKeytopQwerty') { foreach ($n in 'N_Line_00', 'N_Line_01', 'N_Line_02') { Gone 'SwkbdBaseKeytopQwerty' $n } }
   Check-Cursor
@@ -97,17 +119,18 @@ function Check-KeySet($archive) {
 # the frame: glass panel (#2D3038 at 92%) from y 320 to the bottom, its shadows gone; text field, caret, counter
 Write-Host '== Swkbd.szs'
 Open-Applet 'Swkbd.szs'
-foreach ($p in 'P_BaseD', 'P_BaseU', 'P_BaseF', 'P_BaseDMargin', 'P_InlineMarginBtm') { PaletteOff 'SwkbdBgKeytop' $p; Material "panel $p glass #2D3038 92%" 'SwkbdBgKeytop' $p '#00000000' '#2D3038EB' }
+foreach ($p in 'P_BaseD', 'P_BaseU', 'P_BaseF', 'P_BaseDMargin', 'P_InlineMarginBtm') { PaletteOff 'SwkbdBgKeytop' $p; Material "panel $p $(RoleRgba 'kbd-tray')" 'SwkbdBgKeytop' $p '#00000000' (RoleRgba 'kbd-tray') }
 foreach ($p in 'N_Shdw', 'P_FShdwU', 'P_FShdwL', 'P_FShdwR', 'P_FShdwD', 'P_InlineMarginBtmShdwL', 'P_InlineMarginBtmShdwR', 'P_InlineMarginBtmD') { Gone 'SwkbdBgKeytop' $p }
-Material 'underline #EBEBF5 60%' 'SwkbdBaseTextAreaLine' 'P_Line' '#00000000' '#EBEBF599'
-Material 'multi-line box #1C1C1E 86%' 'SwkbdBaseTextAreaMulti' 'P_Frame' '#00000000' '#1C1C1EDB'
+Material "underline $(RoleRgba 'kbd-input-line')" 'SwkbdBaseTextAreaLine' 'P_Line' '#00000000' (RoleRgba 'kbd-input-line')
+Material "multi-line box $(RoleRgba 'kbd-input-card')" 'SwkbdBaseTextAreaMulti' 'P_Frame' '#00000000' (RoleRgba 'kbd-input-card')
 RadiusIs 'SwkbdBaseTextAreaMulti' 'P_Frame' 14
 $u = Usd 'SwkbdBaseTextAreaMulti' 'P_Frame'; Check 'multi-line box outline off' ($u -match 'S_BorderColor0=\[0\.0, 0\.0, 0\.0, 0\.0\]') $u.Trim()
 $u = Usd 'SwkbdCaret' 'P_Cursor'; Check 'caret palette off' ($u -match 'C_W=\[0, 0, 0, 0\]' -and $u -match 'C_B=\[0, 0, 0, 0\]') $u.Trim()
-Material 'caret #0A84FF' 'SwkbdCaret' 'P_Cursor' '#00000000' '#0A84FFFF'
-Material 'counter #EBEBF5' 'SwkbdCounter' 'T_TextLimit' '#FFFFFF00' '#EBEBF5FF'
-AlphaIs 'SwkbdCounter' 'N_Root' 153
-KeysAre 'SwkbdCounter_Limit' 'pane' 'N_Root' 'FLVC' 'alpha' @(153, 153, 255)
+Material "caret $(RoleRgba 'accent')" 'SwkbdCaret' 'P_Cursor' '#00000000' (RoleRgba 'accent')
+Material "counter $(RoleRgba 'kbd-counter')" 'SwkbdCounter' 'T_TextLimit' '#FFFFFF00' (RoleRgba 'kbd-counter')
+$ca = Role 'kbd-counter-alpha'
+AlphaIs 'SwkbdCounter' 'N_Root' $ca
+KeysAre 'SwkbdCounter_Limit' 'pane' 'N_Root' 'FLVC' 'alpha' @($ca, $ca, 255)
 Check-Balloon 'SwkbdBalloonInline'
 Check-Cursor
 PartsCheck "$src/Swkbd.parts.json" 1

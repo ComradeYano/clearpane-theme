@@ -1,21 +1,24 @@
 """Patch sets for the installer fork (installer/, Clearpane; design/proposals/Release.md).
 
 A patch set turns Nintendo's original archives on the console into the theme's archives without carrying Nintendo's
-bytes: per archive, a delta of COPY (from the original, decompressed), ADD (our bytes) and FILL (one byte repeated)
-operations, plus the original's and the result's hashes. Everything is written into the fork's RomFS under
-installer/SwitchThemesNX/romfs/clearpane/:
-  <firmware>.json                 programs, build IDs, archives (original size + SHA-256, result size + SHA-256 of the
-                                  decompressed archive, the Yaz0 alignment field, the delta's file), fade patches, font
-  <firmware>/<title>/<name>.cpd   one delta per archive (see DELTA FORMAT)
-  <firmware>/exefs/<build id>.ips the fade patches (our code, build/out/exefs/clearpane_fade)
+bytes: per archive and style (dark, light), a delta of COPY (from the original, decompressed), ADD (our bytes) and FILL
+(one byte repeated) operations, plus the original's and the result's hashes. Everything is written into the fork's RomFS
+under installer/SwitchThemesNX/romfs/clearpane/:
+  <firmware>.json                 programs, build IDs, archives (original size + SHA-256; for each style the size +
+                                  SHA-256 of the decompressed result, the Yaz0 alignment field, the delta's file), fade
+                                  patches, font
+  <firmware>/<title>/<name>.cpd   one delta per archive (see DELTA FORMAT): the dark style's
+  <firmware>/light/<title>/<name>.cpd   the light style's
+  <firmware>/exefs/<build id>.ips the fade patches (our code, build/out/exefs/clearpane_fade; one set for both styles)
   font/<file>.ttf                 the font (Inter, OFL), converted to the system format on the console
-  parts/parts.json, parts/<part>/ the seven theme parts for the parts-only install on firmware without a patch set
-                                  (stage 5): our layout JSON without whole animations, the backgrounds and icons, and
-                                  the animation edit lists (anims.json) Clearpane applies to the console's own animations
+  parts/parts.json, parts/<part>/, parts/light/<part>/   the seven theme parts for the parts-only install on firmware
+                                  without a patch set (stage 5), in both styles: our layout JSON without whole
+                                  animations, the backgrounds and icons, and the animation edit lists (anims.json)
+                                  Clearpane applies to the console's own animations
 
-Sources (on this PC only, never committed): the private bundle (`make bundle`: its manifest and its files are the
-results), the originals extracted from the console's NCAs (build/applets/<title>/romfs/lyt/), the programs' ExeFS
-`main` (build/exefs/<title>/main) for the build IDs.
+Sources (on this PC only, never committed): the private bundles (`make bundles`: their manifests and files are the
+results, one bundle per style), the originals extracted from the console's NCAs (build/applets/<title>/romfs/lyt/), the
+programs' ExeFS `main` (build/exefs/<title>/main) for the build IDs.
 
 DELTA FORMAT (.cpd): "CPDZ", u32 length of the raw delta, then the raw delta compressed with zlib. Raw delta: "CPD1",
 u32 original size, u32 result size (both decompressed), then operations until 0x00:
@@ -25,39 +28,52 @@ u32 original size, u32 result size (both decompressed), then operations until 0x
 All numbers little-endian. The result's Yaz0 header field at 8-11 is the archive's alignment (as SARC::Pack in the
 installer computes it), so the console's compressor reproduces what the stock installer writes.
 
+The archives are worked on side by side (WORKERS processes); every command covers both styles, whatever STYLE says.
+
 Commands:
-  python -I scripts/patchset.py originals [--check]   stage 2's list only (format 1)
-  python -I scripts/patchset.py build                  deltas + JSON (format 2), then `verify`
+  python -I scripts/patchset.py build                  deltas + JSON (format 3), `verify` without the parts, `expected`.
+                                                        Both bundles must be made from the sources as they are now
   python -I scripts/patchset.py verify                 re-applies every delta with an independent reader, checks the
-                                                        results against the bundle and audits that inserted data holds
+                                                        results against the bundles and audits that inserted data holds
                                                         no stretch of Nintendo's bytes (40+ bytes found in the original);
                                                         checks the parts' index, hashes and that they carry no animation
-  python -I scripts/patchset.py parts                  exports the parts from build/theme/ (`make bundle` builds them),
-                                                        then `parts-check`
+  python -I scripts/patchset.py expected               build/bundle/expected-szs.json: size and SHA-256 of every archive
+                                                        as Clearpane compresses it on the console, for
+                                                        clearpane_check.py (private: not part of the RomFS)
+  python -I scripts/patchset.py parts                  exports the parts from build/theme/ and build/light/theme/ (`make
+                                                        bundle` builds them), then `parts-check`
   python -I scripts/patchset.py parts-check            the parts-only install modelled on this PC: each part without
                                                         animations applied by NxThemeTool to build/sysdata, then the
                                                         edit lists applied in place (as Clearpane does on the console);
                                                         every archive must equal the bundle's, which has whole animations
+                                                        (Settings' restart note, notes.json, is put in first: only the
+                                                        full install has it)
 """
+import contextlib
 import hashlib
+import io
 import json
 import re
 import shutil
 import struct
+import subprocess
 import sys
 import time
+import traceback
 import zlib
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bundle  # noqa: E402
 import nso  # noqa: E402
+import style  # noqa: E402
 from anim_patch import sarc_ranges  # noqa: E402
 from bflan_dump import yaz0  # noqa: E402
-
 ROOT = Path(__file__).resolve().parent.parent
 FIRMWARE = "21.0.0"
-BUNDLE = ROOT / "build" / "bundle" / "Clearpane-SD"
-MANIFEST = BUNDLE / "themes" / "Clearpane" / "bundle" / "manifest.json"
+STYLES = style.STYLES  # dark, light: what the app reads
+WORKERS = 8            # archives or parts worked on at the same time
 ROMFS = ROOT / "installer" / "SwitchThemesNX" / "romfs" / "clearpane"
 OUT = ROMFS / f"{FIRMWARE}.json"
 FADE_DIR = ROOT / "build" / "out" / "exefs" / "clearpane_fade"
@@ -85,26 +101,83 @@ PARTS = {
 PARTS_DIR = ROMFS / "parts"
 PARTS_INDEX = PARTS_DIR / "parts.json"
 PARTS_CHECK = ROOT / "build" / "parts-check"
+EXPECTED = ROOT / "build" / "bundle" / "expected-szs.json"
 K, STEP, MIN_COPY, CANDIDATES = 16, 4, 16, 8   # matcher: key length, index step, shortest copy, candidates per key
 AUDIT_WINDOW, AUDIT_STEP = 32, 8                 # audit finds shared runs of 40+ bytes (window + step)
 
 
 # ---------------------------------------------------------------- inputs
 
-def archives() -> dict[str, list[str]]:
-    if not MANIFEST.exists():
-        raise SystemExit(f"{MANIFEST.relative_to(ROOT)} missing: run `make bundle`")
-    files: dict[str, list[str]] = {}
-    for f in json.loads(MANIFEST.read_text(encoding="utf-8"))["files"]:
-        m = PART.match(f["path"])
-        if m:
-            files.setdefault(m.group(1), []).append(m.group(2))
-    for tid in files:
-        if tid not in NAMES:
-            raise SystemExit(f"no name for title {tid}: add it to NAMES")
-        files[tid].sort(key=str.lower)
-    return dict(sorted(files.items()))
+def style_dir(st: str) -> str:
+    """Where a style's files are under the firmware's folder and under parts/: dark at the top, as before 1.1.0"""
+    return "" if st == "dark" else f"{st}/"
 
+
+def archives() -> dict[str, list[str]]:
+    """{title: its archives}, which both styles' bundles must agree on"""
+    found = {}
+    for st in STYLES:
+        files: dict[str, list[str]] = {}
+        for f in bundle.manifest(st)["files"]:
+            m = PART.match(f["path"])
+            if m:
+                files.setdefault(m.group(1), []).append(m.group(2))
+        for tid in files:
+            if tid not in NAMES:
+                raise SystemExit(f"no name for title {tid}: add it to NAMES")
+            files[tid].sort(key=str.lower)
+        found[st] = dict(sorted(files.items()))
+    first = found[STYLES[0]]
+    for st in STYLES[1:]:
+        if found[st] != first:
+            odd = sorted({(t, r) for t, rs in first.items() for r in rs} ^ {(t, r) for t, rs in found[st].items() for r in rs})
+            raise SystemExit(f"the styles' bundles hold different archives: {odd[:8]}")
+    return first
+
+
+def check_bundles() -> None:
+    """Both bundles are for this firmware and made from the theme's files as they are now"""
+    now = bundle.sources()
+    for st in STYLES:
+        m = bundle.manifest(st)
+        if m["firmware"] != FIRMWARE or m.get("style") != st or m.get("sources") != now:
+            raise SystemExit(f"the {st} bundle ({m['firmware']}, built {m['built']}) isn't made from the theme as it is now: "
+                             f"run `make bundle STYLE={st}`")
+
+
+def result(st: str, tid: str, rel: str) -> bytes:
+    """A style's finished archive, from its bundle"""
+    return (bundle.tree(st) / "atmosphere" / "contents" / tid / "romfs" / rel).read_bytes()
+
+
+def logged(work, *args):
+    """work(*args) in a worker process: (what it returned, what it printed, its error or an empty string)"""
+    log = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(log):
+            return work(*args), log.getvalue(), ""
+    except SystemExit as e:
+        return None, log.getvalue(), str(e.code or "stopped")
+    except Exception:
+        return None, log.getvalue(), traceback.format_exc()
+
+
+def side_by_side(work, jobs: list[tuple], size=None) -> list:
+    """work(*job) for every job, WORKERS at a time (the largest first, by size(*job)); prints each one's log in the
+    jobs' order and stops if any failed. Returns their results in that order."""
+    order = sorted(range(len(jobs)), key=lambda k: -size(*jobs[k])) if size else range(len(jobs))
+    out, failed = [], []
+    with ProcessPoolExecutor(min(WORKERS, len(jobs))) as pool:
+        running = {k: pool.submit(logged, work, *jobs[k]) for k in order}
+        for k, job in enumerate(jobs):
+            value, log, error = running[k].result()
+            print(log, end="", flush=True)
+            if error:
+                failed.append(f"{' '.join(str(j) for j in job)}: {error}")
+            out.append(value)
+    if failed:
+        raise SystemExit("\n".join(failed))
+    return out
 
 def original(tid: str, rel: str) -> bytes:
     src = ROOT / "build" / "applets" / tid / "romfs" / rel
@@ -221,11 +294,10 @@ def diff(orig: bytes, idx: dict, target: bytes, ops: list) -> None:
     flush(n)
 
 
-def make_ops(orig: bytes, res: bytes) -> list:
+def make_ops(orig: bytes, res: bytes, idx: dict) -> list:
     """Whole-archive delta. Inner files identical to an original file of the same name are one COPY; the rest (the
     archive's tables, changed files, padding) go through the matcher against the whole original."""
     o, r = sarc_ranges(orig), sarc_ranges(res)
-    idx = build_index(orig)
     ops: list = []
     pos = 0
     for name, (a, b) in sorted(r.items(), key=lambda kv: kv[1][0]):
@@ -301,12 +373,15 @@ def apply_delta(orig: bytes, cpd: bytes) -> tuple[bytes, list[bytes]]:
     return bytes(out), adds
 
 
-def audit(orig: bytes, adds: list[bytes]) -> list[tuple[int, int]]:
-    """(chunk, offset) of inserted windows also found in the original (sampled every AUDIT_STEP: catches shared runs of
-    AUDIT_WINDOW + AUDIT_STEP bytes and more). Windows that repeat with a period of 16 or less (padding, flat texture
-    blocks) carry no content and are skipped."""
+def windows(orig: bytes) -> set[bytes]:
+    return {orig[q:q + AUDIT_WINDOW] for q in range(0, len(orig) - AUDIT_WINDOW + 1, AUDIT_STEP)}
+
+
+def audit(seen: set[bytes], adds: list[bytes]) -> list[tuple[int, int]]:
+    """(chunk, offset) of inserted windows also found in the original (seen: its windows(), sampled every AUDIT_STEP:
+    catches shared runs of AUDIT_WINDOW + AUDIT_STEP bytes and more). Windows that repeat with a period of 16 or less
+    (padding, flat texture blocks) carry no content and are skipped."""
     w = AUDIT_WINDOW
-    seen = {orig[q:q + w] for q in range(0, len(orig) - w + 1, AUDIT_STEP)}
     hits = []
     for c, chunk in enumerate(adds):
         p = 0
@@ -322,45 +397,53 @@ def audit(orig: bytes, adds: list[bytes]) -> list[tuple[int, int]]:
 
 # ---------------------------------------------------------------- commands
 
-def originals_json() -> dict:
-    titles = []
-    for tid, rels in archives().items():
-        entry = {"title": tid, "name": NAMES[tid], "build_id": build_id(tid), "files": []}
-        for rel in rels:
-            data = original(tid, rel)
-            entry["files"].append({"path": "/" + rel, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()})
-        titles.append(entry)
-    return {"format": 1, "firmware": FIRMWARE, "titles": titles}
+def delta_one(tid: str, rel: str) -> tuple[dict, dict[str, bytes], int]:
+    """One archive in every style: its entry in the set, the deltas by their path in the RomFS, the bytes inserted"""
+    orig_file = original(tid, rel)
+    orig = yaz0(orig_file)
+    idx = build_index(orig)
+    entry = {"path": "/" + rel, "size": len(orig_file), "sha256": bundle.sha(orig_file)}
+    deltas, inserted, line = {}, 0, f"  {tid} {rel:24} {len(orig):>9,}"
+    for st in STYLES:
+        res = yaz0(result(st, tid, rel))
+        ops = make_ops(orig, res, idx)
+        where = f"{FIRMWARE}/{style_dir(st)}{tid}/{Path(rel).name}.cpd"
+        deltas[where] = serialize(ops, len(orig), len(res))
+        entry[st] = {"result_size": len(res), "result_sha256": bundle.sha(res), "align": sarc_alignment(res), "delta": where}
+        add = sum(len(op[1]) for op in ops if op[0] == "add")
+        inserted += add
+        line += f"  {st}: ops {len(ops):>5}, inserted {add:>9,}, delta {len(deltas[where]):>8,}"
+    print(line)
+    return entry, deltas, inserted
+
+
+def original_size(tid: str, rel: str) -> int:
+    return len(original(tid, rel))
 
 
 def build() -> None:
     t0 = time.monotonic()
+    check_bundles()
+    listed = archives()
+    jobs = [(tid, rel) for tid, rels in listed.items() for rel in rels]
+    done = dict(zip(jobs, side_by_side(delta_one, jobs, original_size)))
     fw_dir = ROMFS / FIRMWARE
     if fw_dir.exists():
         shutil.rmtree(fw_dir)
     titles, total_add, total_cpd = [], 0, 0
     fades = {p.stem.upper(): p for p in FADE_DIR.glob("*.ips")}
-    for tid, rels in archives().items():
+    for tid, rels in listed.items():
         bid = build_id(tid)
         entry = {"title": tid, "name": NAMES[tid], "build_id": bid, "files": []}
         for rel in rels:
-            orig_file = original(tid, rel)
-            res_file = (BUNDLE / "atmosphere" / "contents" / tid / "romfs" / rel).read_bytes()
-            orig, res = yaz0(orig_file), yaz0(res_file)
-            ops = make_ops(orig, res)
-            cpd = serialize(ops, len(orig), len(res))
-            dest = fw_dir / tid / (Path(rel).name + ".cpd")
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(cpd)
-            add = sum(len(op[1]) for op in ops if op[0] == "add")
-            total_add += add
-            total_cpd += len(cpd)
-            entry["files"].append({
-                "path": "/" + rel, "size": len(orig_file), "sha256": hashlib.sha256(orig_file).hexdigest(),
-                "result_size": len(res), "result_sha256": hashlib.sha256(res).hexdigest(),
-                "align": sarc_alignment(res), "delta": f"{FIRMWARE}/{tid}/{dest.name}"})
-            print(f"  {tid} {rel:28} {len(orig):>9,} -> {len(res):>9,}  ops {len(ops):>5}  inserted {add:>9,}  "
-                  f"delta {len(cpd):>8,}", flush=True)
+            f, deltas, inserted = done[(tid, rel)]
+            for where, cpd in deltas.items():
+                dest = ROMFS / where
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(cpd)
+                total_cpd += len(cpd)
+            total_add += inserted
+            entry["files"].append(f)
         if bid in fades:
             ips = fw_dir / "exefs" / f"{bid}.ips"
             ips.parent.mkdir(parents=True, exist_ok=True)
@@ -380,56 +463,108 @@ def build() -> None:
     shutil.copyfile(font_src, ROMFS / "font" / FONT_SOURCE)
     # the SIL Open Font License travels with every copy of the font (the app shows where it is: Credits page)
     shutil.copyfile(ROOT / "fonts" / "OFL.txt", ROMFS / "font" / "OFL.txt")
-    data = {"format": 2, "firmware": FIRMWARE, "titles": titles,
-            "font": {"file": f"font/{FONT_SOURCE}", "sha256": hashlib.sha256(font_src.read_bytes()).hexdigest()}}
+    data = {"format": 3, "firmware": FIRMWARE, "titles": titles,
+            "font": {"file": f"font/{FONT_SOURCE}", "sha256": bundle.sha(font_src.read_bytes())}}
     OUT.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8", newline="\n")
-    n = sum(len(t["files"]) for t in titles)
-    print(f"{OUT.relative_to(ROOT)}: {len(titles)} programs, {n} archives, {len(fades)} fade patches, font; "
-          f"inserted {total_add:,} bytes, deltas {total_cpd:,} bytes ({time.monotonic() - t0:.0f} s)")
-    verify()
+    print(f"{OUT.relative_to(ROOT)}: {len(titles)} programs, {len(jobs)} archives in {len(STYLES)} styles, {len(fades)} fade "
+          f"patches, font; inserted {total_add:,} bytes, deltas {total_cpd:,} bytes ({time.monotonic() - t0:.0f} s)")
+    verify(parts=False)  # `parts` writes and checks those next
+    expected()
 
 
-def verify() -> None:
+def load_set() -> dict:
     data = json.loads(OUT.read_text(encoding="utf-8"))
-    if data.get("format") != 2:
+    if data.get("format") != 3:
         raise SystemExit(f"{OUT.relative_to(ROOT)} is format {data.get('format')}: run `build`")
-    bad, checked, hits_total = [], 0, 0
+    return data
+
+
+def verify_one(tid: str, f: dict) -> tuple[int, int, list[str]]:
+    """One archive in every style, rebuilt from the original by an independent reader and compared with the bundle's:
+    (rebuilt, audit hits, findings)"""
+    rel, name, rebuilt, hits, bad = f["path"].lstrip("/"), f"{tid}{f['path']}", 0, 0, []
+    orig_file = original(tid, rel)
+    if bundle.sha(orig_file) != f["sha256"] or len(orig_file) != f["size"]:
+        return 0, 0, [f"{name}: the original isn't the one the set names"]
+    orig = yaz0(orig_file)
+    seen = windows(orig)
+    for st in STYLES:
+        s = f[st]
+        res, adds = apply_delta(orig, (ROMFS / s["delta"]).read_bytes())
+        if res != yaz0(result(st, tid, rel)) or bundle.sha(res) != s["result_sha256"] or len(res) != s["result_size"]:
+            bad.append(f"{name} ({st}): result differs from the bundle")
+        if s["align"] != sarc_alignment(res):
+            bad.append(f"{name} ({st}): alignment")
+        found = audit(seen, adds)
+        if found:
+            hits += len(found)
+            bad.append(f"{name} ({st}): {len(found)} inserted windows found in the original")
+        rebuilt += 1
+    return rebuilt, hits, bad
+
+
+def verify(parts: bool = True) -> None:
+    data = load_set()
+    jobs = [(t["title"], f) for t in data["titles"] for f in t["files"]]
+    done = side_by_side(verify_one, jobs, lambda tid, f: f["size"])
+    bad = [b for _, _, found in done for b in found]
+    # the whole theme is in the set, and nothing else is in its folder
+    in_set = {t["title"]: [f["path"].lstrip("/") for f in t["files"]] for t in data["titles"]}
+    if in_set != archives():
+        bad.append("the set's archives aren't the bundles'")
+    used = {f[st]["delta"] for _, f in jobs for st in STYLES} | {t["fade"]["file"] for t in data["titles"] if "fade" in t}
+    there = {p.relative_to(ROMFS).as_posix() for p in (ROMFS / FIRMWARE).rglob("*") if p.is_file()}
+    if used != there:
+        bad.append(f"files in {FIRMWARE}/ the set doesn't name, or missing ones: {sorted(used ^ there)[:8]}")
+    fades = {t["build_id"] for t in data["titles"] if "fade" in t}
+    if fades != {p.stem.upper() for p in FADE_DIR.glob("*.ips")}:
+        bad.append("the set's fade patches aren't the built ones")
     for t in data["titles"]:
-        for f in t["files"]:
-            rel = f["path"].lstrip("/")
-            orig_file = original(t["title"], rel)
-            if hashlib.sha256(orig_file).hexdigest() != f["sha256"]:
-                bad.append(f"{t['title']}{f['path']}: original hash")
-                continue
-            orig = yaz0(orig_file)
-            res, adds = apply_delta(orig, (ROMFS / f["delta"]).read_bytes())
-            want = yaz0((BUNDLE / "atmosphere" / "contents" / t["title"] / "romfs" / rel).read_bytes())
-            if res != want or hashlib.sha256(res).hexdigest() != f["result_sha256"] or len(res) != f["result_size"]:
-                bad.append(f"{t['title']}{f['path']}: result differs from the bundle")
-            if f["align"] != sarc_alignment(res):
-                bad.append(f"{t['title']}{f['path']}: alignment")
-            hits = audit(orig, adds)
-            if hits:
-                hits_total += len(hits)
-                bad.append(f"{t['title']}{f['path']}: {len(hits)} inserted windows found in the original")
-            checked += 1
-        if "fade" in t:
-            if (ROMFS / t["fade"]["file"]).read_bytes() != (FADE_DIR / f"{t['build_id']}.ips").read_bytes():
-                bad.append(f"{t['title']}: fade patch differs")
+        if "fade" in t and (ROMFS / t["fade"]["file"]).read_bytes() != (FADE_DIR / f"{t['build_id']}.ips").read_bytes():
+            bad.append(f"{t['title']}: fade patch differs")
     font = ROMFS / data["font"]["file"]
-    if hashlib.sha256(font.read_bytes()).hexdigest() != data["font"]["sha256"]:
+    if bundle.sha(font.read_bytes()) != data["font"]["sha256"]:
         bad.append("font hash")
     ofl = ROMFS / "font" / "OFL.txt"
     if not ofl.exists() or ofl.read_bytes() != (ROOT / "fonts" / "OFL.txt").read_bytes():
         bad.append("font/OFL.txt missing or not fonts/OFL.txt: the font's licence must ship with it")
-    print(f"verify: {checked} archives rebuilt from original + delta and compared with the bundle; audit hits "
-          f"{hits_total}")
-    bad += verify_parts_index()
+    same = sum(1 for _, f in jobs if len({f[st]["result_sha256"] for st in STYLES}) == 1)
+    print(f"verify: {sum(n for n, _, _ in done)} archives ({len(jobs)} in each style) rebuilt from original + delta and "
+          f"compared with the bundles; audit hits {sum(h for _, h, _ in done)}; {same} the same in both styles")
+    if parts:
+        bad += verify_parts_index()
     if bad:
         print("FAIL:\n  " + "\n  ".join(bad))
         sys.exit(1)
-    print("OK: every delta rebuilds the bundle's archive exactly, and inserted data holds no stretch of the originals; "
-          "the parts carry no animation data")
+    print("OK: every delta rebuilds its bundle's archive exactly, and inserted data holds no stretch of the originals"
+          + ("; the parts carry no animation data" if parts else ""))
+
+
+def expected() -> None:
+    """build/bundle/expected-szs.json, {style: {SD path: {"size", "sha256"}}}: every archive as the app compresses it
+    (scripts/installer_yaz0_size.ps1 holds the compressor). The console's install record must name the same."""
+    data = load_set()
+    listed = [{"key": f"{st}/{t['title']}{f['path']}", "align": f[st]["align"],
+               "file": str(bundle.tree(st) / "atmosphere" / "contents" / t["title"] / "romfs" / f["path"].lstrip("/"))}
+              for t in data["titles"] for f in t["files"] for st in STYLES]
+    work = EXPECTED.with_suffix(".work.json")
+    work.write_text(json.dumps(listed), encoding="utf-8")
+    r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                        str(ROOT / "scripts" / "installer_yaz0_size.ps1"), "-List", str(work)], capture_output=True, text=True)
+    work.unlink()
+    sizes = {}
+    for line in r.stdout.splitlines():
+        size, digest, key = line.split(" ", 2)
+        sizes[key] = {"size": int(size), "sha256": digest}
+    if r.returncode or set(sizes) != {e["key"] for e in listed}:
+        raise SystemExit(f"installer_yaz0_size.ps1 gave {len(sizes)} of {len(listed)} archives: {r.stderr.strip()[-400:]}")
+    out = {st: {} for st in STYLES}
+    for key, v in sizes.items():
+        st, tid, rel = key.split("/", 2)
+        out[st][f"atmosphere/contents/{tid}/romfs/{rel}"] = v
+    EXPECTED.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(f"{EXPECTED.relative_to(ROOT)}: {len(sizes)} archives, {sum(v['size'] for v in sizes.values()):,} bytes as the "
+          "app writes them")
 
 
 # ---------------------------------------------------------------- the parts-only install (stage 5)
@@ -457,161 +592,181 @@ def json_bytes(obj) -> bytes:
 
 
 def export_parts() -> None:
-    """romfs:/clearpane/parts/: per part the files of build/theme/<part>/ (info.json, layout.json and home's
-    common.json without "Anims", image.dds, the applet icons) and the edit lists from src/themes/<part>/."""
+    """romfs:/clearpane/parts/: per part and style the files of build/theme/<part>/ (build/light/theme/<part>/ for light:
+    info.json, layout.json and home's common.json without "Anims", image.dds, the applet icons) and the edit lists from
+    src/themes/<part>/, resolved for the style. Dark is in parts/<part>/, light in parts/light/<part>/."""
+    check_bundles()
     if PARTS_DIR.exists():
         shutil.rmtree(PARTS_DIR)
-    index = {"format": 1, "parts": []}
+    index = {"format": 2, "parts": []}
     for part, (name, tid, archive) in PARTS.items():
-        theme = ROOT / "build" / "theme" / part
-        if not (theme / "info.json").exists():
-            raise SystemExit(f"{theme.relative_to(ROOT)} missing: run `make bundle` (it builds every part)")
-        out = PARTS_DIR / part
-        out.mkdir(parents=True)
-        files, dropped = {}, 0
-        for f in sorted(theme.iterdir()):
-            if f.suffix == ".json":
-                data = json.loads(f.read_text(encoding="utf-8"))
-                if f.name in ("layout.json", "common.json"):
-                    dropped += len(data.pop("Anims", None) or [])  # whole animations: Nintendo's keyframes
-                raw = json_bytes(strip_notes(data))
-            elif f.suffix == ".dds":
-                raw = f.read_bytes()
-            else:
-                raise SystemExit(f"{f.relative_to(ROOT)}: a file a theme part doesn't have")
-            (out / f.name).write_bytes(raw)
-            files[f.name] = hashlib.sha256(raw).hexdigest()
-        entry = {"part": part, "name": name, "title": tid, "archive": archive, "files": files}
-        for key, src_name in (("anims", "anims.json"), ("common_anims", "common.anims.json")):
-            src = ROOT / "src" / "themes" / part / src_name
-            if src.exists():
-                raw = json_bytes(strip_notes(json.loads(src.read_text(encoding="utf-8"))))
-                (out / src_name).write_bytes(raw)
-                entry[key] = {"file": src_name, "sha256": hashlib.sha256(raw).hexdigest()}
+        entry = {"part": part, "name": name, "title": tid, "archive": archive, "styles": {}}
+        for st in STYLES:
+            theme = style.out("theme", part, style=st)
+            if not (theme / "info.json").exists():
+                raise SystemExit(f"{theme.relative_to(ROOT)} missing: run `make bundle STYLE={st}` (it builds every part)")
+            where = f"{style_dir(st)}{part}"
+            out = PARTS_DIR / where
+            out.mkdir(parents=True)
+            files, dropped = {}, 0
+            for f in sorted(theme.iterdir()):
+                if f.suffix == ".json":
+                    data = json.loads(f.read_text(encoding="utf-8"))
+                    if f.name in ("layout.json", "common.json"):
+                        dropped += len(data.pop("Anims", None) or [])  # whole animations: Nintendo's keyframes
+                    raw = json_bytes(strip_notes(data))
+                elif f.suffix == ".dds":
+                    raw = f.read_bytes()
+                else:
+                    raise SystemExit(f"{f.relative_to(ROOT)}: a file a theme part doesn't have")
+                (out / f.name).write_bytes(raw)
+                files[f.name] = bundle.sha(raw)
+            js = {"dir": where, "files": files}
+            for key, src_name in (("anims", "anims.json"), ("common_anims", "common.anims.json")):
+                src = ROOT / "src" / "themes" / part / src_name
+                if src.exists():
+                    raw = json_bytes(strip_notes(style.load(src, st)))  # the style's colours
+                    (out / src_name).write_bytes(raw)
+                    js[key] = {"file": src_name, "sha256": bundle.sha(raw)}
+            entry["styles"][st] = js
+            lists = ", ".join(js[k]["file"] for k in ("anims", "common_anims") if k in js)
+            print(f"  {part:5} {name:14} {st:5} {len(files):2} files, {sum((out / n).stat().st_size for n in files):>9,} bytes; "
+                  f"{dropped} whole animations left out{f'; edit lists: {lists}' if lists else ''}")
         index["parts"].append(entry)
-        size = sum((out / n).stat().st_size for n in files)
-        index["font"] = {"file": f"font/{FONT_SOURCE}", "sha256": hashlib.sha256((ROMFS / "font" / FONT_SOURCE).read_bytes()).hexdigest()}
-        print(f"  {part:5} {name:14} {len(files):2} files, {size:>9,} bytes; {dropped} whole animations left out"
-              f"{'; edit lists: ' + ', '.join(entry[k]['file'] for k in ('anims', 'common_anims') if k in entry) if 'anims' in entry else ''}")
+    index["font"] = {"file": f"font/{FONT_SOURCE}", "sha256": bundle.sha((ROMFS / "font" / FONT_SOURCE).read_bytes())}
     PARTS_INDEX.write_bytes(json_bytes(index))
     total = sum(p.stat().st_size for p in PARTS_DIR.rglob("*") if p.is_file())
-    print(f"{PARTS_DIR.relative_to(ROOT)}: {len(index['parts'])} parts, {total:,} bytes")
+    print(f"{PARTS_DIR.relative_to(ROOT)}: {len(index['parts'])} parts in {len(STYLES)} styles, {total:,} bytes")
 
 
 def verify_parts_index() -> list[str]:
-    """The parts in the fork: every listed file there with its hash, nothing unlisted, no animation data (no "Anims"
-    and no FLAN bytes), no notes."""
+    """The parts in the fork: every listed file there with its hash, nothing unlisted, the same files in both styles, no
+    animation data (no "Anims" and no FLAN bytes), no notes."""
     bad = []
     if not PARTS_INDEX.exists():
         return [f"{PARTS_INDEX.relative_to(ROOT)} missing: run `patchset.py parts`"]
     index = json.loads(PARTS_INDEX.read_text(encoding="utf-8"))
+    if index.get("format") != 2:
+        return [f"{PARTS_INDEX.relative_to(ROOT)} is format {index.get('format')}: run `patchset.py parts`"]
+    if [e["part"] for e in index["parts"]] != list(PARTS):
+        bad.append("parts.json doesn't list the seven parts")
     listed = {PARTS_INDEX}
     for e in index["parts"]:
-        names = dict(e["files"])
-        for key in ("anims", "common_anims"):
-            if key in e:
-                names[e[key]["file"]] = e[key]["sha256"]
-        for n, want in names.items():
-            p = PARTS_DIR / e["part"] / n
-            listed.add(p)
-            raw = p.read_bytes() if p.exists() else b""
-            if hashlib.sha256(raw).hexdigest() != want:
-                bad.append(f"parts/{e['part']}/{n}: missing or not the listed file")
-            elif n.endswith(".json") and (b"FLAN" in raw or b'"Anims"' in raw or has_notes(json.loads(raw))):
-                bad.append(f"parts/{e['part']}/{n}: carries animation data or notes")
-            elif n.endswith(".dds") and raw[:4] != b"DDS ":
-                bad.append(f"parts/{e['part']}/{n}: not a DDS image")
+        names = {}
+        for st in STYLES:
+            js = e["styles"][st]
+            names[st] = dict(js["files"])
+            for key in ("anims", "common_anims"):
+                if key in js:
+                    names[st][js[key]["file"]] = js[key]["sha256"]
+            for n, want in names[st].items():
+                p = PARTS_DIR / js["dir"] / n
+                listed.add(p)
+                raw = p.read_bytes() if p.exists() else b""
+                if bundle.sha(raw) != want:
+                    bad.append(f"parts/{js['dir']}/{n}: missing or not the listed file")
+                elif n.endswith(".json") and (b"FLAN" in raw or b'"Anims"' in raw or has_notes(json.loads(raw))):
+                    bad.append(f"parts/{js['dir']}/{n}: carries animation data or notes")
+                elif n.endswith(".dds") and raw[:4] != b"DDS ":
+                    bad.append(f"parts/{js['dir']}/{n}: not a DDS image")
+        if len({frozenset(n) for n in names.values()}) != 1:
+            bad.append(f"parts.json: {e['part']} hasn't the same files in both styles")
+        if len({n.get("layout.json") for n in names.values()}) != len(STYLES):
+            bad.append(f"parts.json: {e['part']} has the same layout in both styles")
     extra = sorted(str(p.relative_to(PARTS_DIR)) for p in PARTS_DIR.rglob("*") if p.is_file() and p not in listed)
     if extra:
         bad.append(f"files in parts/ that the index doesn't list: {extra}")
     font = ROMFS / index.get("font", {}).get("file", "missing")
-    if not font.is_file() or hashlib.sha256(font.read_bytes()).hexdigest() != index["font"]["sha256"]:
+    if not font.is_file() or bundle.sha(font.read_bytes()) != index["font"]["sha256"]:
         bad.append("parts.json: the font entry doesn't match the font in the RomFS")
-    print(f"parts: {len(index['parts'])} parts, {len(listed) - 1} files checked against parts.json")
+    print(f"parts: {len(index['parts'])} parts in {len(STYLES)} styles, {len(listed) - 1} files checked against parts.json")
     return bad
 
 
-def check_parts() -> None:
-    """Models Clearpane's parts-only install on this PC and compares the result with the bundle."""
+def check_part(part: str, st: str, e: dict) -> tuple[int, list[str]]:
+    """One part in one style as Clearpane's parts-only install builds it: (archives the same as the bundle's, findings)"""
     from anim_patch import KINDS, freeze, retarget
-    from build_theme import SYSDATA, nx, stage_sysdata
+    from build_theme import SYSDATA, nx
+    js, name, same, bad = e["styles"][st], f"{part} ({st})", 0, []
+    src = PARTS_DIR / js["dir"]
+    work = PARTS_CHECK / st / part
+    theme = work / "theme"
+    theme.mkdir(parents=True)
+    for n in js["files"]:
+        shutil.copyfile(src / n, theme / n)
+    nxtheme, applied, stock = work / f"{part}.nxtheme", work / "apply", SYSDATA
+    spec = ROOT / "src" / "themes" / part / "notes.json"
+    if spec.exists():  # a note (layout_note.py) is a new pane, which a parts-only install can't add: it goes in here
+        import layout_note  # first, as in the build, so everything else still has to match the bundle's byte for byte
+        stock = work / "stock"
+        n = layout_note.apply(SYSDATA / e["title"] / e["archive"], spec, stock / e["title"] / e["archive"], st)
+        print(f"  {part:5} {st:5} {e['archive']:18} {n} note put in first: a parts-only install doesn't have it")
+    nx("pack", str(theme), str(nxtheme))
+    nx("apply", str(nxtheme), str(stock), str(applied))
+    targets = [(e["archive"], js.get("anims"))]
+    if "common.json" in js["files"]:
+        targets.append(("common.szs", js.get("common_anims")))
+    for archive, edits in targets:
+        built = applied / e["title"] / archive
+        if not built.exists():
+            bad.append(f"{name}: NxThemeTool made no {archive}")
+            continue
+        d = bytearray(yaz0(built.read_bytes()))
+        ranges = sarc_ranges(bytes(d))
+        if edits:
+            spec = json.loads((src / edits["file"]).read_text(encoding="utf-8"))
+            for t in spec.get("Tracks", []):
+                value = [float(v) for v in t["value"]] if isinstance(t["value"], list) else float(t["value"])
+                n = freeze(d, ranges[t["anim"]][0], t["pane"], t["tag"], t["target"], value, KINDS[t.get("kind", "pane")])
+                if not n:
+                    bad.append(f"{name} {archive}: {t['anim']} has no {t['pane']} {t['tag']} [{t['target']}]")
+            for m in spec.get("Retarget", []):
+                done = retarget(d, ranges[m["anim"]][0], m.get("rename", {}), m.get("group"))
+                if len(done) != len(m.get("rename", {})) + (1 if m.get("group") else 0):
+                    bad.append(f"{name} {archive}: {m['anim']} retarget incomplete ({done})")
+        want = yaz0(result(st, e["title"], f"lyt/{archive}"))
+        if bytes(d) == want:
+            same += 1
+            print(f"  {part:5} {st:5} {archive:18} the same as the bundle's ({len(want):,} bytes decompressed)")
+            continue
+        a, b = sarc_ranges(bytes(d)), sarc_ranges(want)
+        inner = sorted(n for n in set(a) | set(b)
+                       if n not in a or n not in b or d[a[n][0]:a[n][1]] != want[b[n][0]:b[n][1]])
+        bad.append(f"{name} {archive}: differs from the bundle's in {len(inner)} files: {inner[:10]}")
+    return same, bad
+
+
+def check_parts() -> None:
+    """Models Clearpane's parts-only install on this PC, in both styles, and compares the result with the bundles."""
+    from build_theme import stage_sysdata
     stage_sysdata()
     index = json.loads(PARTS_INDEX.read_text(encoding="utf-8"))
     if PARTS_CHECK.exists():
         shutil.rmtree(PARTS_CHECK)
-    bad, same = [], 0
-    for e in index["parts"]:
-        part, src = e["part"], PARTS_DIR / e["part"]
-        work = PARTS_CHECK / part
-        theme = work / "theme"
-        theme.mkdir(parents=True)
-        for n in e["files"]:
-            shutil.copyfile(src / n, theme / n)
-        nxtheme, applied = work / f"{part}.nxtheme", work / "apply"
-        nx("pack", str(theme), str(nxtheme))
-        nx("apply", str(nxtheme), str(SYSDATA), str(applied))
-        targets = [(e["archive"], e.get("anims"))]
-        if "common.json" in e["files"]:
-            targets.append(("common.szs", e.get("common_anims")))
-        for archive, edits in targets:
-            built = applied / e["title"] / archive
-            if not built.exists():
-                bad.append(f"{part}: NxThemeTool made no {archive}")
-                continue
-            d = bytearray(yaz0(built.read_bytes()))
-            ranges = sarc_ranges(bytes(d))
-            if edits:
-                spec = json.loads((src / edits["file"]).read_text(encoding="utf-8"))
-                for t in spec.get("Tracks", []):
-                    value = [float(v) for v in t["value"]] if isinstance(t["value"], list) else float(t["value"])
-                    n = freeze(d, ranges[t["anim"]][0], t["pane"], t["tag"], t["target"], value,
-                               KINDS[t.get("kind", "pane")])
-                    if not n:
-                        bad.append(f"{part} {archive}: {t['anim']} has no {t['pane']} {t['tag']} [{t['target']}]")
-                for m in spec.get("Retarget", []):
-                    done = retarget(d, ranges[m["anim"]][0], m.get("rename", {}), m.get("group"))
-                    if len(done) != len(m.get("rename", {})) + (1 if m.get("group") else 0):
-                        bad.append(f"{part} {archive}: {m['anim']} retarget incomplete ({done})")
-            want = yaz0((BUNDLE / "atmosphere" / "contents" / e["title"] / "romfs" / "lyt" / archive).read_bytes())
-            if bytes(d) == want:
-                same += 1
-                print(f"  {part:5} {archive:18} the same as the bundle's ({len(want):,} bytes decompressed)")
-                continue
-            a, b = sarc_ranges(bytes(d)), sarc_ranges(want)
-            inner = sorted(n for n in set(a) | set(b)
-                           if n not in a or n not in b or d[a[n][0]:a[n][1]] != want[b[n][0]:b[n][1]])
-            bad.append(f"{part} {archive}: differs from the bundle's in {len(inner)} files: {inner[:10]}")
-    print(f"parts-check: {same} archives the same as the bundle's")
+    done = side_by_side(check_part, [(e["part"], st, e) for e in index["parts"] for st in STYLES])
+    bad = [b for _, found in done for b in found]
+    print(f"parts-check: {sum(n for n, _ in done)} archives the same as the bundles'")
     if bad:
         print("FAIL:\n  " + "\n  ".join(bad))
         sys.exit(1)
-    print("OK: the parts without animations plus the edit lists rebuild the bundle's theme-part archives exactly")
+    print("OK: the parts without animations plus the edit lists rebuild the bundles' theme-part archives exactly")
 
 
 def main() -> None:
     args = sys.argv[1:]
-    if args[:1] == ["originals"]:
-        data = originals_json()
-        text = json.dumps(data, indent=1) + "\n"
-        if "--check" in args:
-            same = OUT.exists() and OUT.read_text(encoding="utf-8") == text
-            print(f"{OUT.relative_to(ROOT)}: {'up to date' if same else 'DIFFERENT from this PC'}")
-            sys.exit(0 if same else 1)
-        OUT.parent.mkdir(parents=True, exist_ok=True)
-        OUT.write_text(text, encoding="utf-8", newline="\n")
-        print(f"{OUT.relative_to(ROOT)}: {len(data['titles'])} programs, "
-              f"{sum(len(t['files']) for t in data['titles'])} files")
-    elif args[:1] == ["build"]:
+    if args == ["build"]:
         build()
-    elif args[:1] == ["verify"]:
+    elif args == ["verify"]:
         verify()
-    elif args[:1] == ["parts"]:
+    elif args == ["expected"]:
+        expected()
+    elif args == ["parts"]:
         export_parts()
         bad = verify_parts_index()
         if bad:
             raise SystemExit("FAIL:\n  " + "\n  ".join(bad))
         check_parts()
-    elif args[:1] == ["parts-check"]:
+    elif args == ["parts-check"]:
         check_parts()
     else:
         raise SystemExit(__doc__)

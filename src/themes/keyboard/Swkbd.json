@@ -22,18 +22,18 @@
         { "PaneName": "P_InlineMarginBtmD", "Scale": { "X": 0, "Y": 0 } }
       ],
       "Materials": [
-        { "MaterialName": "P_BaseD", "BackgroundColor": "EB38302D" },
-        { "MaterialName": "P_BaseU", "BackgroundColor": "EB38302D" },
-        { "MaterialName": "P_BaseF", "BackgroundColor": "EB38302D" },
-        { "MaterialName": "P_BaseDMargin", "BackgroundColor": "EB38302D" },
-        { "MaterialName": "P_InlineMarginBtm", "BackgroundColor": "EB38302D" }
+        { "MaterialName": "P_BaseD", "BackgroundColor": "@kbd-tray" },
+        { "MaterialName": "P_BaseU", "BackgroundColor": "@kbd-tray" },
+        { "MaterialName": "P_BaseF", "BackgroundColor": "@kbd-tray" },
+        { "MaterialName": "P_BaseDMargin", "BackgroundColor": "@kbd-tray" },
+        { "MaterialName": "P_InlineMarginBtm", "BackgroundColor": "@kbd-tray" }
       ]
     },
     {
       "FileName": "blyt/SwkbdBaseTextAreaLine.bflyt",
       "Patches": [],
       "Materials": [
-        { "MaterialName": "P_Line", "BackgroundColor": "99F5EBEB" }
+        { "MaterialName": "P_Line", "BackgroundColor": "@kbd-input-line" }
       ]
     },
     {
@@ -44,7 +44,7 @@
           { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] }
       ],
       "Materials": [
-        { "MaterialName": "P_Frame", "BackgroundColor": "DB1E1C1C" }
+        { "MaterialName": "P_Frame", "BackgroundColor": "@kbd-input-card" }
       ]
     },
     {
@@ -59,8 +59,10 @@
           { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
       ],
       "Materials": [
-        { "MaterialName": "P_BalloonBase", "BackgroundColor": "FF524C47" },
-        { "MaterialName": "P_Tri", "BackgroundColor": "FF524C47" }
+        { "@style": "dark", "MaterialName": "P_BalloonBase", "BackgroundColor": "@kbd-popup" },
+        { "@style": "dark", "MaterialName": "P_Tri", "BackgroundColor": "@kbd-popup" },
+        { "@style": "light", "MaterialName": "P_BalloonBase", "ForegroundColor": "@kbd-popup", "BackgroundColor": "@kbd-popup" },
+        { "@style": "light", "MaterialName": "P_Tri", "ForegroundColor": "@kbd-popup-clear", "BackgroundColor": "@kbd-popup" }
       ]
     },
     {
@@ -74,7 +76,7 @@
         { "PaneName": "N_BtnFocusKey", "Scale": { "X": 0, "Y": 0 } }
       ],
       "Materials": [
-        { "MaterialName": "P_BtnBase", "BackgroundColor": "FFFF840A" }
+        { "MaterialName": "P_BtnBase", "BackgroundColor": "@accent-button" }
       ]
     },
     {
@@ -85,14 +87,14 @@
           { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
       ],
       "Materials": [
-        { "MaterialName": "P_Cursor", "BackgroundColor": "FFFF840A" }
+        { "MaterialName": "P_Cursor", "BackgroundColor": "@accent" }
       ]
     },
     {
       "FileName": "blyt/SwkbdCounter.bflyt",
       "Patches": [],
       "Materials": [
-        { "MaterialName": "T_TextLimit", "BackgroundColor": "FFF5EBEB" }
+        { "MaterialName": "T_TextLimit", "BackgroundColor": "@kbd-counter" }
       ]
     },
     {
@@ -108,7 +110,7 @@
           { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 } ] }
       ],
       "Materials": [
-        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+        { "MaterialName": "P_Main", "ForegroundColor": "@accent-clear", "BackgroundColor": "@accent" }
       ]
     }
   ]

@@ -3,7 +3,7 @@
   "AuthorName": "ComradeYano",
   "ID": "clearpane_notifications_v1",
   "TargetFirmware": 200000,
-  "_about": "Pop-up notifications (overlay applet 010000000000100C, lyt/OverlayNotification.szs), per design/proposals/Notification.html + NotificationVolume.html (approved 2026-11-10, with every popup at 90%). Frame OvnBaseNml (one for every pop-up; the content layouts are drawn at its N_Content): a floating glass card #2D3038 at 90% (vertex alpha 230, pane alpha 255, material black/white #2D3038 with alpha from the texture), N_Base moved 16 right and 16 down (card x 16-436, y 16-103; round 2, 2026-11-10: on the console the stock box hangs flush from the top-left corner, x 0-420, because N_Pos and N_Base (origin left, 30 wide) place their children from their own position point, not their box centre; round 1's 14 left put the card at x -14-406, cut by the screen's left edge, phone photo build/console/Notification-r1-photo.jpg), corners from Raund_32_00^d (the alarm bell's quarter circle, radius 31 of 32 texels; OverlayNotification.parts.json renames the frame's only texture entry to it and sets the coordinates): five pieces, each corner 29 px wide with the curve over its first 29 px and the texture's last row (clamped) as its straight edge: TL = P_LineL (29x44), BL = P_LineD (29x43, bottom at the card's bottom), TR = P_LineR (holder N_LineRSvPos 29 px left), BR = P_Base (29x43; its X and size keys in OvnBaseNml_BaseSize follow the right edge; its S_Type renamed, its material P_LineR's), middle = P_LineU (x +29, 362 wide in the 420 states, 270 in the 328 state, 86 tall: coordinates on the texture's solid column with the corners' vertical scale, so its top edge fades like theirs; its hard bottom edge stops 1 px short, where the corners' bottom row is ~10%). Seams at whole pixels (x 45 / 407, y 60 at rest). The invite tab P_BaseInvitation scale 0 (untextured: it can't be rounded); its HOME icon P_Home keeps its white disc, the house in #0A84FF instead of Nintendo's #002DB4. Volume bar: black track off, unfilled part (the fill's material black) the Quick Settings track over the glass (69,71,79), filled part (material white) #0A84FF; OvnVolume_Pict's colour keys keep the muted grey 150 and use the blue for the other states (anims JSON). Friends' 'Online' text and lamp: tokens green #30D158 (lamp's attention keys too).",
+  "_about": "Pop-up notifications (overlay applet 010000000000100C, lyt/OverlayNotification.szs), per design/proposals/Notification.html + NotificationVolume.html (approved 2026-11-10, with every popup at 90%). Frame OvnBaseNml (one for every pop-up; the content layouts are drawn at its N_Content): a floating glass card #2D3038 at 90% (vertex alpha 230, pane alpha 255, material black/white #2D3038 with alpha from the texture), N_Base moved 16 right and 16 down (card x 16-436, y 16-103; round 2, 2026-11-10: on the console the stock box hangs flush from the top-left corner, x 0-420, because N_Pos and N_Base (origin left, 30 wide) place their children from their own position point, not their box centre; round 1's 14 left put the card at x -14-406, cut by the screen's left edge, phone photo build/console/Notification-r1-photo.jpg), corners from Raund_32_00^d (the alarm bell's quarter circle, radius 31 of 32 texels; OverlayNotification.parts.json renames the frame's only texture entry to it and sets the coordinates): five pieces, each corner 29 px wide with the curve over its first 29 px and the texture's last row (clamped) as its straight edge: TL = P_LineL (29x44), BL = P_LineD (29x43, bottom at the card's bottom), TR = P_LineR (holder N_LineRSvPos 29 px left), BR = P_Base (29x43; its X and size keys in OvnBaseNml_BaseSize follow the right edge; its S_Type renamed, its material P_LineR's), middle = P_LineU (x +29, 362 wide in the 420 states, 270 in the 328 state, 86 tall: coordinates on the texture's solid column with the corners' vertical scale, so its top edge fades like theirs; its hard bottom edge stops 1 px short, where the corners' bottom row is ~10%). Seams at whole pixels (x 45 / 407, y 60 at rest). The invite tab P_BaseInvitation scale 0 (untextured: it can't be rounded); its HOME icon P_Home keeps its white disc, the house in #0A84FF instead of Nintendo's #002DB4. Volume bar: filled part (material white) #0A84FF, the unfilled part transparent (it takes the material's black alpha, 0), so the track is the stock black one, P_MaterBaseL / R, made the bar's 138x12 and #5A5D67 (light #C7C7CC). Until the UI review (2026-12-23, approved: 'yes i want you to do that') dark hid that track and drew none, leaving the empty part invisible; OvnVolume_Pict's colour keys keep the muted grey 150 and use the blue for the other states (anims JSON). Friends' 'Online' text and lamp: tokens green #30D158 (lamp's attention keys too).",
   "Files": [
     {
       "FileName": "blyt/OvnBaseNml.bflyt",
@@ -33,51 +33,181 @@
         }
       ],
       "Materials": [
-        { "MaterialName": "P_LineU", "ForegroundColor": "0038302D", "BackgroundColor": "FF38302D" },
-        { "MaterialName": "P_LineD", "ForegroundColor": "0038302D", "BackgroundColor": "FF38302D" },
-        { "MaterialName": "P_LineL", "ForegroundColor": "0038302D", "BackgroundColor": "FF38302D" },
-        { "MaterialName": "P_LineR", "ForegroundColor": "0038302D", "BackgroundColor": "FF38302D" }
+        { "MaterialName": "P_LineU", "ForegroundColor": "@popup-opaque-clear", "BackgroundColor": "@popup-opaque" },
+        { "MaterialName": "P_LineD", "ForegroundColor": "@popup-opaque-clear", "BackgroundColor": "@popup-opaque" },
+        { "MaterialName": "P_LineL", "ForegroundColor": "@popup-opaque-clear", "BackgroundColor": "@popup-opaque" },
+        { "MaterialName": "P_LineR", "ForegroundColor": "@popup-opaque-clear", "BackgroundColor": "@popup-opaque" }
       ]
     },
     {
       "FileName": "blyt/OvnVolume.bflyt",
       "Patches": [
-        { "PaneName": "P_MaterBaseL", "Visible": false, "Scale": { "X": 0, "Y": 0 } },
-        { "PaneName": "P_MaterBaseR", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
+        { "PaneName": "P_MaterBaseL", "Size": { "X": 138, "Y": 12 } },
+        { "PaneName": "P_MaterBaseR", "Size": { "X": 138, "Y": 12 } }
       ],
       "Materials": [
-        { "MaterialName": "P_MaterL", "ForegroundColor": "004F4745", "BackgroundColor": "FFFF840A" },
-        { "MaterialName": "P_MaterR", "ForegroundColor": "004F4745", "BackgroundColor": "FFFF840A" }
+        { "MaterialName": "P_MaterL", "ForegroundColor": "@volume-track-clear", "BackgroundColor": "@accent" },
+        { "MaterialName": "P_MaterR", "ForegroundColor": "@volume-track-clear", "BackgroundColor": "@accent" },
+        { "MaterialName": "P_MaterBaseL", "ForegroundColor": "@volume-track-clear", "BackgroundColor": "@volume-track" },
+        { "MaterialName": "P_MaterBaseR", "ForegroundColor": "@volume-track-clear", "BackgroundColor": "@volume-track" },
+        { "@style": "light", "MaterialName": "P_PicActive", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "@style": "light", "MaterialName": "P_PictMute", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "@style": "light", "MaterialName": "P_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "@style": "light", "MaterialName": "T_Device", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" }
       ]
     },
     {
       "FileName": "blyt/OvnFriend.bflyt",
       "Patches": [],
       "Materials": [
-        { "MaterialName": "T_02", "ForegroundColor": "00000000", "BackgroundColor": "FF58D130" },
-        { "MaterialName": "P_OnlineLamp", "ForegroundColor": "00000000", "BackgroundColor": "FF58D130" }
+        { "@style": "dark", "MaterialName": "T_02", "ForegroundColor": "@green-outline", "BackgroundColor": "@green" },
+        { "MaterialName": "P_OnlineLamp", "ForegroundColor": "00000000", "BackgroundColor": "@green" },
+        { "@style": "light", "MaterialName": "T_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "@style": "light", "MaterialName": "T_01", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "@style": "light", "MaterialName": "T_02", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" }
       ]
     },
     {
       "FileName": "blyt/OvnFriendInvitation.bflyt",
       "Patches": [],
       "Materials": [
-        { "MaterialName": "T_02", "ForegroundColor": "00000000", "BackgroundColor": "FF58D130" },
-        { "MaterialName": "P_Home", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFFFFFF" }
+        { "@style": "dark", "MaterialName": "T_02", "ForegroundColor": "@green-outline", "BackgroundColor": "@green" },
+        { "MaterialName": "P_Home", "ForegroundColor": "@ovl-glyph-clear", "BackgroundColor": "@ovl-glyph" },
+        { "@style": "light", "MaterialName": "T_01", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "@style": "light", "MaterialName": "T_02", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" }
       ]
     },
     {
       "FileName": "blyt/OvnHearingProtection.bflyt",
       "Patches": [],
       "Materials": [
-        { "MaterialName": "P_Home", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFFFFFF" }
+        { "MaterialName": "P_Home", "ForegroundColor": "@ovl-glyph-clear", "BackgroundColor": "@ovl-glyph" },
+        { "@style": "light", "MaterialName": "P_Pic", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "@style": "light", "MaterialName": "T_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" }
       ]
     },
     {
       "FileName": "blyt/OvnLhubPoint.bflyt",
       "Patches": [],
       "Materials": [
-        { "MaterialName": "P_Home", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFFFFFF" }
+        { "MaterialName": "P_Home", "ForegroundColor": "@ovl-glyph-clear", "BackgroundColor": "@ovl-glyph" },
+        { "@style": "light", "MaterialName": "T_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" }
+      ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/AlarmBell.bflyt", "Patches": [],
+      "Materials": [
+        { "MaterialName": "P_Bell", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_Mark_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_Mark_01", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" }
+      ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/OvnAdvice.bflyt", "Patches": [],
+      "Materials": [
+        { "MaterialName": "T_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "MaterialName": "P_Ico", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" }
+      ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/OvnAlarm.bflyt", "Patches": [],
+      "Materials": [
+        { "MaterialName": "T_Time", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "MaterialName": "P_Bell", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" }
+      ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/OvnApp.bflyt", "Patches": [],
+      "Materials": [
+        { "MaterialName": "T_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "MaterialName": "T_01", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "MaterialName": "P_IcoNotice", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" }
+      ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/OvnBatteryConsole.bflyt", "Patches": [],
+      "Materials": [
+        { "MaterialName": "P_Ico00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "T_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" }
+      ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/OvnCapture.bflyt", "Patches": [],
+      "Materials": [
+        { "MaterialName": "P_Shot", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_IcoX_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_IcoX_01", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "T_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "MaterialName": "T_01", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "MaterialName": "T_02", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" }
+      ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/OvnController.bflyt", "Patches": [],
+      "Materials": [
+        { "MaterialName": "P_CtrlUnknown", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "T_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" }
+      ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/OvnHome.bflyt", "Patches": [],
+      "Materials": [
+        { "MaterialName": "P_Ico", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "T_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" }
+      ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/OvnIndi.bflyt", "Patches": [],
+      "Materials": [
+        { "MaterialName": "P_Invalid_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_Invalid_01", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_Invalid_02", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_Invalid_03", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" }
+      ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/OvnMovie.bflyt", "Patches": [],
+      "Materials": [
+        { "MaterialName": "P_Shot", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_IcoX_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_IconMovie", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "T_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "MaterialName": "T_01", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "MaterialName": "T_02", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "MaterialName": "T_03", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" }
+      ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/OvnBatteryState.bflyt", "Patches": [],
+      "Materials": [
+        { "MaterialName": "P_Charging", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_Err", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" }
+      ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/OvnPlayTimer.bflyt", "Patches": [],
+      "Materials": [
+        { "MaterialName": "T_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "MaterialName": "P_Ico", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" }
+      ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/OvnVoicechat.bflyt", "Patches": [],
+      "Materials": [
+        { "MaterialName": "P_Phone", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "T_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "MaterialName": "T_01", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "MaterialName": "T_02", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "MaterialName": "P_pict_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_pict_01", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_pict_02", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_pict_03", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" }
+      ]
+    },
+    {
+      "@style": "light", "FileName": "blyt/WaiticonSOvl.bflyt", "Patches": [],
+      "Materials": [
+        { "MaterialName": "P_Wait", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" }
       ]
     }
   ]

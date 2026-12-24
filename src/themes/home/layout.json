@@ -23,7 +23,7 @@
         }
       ],
       "Materials": [
-        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+        { "MaterialName": "P_Main", "ForegroundColor": "@accent-clear", "BackgroundColor": "@accent" }
       ]
     },
     {
@@ -32,7 +32,7 @@
         { "PaneName": "P_PictBase", "ColorTL": "00FFFFFF", "ColorTR": "00FFFFFF", "ColorBL": "00FFFFFF", "ColorBR": "00FFFFFF" },
         { "PaneName": "N_Tip", "Position": { "X": 0, "Y": -71, "Z": 0 } }
       ],
-      "Materials": [ { "MaterialName": "P_LR_00", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" } ]
+      "Materials": [ { "MaterialName": "P_LR_00", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" } ]
     },
     {
       "FileName": "blyt/RdtBtnNtf.bflyt",
@@ -42,7 +42,7 @@
           "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
         { "PaneName": "N_Tip", "Position": { "X": 0, "Y": -71, "Z": 0 } }
       ],
-      "Materials": [ { "MaterialName": "P_PictNtf_00", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" } ]
+      "Materials": [ { "MaterialName": "P_PictNtf_00", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" } ]
     },
     {
       "FileName": "blyt/RdtBtnShop.bflyt",
@@ -51,7 +51,7 @@
         { "PaneName": "P_Pict", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
         { "PaneName": "N_Tip", "Position": { "X": 0, "Y": -71, "Z": 0 } }
       ],
-      "Materials": [ { "MaterialName": "P_Pict", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" } ]
+      "Materials": [ { "MaterialName": "P_Pict", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" } ]
     },
     {
       "FileName": "blyt/RdtBtnPvr.bflyt",
@@ -61,7 +61,7 @@
         { "PaneName": "P_Pict_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
         { "PaneName": "N_Tip", "Position": { "X": 0, "Y": -71, "Z": 0 } }
       ],
-      "Materials": [ { "MaterialName": "P_Pict_00", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" } ]
+      "Materials": [ { "MaterialName": "P_Pict_00", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" } ]
     },
     {
       "FileName": "blyt/RdtBtnSplay.bflyt",
@@ -70,7 +70,7 @@
         { "PaneName": "P_Pict_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
         { "PaneName": "N_Tip", "Position": { "X": 0, "Y": -71, "Z": 0 } }
       ],
-      "Materials": [ { "MaterialName": "P_Pict_00", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" } ]
+      "Materials": [ { "MaterialName": "P_Pict_00", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" } ]
     },
     {
       "FileName": "blyt/RdtBtnCtrl.bflyt",
@@ -80,7 +80,7 @@
         { "PaneName": "P_Form", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
         { "PaneName": "N_Tip", "Position": { "X": 0, "Y": -71, "Z": 0 } }
       ],
-      "Materials": [ { "MaterialName": "P_Form", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" } ]
+      "Materials": [ { "MaterialName": "P_Form", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" } ]
     },
     {
       "FileName": "blyt/RdtBtnVgc.bflyt",
@@ -89,7 +89,7 @@
         { "PaneName": "P_Pict_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
         { "PaneName": "N_Tip", "Position": { "X": 0, "Y": -71, "Z": 0 } }
       ],
-      "Materials": [ { "MaterialName": "P_Pict_00", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" } ]
+      "Materials": [ { "MaterialName": "P_Pict_00", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" } ]
     },
     {
       "FileName": "blyt/RdtBtnSet.bflyt",
@@ -98,7 +98,7 @@
         { "PaneName": "P_Pict", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
         { "PaneName": "N_Tip", "Position": { "X": 0, "Y": -71, "Z": 0 } }
       ],
-      "Materials": [ { "MaterialName": "P_Pict", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" } ]
+      "Materials": [ { "MaterialName": "P_Pict", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" } ]
     },
     {
       "FileName": "blyt/RdtBtnPow.bflyt",
@@ -107,7 +107,7 @@
         { "PaneName": "P_Pict_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
         { "PaneName": "N_Tip", "Position": { "X": 0, "Y": -71, "Z": 0 } }
       ],
-      "Materials": [ { "MaterialName": "P_Pict_00", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" } ]
+      "Materials": [ { "MaterialName": "P_Pict_00", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" } ]
     },
     {
       "FileName": "blyt/RdtBtnIconGame.bflyt",
@@ -122,7 +122,7 @@
     {
       "FileName": "blyt/IconNew.bflyt",
       "Patches": [
-        { "PaneName": "P_Base_00", "ColorTL": "FF3A45FF", "ColorTR": "FF3A45FF", "ColorBL": "FF3A45FF", "ColorBR": "FF3A45FF",
+        { "PaneName": "P_Base_00", "ColorTL": "@red", "ColorTR": "@red", "ColorBL": "@red", "ColorBR": "@red",
           "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
       ],
       "Materials": [
@@ -130,23 +130,76 @@
       ]
     },
     {
+      "@style": "dark",
       "FileName": "blyt/RdtBalloon.bflyt",
       "Patches": [
-        { "PaneName": "P_Color", "ColorTL": "00FFFFFF", "ColorTR": "00FFFFFF", "ColorBL": "00FFFFFF", "ColorBR": "00FFFFFF" },
+        { "PaneName": "P_Color", "ColorTL": "00FFFFFF", "ColorTR": "00FFFFFF", "ColorBL": "00FFFFFF", "ColorBR": "00FFFFFF",
+          "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
         { "PaneName": "P_Reset", "ColorTL": "00FFFFFF", "ColorTR": "00FFFFFF", "ColorBL": "00FFFFFF", "ColorBR": "00FFFFFF" },
-        { "PaneName": "T_Main", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF" }
+        { "PaneName": "T_Main", "ColorTL": "@title", "ColorBL": "@title" }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Color", "ForegroundColor": "@accent-text-bare-clear", "BackgroundColor": "@accent-text-bare" }
+      ]
+    },
+    {
+      "@style": "light",
+      "FileName": "blyt/RdtBalloon.bflyt",
+      "Patches": [
+        { "PaneName": "P_Color", "ColorTL": "00FFFFFF", "ColorTR": "00FFFFFF", "ColorBL": "00FFFFFF", "ColorBR": "00FFFFFF",
+          "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_Reset", "ColorTL": "00FFFFFF", "ColorTR": "00FFFFFF", "ColorBL": "00FFFFFF", "ColorBR": "00FFFFFF" },
+        { "PaneName": "T_Main", "ColorTL": "@title", "ColorBL": "@title" },
+        { "PaneName": "T_Sub", "ColorTL": "@title", "ColorBL": "@title" }
+      ],
+      "Materials": [
+        { "MaterialName": "T_Main", "ForegroundColor": "00000000", "BackgroundColor": "@title" },
+        { "MaterialName": "T_Sub", "ForegroundColor": "00000000", "BackgroundColor": "@title" },
+        { "MaterialName": "P_Color", "ForegroundColor": "@accent-text-bare-clear", "BackgroundColor": "@accent-text-bare" }
+      ]
+    },
+    {
+      "FileName": "blyt/RdtBtnChangeUser.bflyt",
+      "Patches": [
+        { "PaneName": "T_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_Pict", "UsdPatches": [
+          { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
+          { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "T_00", "ForegroundColor": "@accent-text-bare-clear", "BackgroundColor": "@accent-text-bare" },
+        { "MaterialName": "P_Pict", "ForegroundColor": "@accent-text-bare-clear", "BackgroundColor": "@accent-text-bare" }
       ]
     },
     {
       "FileName": "blyt/RdtBalloonSystemApplet.bflyt",
       "Patches": [
         {
-          "PaneName": "T_Main", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF",
+          "PaneName": "T_Main", "ColorTL": "@label", "ColorBL": "@label",
           "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ]
         }
       ],
       "Materials": [
         { "MaterialName": "T_Main", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" }
+      ]
+    },
+    {
+      "@style": "light",
+      "FileName": "blyt/HudBatteryNum.bflyt",
+      "Materials": [
+        { "MaterialName": "P_GTNum_00", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" }
+      ]
+    },
+    {
+      "@style": "light",
+      "FileName": "blyt/BatteryConsole.bflyt",
+      "Patches": [
+        { "PaneName": "P_GaugeNml", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "2", "4", "0"], "type": 1 } ] },
+        { "PaneName": "P_BatBase", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_GaugeNml", "ForegroundColor": "@battery-level-clear", "BackgroundColor": "@battery-level" },
+        { "MaterialName": "P_BatBase", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" }
       ]
     }
   ]

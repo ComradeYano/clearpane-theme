@@ -14,6 +14,13 @@ every pane that takes slot 18 or 20:
       slot 20: white (marks and labels on the blue)
       SPECIAL lists the exceptions (labels on accent plates that use slot 91, an icon on a selected row's blue fill:
         white)
+    By role (design/roles.json): the accent, the accent text, and three that only differ in light: in a layout with
+    something white on the accent (slot 20, or a SPECIAL white), the accent pictures are plates under a white label,
+    which take `accent-button` (light #0070EB, so white on it reads 4.65:1); text in dialog layouts ("Dlg" in the
+    name) takes `accent-text-popup` (light #005CBF on the white popup); other text in the archives that draw on the
+    wallpaper gradient (GRADIENT_ARCHIVES: the HOME Menu's other screens, the system apps) takes
+    `accent-text-gradient` (light #005CBF: #0069DB reads 4.05:1 there, LightStyle.md 4.3). In dark all three equal the
+    accent / accent text.
   - panes the layout JSON already colours (its UsdPatches C_W / C_B for that side, its Materials) are left to it;
     panes without a material (null panes) have nothing to colour and are left as they are; SKIP_LAYOUTS keeps some
     layouts of an archive stock.
@@ -38,9 +45,33 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bflan_dump as bd  # noqa: E402
+import style  # noqa: E402
 
 ACCENT, ON_ACCENT = 18, 20
-FILL, TEXT, WHITE = "0A84FF", "54A9FF", "FFFFFF"   # RRGGBB
+
+
+def _rgb(role: str) -> str:
+    """RRGGBB of a design/roles.json role (AABBGGRR) for STYLE."""
+    v = style.value(role)
+    return v[6:8] + v[4:6] + v[2:4]
+
+
+# RRGGBB: the accent on pictures, the accent text, white on the accent (the same in both styles); plates under a
+# white label, text in dialogs and text on the wallpaper gradient (equal to FILL / TEXT in dark)
+FILL, TEXT, WHITE = _rgb("accent"), _rgb("accent-text"), "FFFFFF"
+BUTTON, TEXT_POPUP, TEXT_GRADIENT = _rgb("accent-button"), _rgb("accent-text-popup"), _rgb("accent-text-gradient")
+# archives whose screens draw on the wallpaper gradient (extras.json's BgNml; the system apps' common.szs too): their
+# text that isn't in a dialog takes TEXT_GRADIENT (light stage 3: the HOME Menu's other screens; stage 5: the apps)
+SYSAPPS = ("0100000000001001", "0100000000001002", "0100000000001004", "0100000000001005", "0100000000001006",
+           "0100000000001012", "0100000000001015", "0100000000001048")
+GRADIENT_ARCHIVES = {("0100000000001000", a) for a in ("Vgc.szs", "SaveMove.szs", "DataTransfer.szs", "Migration.szs",
+                                                       "Interrupt.szs", "Gift.szs", "Eula.szs")} \
+    | {(t, a) for t, arcs in (("0100000000001001", ("Auth.szs",)),
+                              ("0100000000001002", ("dataDelete.szs", "entry.szs", "initialize.szs")),
+                              ("0100000000001004", ("DataErase.szs",)), ("0100000000001005", ("Error.szs",)),
+                              ("0100000000001006", ("NetConnect.szs",)), ("0100000000001015", ("maintenance.szs",)),
+                              ("0100000000001048", ("Splay.szs",))) for a in arcs} \
+    | {(t, "common.szs") for t in SYSAPPS}
 # pictures that sit in a line of text or beside their own label (digits, inline arrows, status and key icons): they
 # take the text blue, like their label
 GLYPHS = {
@@ -143,16 +174,34 @@ def colour_anims(files: dict[str, bytes], layout: str, material: str) -> list[st
     return out
 
 
+def title_id(stock: Path) -> str | None:
+    """The title ID folder in an archive's path (build/applets/<tid>/..., build/sysdata/<tid>/...)."""
+    return next((p.upper() for p in stock.parts if len(p) == 16 and all(c in "0123456789ABCDEFabcdef" for c in p)), None)
+
+
 def skipped_layouts(stock: Path) -> set[str]:
     """SKIP_LAYOUTS entry for an archive, by the title ID folder in its path and its file name."""
-    tid = next((p for p in stock.parts if len(p) == 16 and all(c in "0123456789ABCDEFabcdef" for c in p)), None)
+    tid = title_id(stock)
     return SKIP_LAYOUTS.get((tid, stock.name), set()) if tid else set()
+
+
+def on_gradient(stock: Path) -> bool:
+    """The archive draws its screens on the wallpaper gradient (GRADIENT_ARCHIVES)."""
+    return (title_id(stock), stock.name) in GRADIENT_ARCHIVES
+
+
+def white_on_accent(layout: str, pane: str, p: dict) -> bool:
+    """The pane draws white on the accent: it takes slot 20, or SPECIAL turns one of its slots white."""
+    slots = {s for k in ("C_W", "C_B") if isinstance(v := p["usd"].get(k), list) for s in v}
+    special = SPECIAL.get((layout, pane), {})
+    return ON_ACCENT in slots or any(s in slots and c == WHITE for s, c in special.items())
 
 
 def plan(stock: Path, layout: dict) -> list[dict]:
     """One entry per pane taking slot 18 or 20 in the stock archive: what the theme makes of it."""
     files = archive(stock)
     skip = skipped_layouts(stock)
+    gradient = on_gradient(stock)
     out = []
     for fname in sorted(n for n in files if n.startswith("blyt/") and n.endswith(".bflyt")):
         name = fname[len("blyt/"):-len(".bflyt")]
@@ -163,9 +212,18 @@ def plan(stock: Path, layout: dict) -> list[dict]:
         for pn, p in panes.items():
             if p["material"]:
                 users.setdefault(p["material"], []).append(pn)
+        on_accent = any(white_on_accent(name, pn, p) for pn, p in panes.items())
+        popup = "Dlg" in name
         for pane, p in panes.items():
-            repl = {ACCENT: TEXT if p["kind"] == "txt1" or (name, pane) in GLYPHS else FILL, ON_ACCENT: WHITE}
+            if p["kind"] == "txt1" or (name, pane) in GLYPHS:
+                accent, role = (TEXT_POPUP, "text in dialogs") if popup else \
+                    (TEXT_GRADIENT, "text on the gradient") if gradient else (TEXT, "text")
+            else:
+                accent, role = (BUTTON, "under white labels") if on_accent else (FILL, "fill")
+            repl = {ACCENT: accent, ON_ACCENT: WHITE}
             repl.update(SPECIAL.get((name, pane), {}))
+            roles = {ACCENT: role, ON_ACCENT: "white on blue"}
+            roles.update({s: "special" for s in SPECIAL.get((name, pane), {})})
             # C_W and C_B share one state index (C_Id): a state is in use if either list names a slot there
             lists = [v for k in ("C_W", "C_B") if isinstance(v := p["usd"].get(k), list)]
             used = max((i for v in lists for i, s in enumerate(v) if s), default=-1)
@@ -183,7 +241,7 @@ def plan(stock: Path, layout: dict) -> list[dict]:
                 # states that were palette-off already show the material colour too: listed where that colour changes
                 zero = [i for i, s in enumerate(slots) if s == 0 and i <= used] if stock_rgb != rgb else []
                 sides[key] = {"side": side, "slots": slots, "new": [0 if s in hits else s for s in slots], "replaced": sorted(hits),
-                              "rgb": rgb, "zero_states": zero}
+                              "rgb": rgb, "zero_states": zero, "role": roles[min(hits)]}
             if not sides:
                 continue
             jp = json_patch(layout, fname, pane)
@@ -246,7 +304,7 @@ def merge(layout: dict, stock: Path) -> list[dict]:
 
 
 def show_plan(stock: Path, src_layout: Path) -> int:
-    items = plan(stock, json.loads(src_layout.read_text(encoding="utf-8")))
+    items = plan(stock, style.load(src_layout))
     for it in items:
         sides = "; ".join(f"{k} {s['slots']} -> {s['new']} #{s['rgb']}" for k, s in it["sides"].items())
         if it["skip"]:
@@ -271,10 +329,10 @@ def show_plan(stock: Path, src_layout: Path) -> int:
 
 
 def check(patched: Path, stock: Path, src_layout: Path) -> int:
-    items = [it for it in plan(stock, json.loads(src_layout.read_text(encoding="utf-8"))) if not it["skip"]]
+    items = [it for it in plan(stock, style.load(src_layout)) if not it["skip"]]
     new = {n: read_layout(d) for n, d in archive(patched).items() if n.startswith("blyt/")}
     fails = 0
-    counts = {FILL: 0, TEXT: 0, WHITE: 0}
+    counts = {}   # (role, rgb) -> sides done
     for it in items:
         p = new.get(it["file"], {}).get(it["pane"])
         problems = []
@@ -299,11 +357,13 @@ def check(patched: Path, stock: Path, src_layout: Path) -> int:
         else:
             for key, s in it["sides"].items():
                 if key not in it["own_usd"]:
-                    counts[s["rgb"]] += 1
+                    k = (s["role"], s["rgb"])
+                    counts[k] = counts.get(k, 0) + 1
     own = sum(1 for it in items if all(k in it["own_usd"] for k in it["sides"]))
+    order = ("fill", "under white labels", "text", "text in dialogs", "text on the gradient", "white on blue", "special")
+    done = ", ".join(f"{n} #{rgb} {role}" for (role, rgb), n in sorted(counts.items(), key=lambda kv: order.index(kv[0][0])))
     print(f"  {'ok  ' if not fails else 'FAIL'}  accent panes in {patched.name}: {len(items) - fails} of {len(items)} off the "
-          f"palette accent ({counts[FILL]} #{FILL}, {counts[TEXT]} #{TEXT} text, {counts[WHITE]} white on blue, "
-          f"{own} set by the layout JSON)")
+          f"palette accent ({done or 'none by the generator'}, {own} set by the layout JSON)")
     return 1 if fails or not items else 0
 
 

@@ -8,18 +8,19 @@
 Write-Host "== ZoomGuide.szs"
 Open-Applet 'ZoomGuide.szs'
 # the zoom frame (outer and inner strokes, corners), the zoom meter and the minimap frame: #0A84FF (stock #00FFC8)
-foreach ($m in 'P_LO', 'P_TO', 'P_RO', 'P_BO', 'P_LI', 'P_TI', 'P_RI', 'P_BI') { Material "zoom frame $m blue" 'ZoomGuide' $m '#2D2D2D00' '#0A84FFFF' }
-foreach ($m in 'P_FrameLT', 'P_FrameRT', 'P_FrameLB', 'P_FrameRB') { Material "zoom frame corner $m blue" 'ZoomGuide' $m '#0A84FF00' '#0A84FFFF' }
-Material 'zoom meter blue' 'ZoomGuide' 'P_Meter' '#60606000' '#0A84FFFF'
+foreach ($m in 'P_LO', 'P_TO', 'P_RO', 'P_BO', 'P_LI', 'P_TI', 'P_RI', 'P_BI') { Material "zoom frame $m $(RoleRgba 'accent')" 'ZoomGuide' $m '#2D2D2D00' (RoleRgba 'accent') }
+foreach ($m in 'P_FrameLT', 'P_FrameRT', 'P_FrameLB', 'P_FrameRB') { Material "zoom frame corner $m $(RoleRgba 'accent')" 'ZoomGuide' $m (RoleRgba 'accent-clear') (RoleRgba 'accent') }
+Material "zoom meter $(RoleRgba 'accent')" 'ZoomGuide' 'P_Meter' '#60606000' (RoleRgba 'accent')
 # (the window content's material is stored as "W_PrvFrameActiveC " with a trailing space; the patch names it so)
 foreach ($m in 'W_PrvFrameActiveC ', 'W_PrvFrameActiveLT') {
   $line = (@(& $py -I (Join-Path $root 'scripts/mat_dump.py') $script:szs 'blyt/ZoomGuide.bflyt' $m) -join ' ').Trim()
-  Check "minimap frame $m blue" ($line -match 'white #0A84FFFF') ($line -replace '\s+flags.*$', '')
+  Check "minimap frame $m $(RoleRgba 'accent')" ($line -match "white $(RoleRgba 'accent')") ($line -replace '\s+flags.*$', '')
 }
 # every mint key in the three colour animations mapped to its blue, every other key stock
 $out = @(& $py -I (Join-Path $root 'scripts/zoom_accent.py') check $script:szs $script:stockSzs)
 $out | ForEach-Object { Write-Host $_ }
 $bad = @($out | Where-Object { $_ -match '^\s+FAIL' }).Count
 if ($bad) { $script:fail += $bad } elseif ($LASTEXITCODE -ne 0 -or $out.Count -lt 1) { Check 'zoom guide animations' $false "zoom_accent.py exited $LASTEXITCODE" }
+NoDarkAdditive
 OnlyChanged @('blyt/ZoomGuide.bflyt', 'anim/ZoomGuide_Active.bflan', 'anim/ZoomGuide_ModeChange.bflan', 'anim/ZoomGuide_Mode.bflan')
 Finish

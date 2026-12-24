@@ -9,13 +9,19 @@ Usage: python -I scripts/github_ci.py <command>
   whoami      the token's account, the repository, and the noreply identity commits will use
   setup       installer/: remote "upstream" = exelix's repository, "origin" = yours (no token in the URL), commit
               identity = your GitHub noreply address, branch main
-  push        scripts/prepush_check.py on main and the patch set's audit (patchset.py verify), then push main (the
-              token travels in an environment-only header)
-  wait [SHA]  wait for the Clearpane workflow run of SHA (default: main's head) and print its result; on a failure,
-              the failing step's log tail
-  fetch [SHA] download that run's artifact to build/installer/<sha12>/, copy Clearpane.nro to build/installer/, and
+  push [BRANCH]
+              scripts/prepush_check.py on the branch (default: main) and the patch set's audit (patchset.py verify),
+              then push it (the token travels in an environment-only header). The audit is skipped when the branch's
+              patch set is the one GitHub's main already has. Unfinished work goes on a work/... branch (the workflow
+              builds those too), pushed only while the repository is private; delete it once it's on main (drop).
+  drop BRANCH delete a finished work/... branch on GitHub. Refuses unless main holds exactly what the branch holds, is
+              pushed, and GitHub's branch has no commit this PC doesn't know. The branch stays on this PC.
+  wait [REF]  wait for the Clearpane workflow run of REF (a commit or branch; default: main) and print its result; on a
+              failure, the failing step's log tail
+  fetch [REF] download that run's artifact to build/installer/<sha12>/, copy Clearpane.nro to build/installer/, and
               the boot guard on its own (ThemeSysmodule.nsp, toolbox.json) and its test app (ClearpaneGuardTest.nro)
               when the build has them (stage 4 on)
+  log REF JOB the end of a job's log from that run (JOB: GuardTests, AppTests or Build), e.g. the tests' own output
   release TAG [--dry-run]
               stage 5: a DRAFT release TAG (v1.0.0) on main's head, never published (you publish it on GitHub).
               Checks first: main is pushed, build/installer/Clearpane.nro is main's checked build (`fetch`,
@@ -23,6 +29,10 @@ Usage: python -I scripts/github_ci.py <command>
               check's text rules and both private-word lists. Writes build/release/TAG/ (Clearpane.nro,
               SHA256SUMS.txt, notes.md) and uploads the two files; run again to replace a draft's text and files.
               --dry-run: every check, the folder, and what it would do, with nothing sent to GitHub but reads.
+  public-check TAG
+              after you publish: the release as anyone sees it, with no token. Both repositories ("repo" and
+              "theme_repo") public, the release's text equal to build/release/TAG/notes.md, the tag on main's head, and
+              each download identical to build/release/TAG/'s copy and to SHA256SUMS.txt. Exit code 1 otherwise.
 """
 import base64
 import hashlib
@@ -55,6 +65,7 @@ UPSTREAM_BASE = "66ccc56c6370908cbc1b09059122004cbb6ee605"
 WORKFLOW = ".github/workflows/clearpane.yml"
 API = "https://api.github.com"
 EXTRAS = ("ThemeSysmodule.nsp", "toolbox.json", "ClearpaneGuardTest.nro")  # stage 4: the boot guard and its test app
+PATCH_SET = "SwitchThemesNX/romfs/clearpane"
 
 
 def config() -> dict:
@@ -145,17 +156,63 @@ def setup(cfg: dict) -> None:
           f"branch {git('branch', '--show-current')}")
 
 
-def push(cfg: dict) -> None:
+def push(cfg: dict, branch: str = "main") -> None:
+    if branch != "main":
+        if not re.fullmatch(r"work/[a-z0-9][a-z0-9-]*", branch):
+            raise SystemExit(f"{branch}: push main or a work/... branch")
+        if not api(cfg, f"/repos/{cfg['repo']}")["private"]:
+            raise SystemExit(f"{cfg['repo']} is public, and {branch} is unfinished work: nothing pushed")
     check = subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "prepush_check.py"), str(FORK),
-                            "--ref", "main", "--base", UPSTREAM_BASE])
+                            "--ref", branch, "--base", UPSTREAM_BASE])
     if check.returncode != 0:
         raise SystemExit("pre-push check failed: nothing pushed")
     # Stage 5: the deltas and parts are compressed, so the push check can't see inside them; the patch set's audit
     # (every delta rebuilds the bundle and carries no stretch of an original; the parts carry no animation data) can.
-    # It needs the private bundle, so pushes happen from this PC.
-    audit = subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "patchset.py"), "verify"])
-    if audit.returncode != 0:
-        raise SystemExit("patch set audit failed: nothing pushed")
+    # It needs the private bundle, so pushes happen from this PC. It reads the files on disk, so they must be the
+    # branch's.
+    known = git("ls-remote", "origin", "refs/heads/main", env=auth(cfg)).split()[:1]
+    if known and git("cat-file", "-t", known[0], check=False) == "commit" \
+            and not git("diff", "--name-only", known[0], branch, "--", PATCH_SET):
+        print(f"patch set: the one already on GitHub's main ({known[0][:12]}), audited when it was pushed")
+    else:
+        if git("status", "--porcelain", "--", PATCH_SET) or git("diff", "--name-only", branch, "--", PATCH_SET):
+            raise SystemExit(f"{PATCH_SET} on disk isn't {branch}'s, so its audit would check something else: "
+                             "nothing pushed")
+        audit = subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "patchset.py"), "verify"])
+        if audit.returncode != 0:
+            raise SystemExit("patch set audit failed: nothing pushed")
+    r = subprocess.run(["git", "-C", str(FORK), "push", "origin", branch], capture_output=True, text=True,
+                       env=auth(cfg))
+    out = (r.stdout + r.stderr).replace(cfg["token"], "***")
+    print(out.strip())
+    if r.returncode != 0:
+        raise SystemExit("push failed")
+    print(f"pushed {branch} at {git('rev-parse', branch)[:12]}")
+
+
+def drop(cfg: dict, branch: str) -> None:
+    """Delete a finished work/... branch on GitHub, once nothing would be lost by it. This PC keeps its copy."""
+    if not re.fullmatch(r"work/[a-z0-9][a-z0-9-]*", branch):
+        raise SystemExit(f"{branch}: only a work/... branch can be deleted")
+    different = git("diff", "--name-only", "main", branch).splitlines()
+    if different:
+        raise SystemExit(f"{branch} and main differ in {len(different)} file(s), so it isn't on main yet: nothing deleted")
+    lines = git("ls-remote", "--heads", "origin", "main", branch, env=auth(cfg)).splitlines()
+    heads = {ref: sha for sha, ref in (line.split("\t") for line in lines)}
+    there = heads.get(f"refs/heads/{branch}")
+    if not there:
+        raise SystemExit(f"{branch} isn't on GitHub: nothing to delete")
+    if heads.get("refs/heads/main") != git("rev-parse", "main"):
+        raise SystemExit("GitHub's main isn't this PC's main (`make installer-push` first): nothing deleted")
+    known = subprocess.run(["git", "-C", str(FORK), "merge-base", "--is-ancestor", there, branch], capture_output=True)
+    if known.returncode != 0:
+        raise SystemExit(f"GitHub's {branch} ({there[:12]}) has commits this PC's hasn't: nothing deleted")
+    git("push", "origin", "--delete", branch, env=auth(cfg))
+    print(f"deleted {branch} ({there[:12]}) on GitHub; this PC still has it")
+
+
+def auth(cfg: dict) -> dict:
+    """An environment for git with the token in it, so it's never in a URL, a file or a command line."""
     env = os.environ.copy()
     basic = base64.b64encode(f"x-access-token:{cfg['token']}".encode()).decode()
     env.update({"GIT_CONFIG_COUNT": "2",
@@ -163,12 +220,7 @@ def push(cfg: dict) -> None:
                 "GIT_CONFIG_VALUE_0": f"AUTHORIZATION: basic {basic}",
                 "GIT_CONFIG_KEY_1": "credential.helper", "GIT_CONFIG_VALUE_1": "",
                 "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"})
-    r = subprocess.run(["git", "-C", str(FORK), "push", "origin", "main"], capture_output=True, text=True, env=env)
-    out = (r.stdout + r.stderr).replace(cfg["token"], "***")
-    print(out.strip())
-    if r.returncode != 0:
-        raise SystemExit("push failed")
-    print(f"pushed main at {git('rev-parse', 'main')[:12]}")
+    return env
 
 
 def find_run(cfg: dict, sha: str) -> dict | None:
@@ -202,6 +254,18 @@ def wait(cfg: dict, sha: str, limit: float = 1800) -> dict:
         raise SystemExit(f"build {run['conclusion']}: {run['html_url']}")
     print(f"build succeeded: {run['html_url']}")
     return run
+
+
+def job_log(cfg: dict, sha: str, name: str, lines: int = 120) -> None:
+    run = find_run(cfg, sha)
+    jobs = api(cfg, f"/repos/{cfg['repo']}/actions/runs/{run['id']}/jobs").get("jobs", []) if run else []
+    job = next((j for j in jobs if j["name"] == name), None)
+    if not job:
+        raise SystemExit(f"no job {name} for {sha[:12]} (it has: {', '.join(j['name'] for j in jobs) or 'none'})")
+    log = api(cfg, f"/repos/{cfg['repo']}/actions/jobs/{job['id']}/logs", raw=True).decode("utf-8", "replace")
+    text = [re.sub(r"^\S+Z ", "", line) for line in log.splitlines()]  # without the timestamps
+    print(f"{name} of {sha[:12]}: {job.get('conclusion') or job['status']}")
+    print("\n".join(text[-lines:]))
 
 
 def fetch(cfg: dict, sha: str) -> None:
@@ -371,22 +435,91 @@ def release(cfg: dict, tag: str, dry_run: bool) -> None:
     print("Not published: open it on GitHub, read it, and press Publish release yourself.")
 
 
+def public_check(cfg: dict, tag: str) -> None:
+    """The published release as anyone sees it: no token on any request, downloads kept in memory."""
+    def get(url: str) -> tuple[int, bytes]:
+        req = urllib.request.Request(url, headers={"User-Agent": "clearpane-build",
+                                                   "Accept": "application/vnd.github+json"})
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                return r.status, r.read()
+        except urllib.error.HTTPError as e:
+            return e.code, b""
+
+    ok = True
+    for repo in [cfg["repo"]] + ([str(cfg["theme_repo"]).strip()] if cfg.get("theme_repo") else []):
+        code, _ = get(f"{API}/repos/{repo}")
+        print(f"{repo}: {'public' if code == 200 else f'not visible without a login (HTTP {code})'}")
+        ok &= code == 200
+    code, body = get(f"{API}/repos/{cfg['repo']}/releases/tags/{urllib.parse.quote(tag)}")
+    if code != 200:
+        raise SystemExit(f"release {tag}: not visible without a login (HTTP {code}): still a draft, or the repository "
+                         "is private")
+    rel = json.loads(body)
+    print(f"release {rel['name']!r}: published {rel['published_at']}, prerelease {rel['prerelease']}")
+    folder = RELEASES / tag
+    notes = (folder / "notes.md").read_text(encoding="utf-8") if (folder / "notes.md").exists() else None
+    same_text = (rel.get("body") or "").replace("\r\n", "\n") == notes
+    print(f"text equals build/release/{tag}/notes.md: {same_text}")
+    ok &= same_text
+    code, body = get(f"{API}/repos/{cfg['repo']}/git/ref/tags/{urllib.parse.quote(tag)}")
+    obj = json.loads(body)["object"] if code == 200 else {}
+    while obj.get("type") == "tag":  # an annotated tag: follow it to its commit
+        obj = json.loads(get(f"{API}/repos/{cfg['repo']}/git/tags/{obj['sha']}")[1])["object"]
+    head = git("rev-parse", "main")
+    print(f"tag {tag}: {obj.get('sha', 'missing')[:12]}, main {head[:12]}: same {obj.get('sha') == head}")
+    ok &= obj.get("sha") == head
+    files = {}
+    for a in rel["assets"]:
+        code, data = get(a["browser_download_url"])
+        files[a["name"]] = data
+        local = folder / a["name"]
+        same = code == 200 and local.exists() and local.read_bytes() == data
+        print(f"  {a['name']}: HTTP {code}, {len(data):,} bytes, identical to build/release/{tag}/'s copy: {same}")
+        ok &= same
+    sums = dict(reversed(line.split(None, 1)) for line in files.get("SHA256SUMS.txt", b"").decode().splitlines()
+                if line.strip())
+    for name, data in files.items():
+        if name != "SHA256SUMS.txt":
+            match = sums.get(name) == hashlib.sha256(data).hexdigest()
+            print(f"  {name}: SHA-256 as in SHA256SUMS.txt: {match}")
+            ok &= match
+    print("OK: the public release is what was checked" if ok else "MISMATCH (see above)")
+    if not ok:
+        raise SystemExit(1)
+
+
 def main() -> None:
     args = sys.argv[1:]
-    if not args or args[0] not in ("whoami", "setup", "push", "wait", "fetch", "release"):
+    if not args or args[0] not in ("whoami", "setup", "push", "drop", "wait", "fetch", "log", "release", "public-check"):
         raise SystemExit(__doc__)
+    if args[0] == "drop" and len(args) != 2:
+        raise SystemExit("usage: github_ci.py drop BRANCH")
     cfg = config()
-    if args[0] == "release":
+    if args[0] == "drop":
+        drop(cfg, args[1])
+        return
+    if args[0] in ("release", "public-check"):
         tags = [a for a in args[1:] if not a.startswith("--")]
         if len(tags) != 1:
-            raise SystemExit("usage: github_ci.py release TAG [--dry-run]")
-        release(cfg, tags[0], "--dry-run" in args)
+            raise SystemExit(f"usage: github_ci.py {args[0]} TAG" + (" [--dry-run]" if args[0] == "release" else ""))
+        if args[0] == "release":
+            release(cfg, tags[0], "--dry-run" in args)
+        else:
+            public_check(cfg, tags[0])
         return
-    sha = args[1] if len(args) > 1 else None
-    if args[0] in ("wait", "fetch") and not sha:
-        sha = git("rev-parse", "main")
-    {"whoami": lambda: whoami(cfg), "setup": lambda: setup(cfg), "push": lambda: push(cfg),
-     "wait": lambda: wait(cfg, sha), "fetch": lambda: fetch(cfg, sha)}[args[0]]()
+    ref = args[1] if len(args) > 1 else "main"
+    if args[0] == "log" and len(args) != 3:
+        raise SystemExit("usage: github_ci.py log REF JOB")
+    if args[0] == "push":
+        push(cfg, ref)
+        return
+    if args[0] in ("wait", "fetch", "log"):
+        sha = git("rev-parse", "--verify", f"{ref}^{{commit}}")
+        {"wait": lambda: wait(cfg, sha), "fetch": lambda: fetch(cfg, sha),
+         "log": lambda: job_log(cfg, sha, args[2])}[args[0]]()
+        return
+    {"whoami": lambda: whoami(cfg), "setup": lambda: setup(cfg)}[args[0]]()
 
 
 if __name__ == "__main__":

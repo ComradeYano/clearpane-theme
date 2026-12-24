@@ -22,5 +22,25 @@
   ],
   "UsdRename": [
     { "Layout": "OvnBaseNml", "Pane": "P_Base", "Key": "S_Type", "NewKey": "X_Type" }
+  ],
+  "MaterialBlend": [
+    {
+      "@style": "light",
+      "_about": "Light only: every pop-up text but the volume pop-up's T_Device draws additively in stock, add(srcA, 1), which can only lighten what's behind it, so their black on the white card drew nothing but soft light edges (console 2026-11-22: the capture pop-up's 'light text', the low-battery pop-up's white text). These get the ordinary blend T_Device has in stock, add(srcA, 1-srcA); dark keeps stock (white text adding onto the dark card, as Nintendo drew it).",
+      "Layout": "OvnAdvice", "Materials": ["T_00"], "Blend": ["add", "srcA", "1-srcA"]
+    },
+    { "@style": "light", "Layout": "OvnAlarm", "Materials": ["T_Time"], "Blend": ["add", "srcA", "1-srcA"] },
+    { "@style": "light", "Layout": "OvnApp", "Materials": ["T_00", "T_01"], "Blend": ["add", "srcA", "1-srcA"] },
+    { "@style": "light", "Layout": "OvnBatteryConsole", "Materials": ["T_00"], "Blend": ["add", "srcA", "1-srcA"] },
+    { "@style": "light", "Layout": "OvnCapture", "Materials": ["T_00", "T_01", "T_02"], "Blend": ["add", "srcA", "1-srcA"] },
+    { "@style": "light", "Layout": "OvnController", "Materials": ["T_00"], "Blend": ["add", "srcA", "1-srcA"] },
+    { "@style": "light", "Layout": "OvnFriend", "Materials": ["T_00", "T_01", "T_02"], "Blend": ["add", "srcA", "1-srcA"] },
+    { "@style": "light", "Layout": "OvnFriendInvitation", "Materials": ["T_01", "T_02"], "Blend": ["add", "srcA", "1-srcA"] },
+    { "@style": "light", "Layout": "OvnHearingProtection", "Materials": ["T_00"], "Blend": ["add", "srcA", "1-srcA"] },
+    { "@style": "light", "Layout": "OvnHome", "Materials": ["T_00"], "Blend": ["add", "srcA", "1-srcA"] },
+    { "@style": "light", "Layout": "OvnLhubPoint", "Materials": ["T_00"], "Blend": ["add", "srcA", "1-srcA"] },
+    { "@style": "light", "Layout": "OvnMovie", "Materials": ["T_00", "T_01", "T_02", "T_03"], "Blend": ["add", "srcA", "1-srcA"] },
+    { "@style": "light", "Layout": "OvnPlayTimer", "Materials": ["T_00"], "Blend": ["add", "srcA", "1-srcA"] },
+    { "@style": "light", "Layout": "OvnVoicechat", "Materials": ["T_00", "T_01", "T_02"], "Blend": ["add", "srcA", "1-srcA"] }
   ]
 }

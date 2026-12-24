@@ -41,6 +41,10 @@ body{margin:0}
 /* Baked vs live: html.bake hides every live part, leaving what goes into the background image */
 html.bake .scr *:not([data-bake]){visibility:hidden!important}
 html.bake .scr [data-bake]{visibility:visible!important}
+/* Light style (design/proposals/LightStyle.md), with this folder's light.css: the video badge stays a dark capsule on the
+   picture; the ring takes the light accent. */
+.scr.light .th .badge{background:rgba(0,0,0,.55);box-shadow:none;color:#FFFFFF}
+.scr.light .ring{border-color:#007AFF}
 </style>
 </head><body>
 <div class="scr">

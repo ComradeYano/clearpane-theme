@@ -1,14 +1,18 @@
 # Shared helpers for scripts/verify_<part>.ps1 (dot-source this file, then call Open-Szs).
-# Reads the patched .szs from build/out/apply and the stock one from build/sysdata.
+# Reads the patched .szs from build/out/apply (build/light/out/apply for STYLE=light) and the stock one from
+# build/sysdata. $light: the style is light (CLEARPANE_STYLE, the Makefile's STYLE).
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Add-Type -Path (Join-Path $root 'src/panedump/PaneDump.cs')
 $py = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'
 $dump = Join-Path $root 'scripts/bflan_dump.py'
 $fail = 0
+$light = $env:CLEARPANE_STYLE -eq 'light'
+$outDir = if ($light) { 'build/light/out' } else { 'build/out' }
+if ($light) { Write-Host '  (light style: build/light/out)' }
 
 function Open-Szs($titleId, $name) {
-  $script:szs = Join-Path $root "build/out/apply/$titleId/$name"
+  $script:szs = Join-Path $root "$outDir/apply/$titleId/$name"
   $script:stockSzs = Join-Path $root "build/sysdata/$titleId/$name"
   $script:new = [PaneDump.Dumper]::LoadSzs($script:szs, [ref]$null)
   $script:old = [PaneDump.Dumper]::LoadSzs($script:stockSzs, [ref]$null)
@@ -20,6 +24,17 @@ function Pane($layouts, $file, $name) {
 function Check($label, $ok, $detail) {
   if ($ok) { Write-Host ("  ok    {0}  {1}" -f $label, $detail) } else { Write-Host ("  FAIL  {0}  {1}" -f $label, $detail); $script:fail++ }
 }
+# a design/roles.json value for CLEARPANE_STYLE (scripts/style.py; the Makefile's STYLE): Role 'accent' -> 'FFFF840A'
+# (layout-JSON AABBGGRR), or a number. RoleRgba gives PaneDump's '#RRGGBBAA'. Expected colours come from here as each
+# verify script moves to roles (LightStyle.md, stages 2-5).
+$script:roleTable = $null
+function Role($name) {
+  if (-not $script:roleTable) { $script:roleTable = (& $py -I (Join-Path $root 'scripts/style.py') table) | ConvertFrom-Json }
+  $v = $script:roleTable.$name
+  if ($null -eq $v) { throw "design/roles.json has no role $name" }
+  $v
+}
+function RoleRgba($name) { $v = Role $name; '#' + $v.Substring(6, 2) + $v.Substring(4, 2) + $v.Substring(2, 2) + $v.Substring(0, 2) }
 function Usd($file, $pane) {
   "$(& $py -I (Join-Path $root 'scripts/usd_dump.py') $script:szs "blyt/$file.bflyt" | Where-Object { $_ -match "^\s+${pane}:" })"
 }
@@ -30,11 +45,30 @@ function Material($label, $file, $pane, $black, $white) {
   $p = Pane $script:new $file $pane; Check $label ($p.MatFore -eq $black -and $p.MatBack -eq $white) "black=$($p.MatFore) white=$($p.MatBack)"
 }
 function PaletteOff($file, $pane) { Check "$file $pane palette off" ((Usd $file $pane) -match 'C_W=\[0, 0, 0, 0\]') '' }
+# every material named $name in a layout (scripts/material_dump.py): part instances that override a child with their own
+# pane copy draw it with one of these parent-layout copies, which Pane / Material can't see
+function Check-MaterialCopies($file, $name, $blackRole, $whiteRole) {
+  $lines = @(& $py -I (Join-Path $root 'scripts/material_dump.py') $script:szs "blyt/$file.bflyt" | Where-Object { $_ -match "^\s+${name}:" })
+  $want = "black=$(RoleRgba $blackRole) white=$(RoleRgba $whiteRole)"
+  $bad = @($lines | Where-Object { $_ -notmatch [regex]::Escape($want) })
+  Check "$file $name, all $($lines.Count) copies $(RoleRgba $whiteRole)" ($lines.Count -ge 1 -and $bad.Count -eq 0) (($lines | ForEach-Object { $_.Trim() }) -join ' | ')
+}
+# light only, HOME and Lock: the status bar battery as asked (user 2026-11-15): black outline and body, white charge
+# level (its charging / low states keep their slots), black digits. The digits are HudBatteryNum's own three copies of
+# P_GTNum_00 (its part instances draw those instead of GTNumL's), so the palette lock's GTNumL patch doesn't reach them.
+function Check-LightBattery {
+  Check-MaterialCopies 'HudBatteryNum' 'P_GTNum_00' 'glyph-clear' 'glyph'
+  Material "battery level $(RoleRgba 'battery-level')" 'BatteryConsole' 'P_GaugeNml' (RoleRgba 'battery-level-clear') (RoleRgba 'battery-level')
+  $u = Usd 'BatteryConsole' 'P_GaugeNml'; Check 'battery level palette off at rest, charge / low states kept' ($u -match 'C_W=\[0, 2, 4, 0\]') $u.Trim()
+  Material "battery body $(RoleRgba 'glyph')" 'BatteryConsole' 'P_BatBase' (RoleRgba 'glyph-clear') (RoleRgba 'glyph'); PaletteOff 'BatteryConsole' 'P_BatBase'
+  $p = Pane $script:new 'BatteryConsole' 'P_Ico00'; Check "battery outline $(RoleRgba 'glyph') (palette lock)" ($p.MatBack -eq (RoleRgba 'glyph')) "white=$($p.MatBack)"
+  $p = Pane $script:new 'GTNumL' 'P_GTNum_00'; Check "clock digits $(RoleRgba 'glyph') (palette lock)" ($p.MatBack -eq (RoleRgba 'glyph')) "white=$($p.MatBack)"
+}
 
-# focus ring: each .szs has its own Cursor3, patched like Home's (blue, no glow, palette/border/shadow off)
+# focus ring: each .szs has its own Cursor3, patched like Home's (the accent, no glow, palette/border/shadow off)
 function Check-Cursor {
   $p = Pane $script:new 'Cursor3' 'P_Grow'; Check 'cursor glow hidden' (-not $p.Visible) "visible=$($p.Visible)"
-  Material 'cursor colour #0A84FF' 'Cursor3' 'P_Main' '#0A84FF00' '#0A84FFFF'
+  Material "cursor colour $(RoleRgba 'accent')" 'Cursor3' 'P_Main' (RoleRgba 'accent-clear') (RoleRgba 'accent')
   $u = Usd 'Cursor3' 'P_Main'
   Check 'cursor palette off' ($u -match 'C_W=\[0, 0, 0, 0\]' -and $u -match 'C_B=\[0, 0, 0, 0\]') ''
   Check 'cursor border off'  ($u -match 'S_BorderColorSelect0=\[0\]' -and $u -match 'S_BorderColor0=\[0\.0, 0\.0, 0\.0, 0\.0\]') ''
@@ -74,20 +108,34 @@ function Check-Sidebar($layout, $pitch, $dx, $rowCount, $top, $zero = @()) {
 }
 
 # selected sidebar row ($layout, e.g. BtnNav_Root): the fill is P_BtnBase (texture coordinates 0-1, so its
-# corner radius draws), #0974E0, $w x $h, centre $cx right of the row centre (N_Root), radius $radius;
-# P_Active (coordinates 0-2: a radius folds) and P_BtnDecideKey (the focus plate's new target) hidden.
-# $ring: $true if the sidebar focus ring stays, else N_BtnFocusKey scale 0. $textColour: row text colour.
-function Check-NavRow($layout, $w, $h, $cx, $radius, $ring = $false, $textColour = '#FFFFFFFF') {
+# corner radius draws), accent-fill (#0974E0 / #0070EB), $w x $h, centre $cx right of the row centre (N_Root), radius
+# $radius; P_Active (coordinates 0-2: a radius folds) and P_BtnDecideKey (the focus plate's new target) hidden.
+# $ring: $true if the sidebar focus ring stays, else N_BtnFocusKey scale 0. $textRole: the row text's role.
+# nav-label rows: font colours white, the label in T_00's material (white point, nav-label-material); in dark the
+# palette is off. In light the rows are stock's structure: a white material on the palette, C_W [9, 20, 0, 0], so
+# under Basic Light the system's text grey and white (slot 20) on the selected fill. The palette tints the material
+# rather than replacing it: rounds 1 and 2 (black material) drew black in both states (console, 2026-11-15).
+# Other roles: font colours.
+function Check-NavRow($layout, $w, $h, $cx, $radius, $ring = $false, $textRole = 'nav-label') {
   # ($rowRoot, not $root: Usd and the other helpers read the script-level $root)
   $f = Pane $script:new $layout 'P_BtnBase'; $rowRoot = Pane $script:new $layout 'N_Root'
-  Material 'selected fill #0974E0' $layout 'P_BtnBase' '#0974E000' '#0974E0FF'
+  Material "selected fill $(RoleRgba 'accent-fill')" $layout 'P_BtnBase' (RoleRgba 'accent-fill-clear') (RoleRgba 'accent-fill')
   Check "selected fill ${w}x$h" ([math]::Abs($f.Width - $w) -lt 0.01 -and [math]::Abs($f.Height - $h) -lt 0.01 -and $f.AccScaleX -eq 1 -and [math]::Abs($f.CenterX - $rowRoot.CenterX - $cx) -lt 0.5 -and [math]::Abs($f.CenterY - $rowRoot.CenterY) -lt 0.5) "size=$($f.Width)x$($f.Height) centre=$($f.CenterX),$($f.CenterY) row=$($rowRoot.CenterX),$($rowRoot.CenterY)"
   $u = Usd $layout 'P_BtnBase'
   Check "selected fill palette off, radius $radius" ($u -match 'C_W=\[0, 0, 0, 0\]' -and $u -match "S_RoundRadius=\[$radius\.0\]") $u.Trim()
   Hidden $layout 'P_Active'
   $p = Pane $script:new $layout 'P_BtnDecideKey'; Check "$layout P_BtnDecideKey hidden" (-not $p.Visible) "visible=$($p.Visible)"
-  $t = Pane $script:new $layout 'T_00'; Check "row text $textColour" ($t.FontTop -eq $textColour -and $t.FontBottom -eq $textColour -and $t.MatBack -eq '#FFFFFFFF') "$($t.FontTop) $($t.FontBottom) $($t.MatBack)"
-  PaletteOff $layout 'T_00'
+  $t = Pane $script:new $layout 'T_00'
+  if ($textRole -eq 'nav-label') {
+    $want = RoleRgba 'nav-label-material'
+    Check "row text $want (material), font colours white" ($t.FontTop -eq '#FFFFFFFF' -and $t.FontBottom -eq '#FFFFFFFF' -and $t.MatBack -eq $want) "$($t.FontTop) $($t.FontBottom) $($t.MatBack)"
+    if ($light) { Check "$layout T_00 on the palette: text grey, slot 20 selected (white on the fill)" ((Usd $layout 'T_00') -match 'C_W=\[9, 20, 0, 0\]') "$(Usd $layout 'T_00')".Trim() }
+    else { PaletteOff $layout 'T_00' }
+  } else {
+    $want = RoleRgba $textRole
+    Check "row text $want" ($t.FontTop -eq $want -and $t.FontBottom -eq $want -and $t.MatBack -eq '#FFFFFFFF') "$($t.FontTop) $($t.FontBottom) $($t.MatBack)"
+    PaletteOff $layout 'T_00'
+  }
   $p = Pane $script:new $layout 'N_BtnFocusKey'
   if ($ring) { Check 'sidebar ring kept' ($p.ScaleX -eq 1 -and $p.ScaleY -eq 1) "scale=$($p.ScaleX),$($p.ScaleY)" }
   else { Check 'sidebar ring hidden (scale 0)' ($p.ScaleX -eq 0 -and $p.ScaleY -eq 0) "scale=$($p.ScaleX),$($p.ScaleY)" }
@@ -130,7 +178,7 @@ function Check-RowBoxes($layout, $list, $w, $h, $cx, $minRows = 7, $rowW = $null
     $p = Pane $script:new $layout $n
     Check "$layout $n ${w}x$h at +$cx" ([math]::Abs($p.Width - $w) -lt 0.01 -and [math]::Abs($p.Height - $h) -lt 0.01 -and $p.PosX -eq $cx -and $p.PosY -eq 0) "size=$($p.Width)x$($p.Height) pos=$($p.PosX),$($p.PosY)"
   }
-  Material 'touch plate #0974E0' $layout 'P_BtnTouch' '#0974E000' '#0974E0FF'
+  Material "touch plate $(RoleRgba 'accent-fill')" $layout 'P_BtnTouch' (RoleRgba 'accent-fill-clear') (RoleRgba 'accent-fill')
   $u = Usd $layout 'P_BtnTouch'; Check 'touch plate palette off, radius 14' ($u -match 'C_W=\[0, 0, 0, 0\]' -and $u -match 'S_RoundRadius=\[14\.0\]') $u.Trim()
   $rows = @([PaneDump.Dumper]::Flatten($script:new["blyt/$list.bflyt"], $script:new, 0) | Where-Object { $_.Type -eq 'prt1' -and $_.Part -eq $layout })
   $off = @($rows | Where-Object { [math]::Abs($_.Width - $rowW) -ge 0.01 -or [math]::Abs($_.Height - $rowH) -ge 0.01 } | ForEach-Object { "$($_.Name)=$($_.Width)x$($_.Height)" })
@@ -187,6 +235,14 @@ function Check-TouchPlates($src, $patched = $script:szs, $stock = $script:stockS
   if ($bad) { $script:fail += $bad } elseif ($LASTEXITCODE -ne 0) { Check 'tap plates' $false "touch_patch.py exited $LASTEXITCODE" }
 }
 
+# notes added to stock pages (layout_note.py, put in by build_theme.py): read back from the built archive
+function Check-Notes($src) {
+  $out = @(& $py -I (Join-Path $root 'scripts/layout_note.py') check $script:szs $script:stockSzs (Join-Path $root $src))
+  $out | ForEach-Object { Write-Host $_ }
+  $bad = @($out | Where-Object { $_ -match '^\s+FAIL' }).Count
+  if ($bad) { $script:fail += $bad } elseif ($LASTEXITCODE -ne 0 -or -not $out) { Check 'notes' $false "layout_note.py exited $LASTEXITCODE" }
+}
+
 # accent recolour (accent_patch.py, merged at build time for build_theme.py's ACCENT_PARTS): every pane that took the
 # system accent (palette 18) or the colour drawn on it (20) is off the palette, in #0A84FF, #54A9FF (text) or white
 function Check-Accent($src, $patched = $script:szs, $stock = $script:stockSzs) {
@@ -203,6 +259,15 @@ function Check-Lock($src, $patched = $script:szs, $stock = $script:stockSzs) {
   $out | ForEach-Object { Write-Host $_ }
   $bad = @($out | Where-Object { $_ -match '^\s+FAIL' }).Count
   if ($bad) { $script:fail += $bad } elseif ($LASTEXITCODE -ne 0) { Check 'palette lock' $false "palette_lock.py exited $LASTEXITCODE" }
+  Check-CopyLock $src $patched $stock
+}
+# light only (copy_lock.py, merged after the palette lock): part instances that draw their own copy of a child pane
+# take the colour the part draws, through the parent layout's material of that name (dark: nothing to check)
+function Check-CopyLock($src, $patched = $script:szs, $stock = $script:stockSzs) {
+  $out = @(& $py -I (Join-Path $root 'scripts/copy_lock.py') check $patched $stock (Join-Path $root $src))
+  $out | ForEach-Object { Write-Host $_ }
+  $bad = @($out | Where-Object { $_ -match '^\s+FAIL' }).Count
+  if ($bad) { $script:fail += $bad } elseif ($LASTEXITCODE -ne 0) { Check 'copy lock' $false "copy_lock.py exited $LASTEXITCODE" }
 }
 
 # screen-change backdrop in an applet's own common.szs (2026-11-11): the SystemAppletFader backdrop P_Base and the

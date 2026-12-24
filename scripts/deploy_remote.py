@@ -25,6 +25,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import style  # noqa: E402
 from deploy import settings  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -52,9 +53,9 @@ def main() -> None:
     part = args.part
     cfg = settings()
     host = cfg["host"]
-    theme = ROOT / "build" / "out" / f"{part}.nxtheme"
+    theme = style.out("out", f"{part}.nxtheme")  # build/light/out for STYLE=light
     if not theme.exists():
-        raise SystemExit(f"{theme.relative_to(ROOT)} missing: run `make build`")
+        raise SystemExit(f"{theme.relative_to(ROOT)} missing: run `make build STYLE={style.current()}`")
     size = theme.stat().st_size
     print(f"theme {theme.relative_to(ROOT)} ({size} bytes) -> NXThemes Installer at {host}:{INSTALLER_PORT}")
     if size > MAX_SIZE:

@@ -7,14 +7,21 @@
                               the theme's tap look (touch_patch.py), and in ACCENT_PARTS every pane that
                               takes the system accent gets the theme's blue (accent_patch.py), and every
                               pane still on a palette slot with a known role gets the theme's colour, so
-                              the Basic White / Black toggle leaves the theme alone (palette_lock.py); all
-                              generated from systemData at build time, so they never land in src/
+                              the Basic White / Black toggle leaves the theme alone (palette_lock.py), and in
+                              the light style part-instance copies take their part's colour (copy_lock.py);
+                              all generated from systemData at build time, so they never land in src/
   build/out/<part>.nxtheme    the installable theme
-  build/out/apply/<titleid>/  patched .szs files, what `make deploy` uploads
+  build/prep/<titleid>/       only for a part with src/themes/<part>/notes.json: the stock .szs with those notes in it
+                              (layout_note.py), which apply then starts from; the .nxtheme itself can't hold them
+  build/out/apply/<titleid>/  patched .szs files, what the bundles take and `make deploy-ftp` uploads (`make deploy`
+                              sends the .nxtheme)
+The light style (CLEARPANE_STYLE=light, the Makefile's STYLE) builds the same into build/light/ (style.out()):
+its patch files resolved for light, its background from build/light/bake/. build/sysdata is shared.
 
 NxThemeTool exits 0 even when it fails, so any "Error [" line in its output fails the build.
 
-Usage: python -I scripts/build_theme.py home
+Usage: python -I scripts/build_theme.py home     (or lock, apps, set, news, user, psl)
+       python -I scripts/build_theme.py stage    only fills build/sysdata, before several parts build side by side
 """
 import json
 import os
@@ -88,9 +95,11 @@ def stage_sysdata() -> None:
 def main(part: str) -> None:
     if part not in PARTS:
         raise SystemExit(f"unknown part {part}; known: {', '.join(PARTS)}")
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import style
     screen, icons = PARTS[part]
-    theme = ROOT / "build" / "theme" / part
-    out = ROOT / "build" / "out"
+    theme = style.out("theme", part)
+    out = style.out("out")
     if theme.exists():
         shutil.rmtree(theme)
     theme.mkdir(parents=True)
@@ -103,7 +112,9 @@ def main(part: str) -> None:
             shutil.copy2(src / name, theme / name)
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I leaves scripts/ off sys.path
     import accent_patch
+    import copy_lock
     import palette_lock
+    import style
     import touch_patch
     targets = {"layout.json": PART_SZS[part]}
     if part == "home":  # the home part also carries common.json, applied to qlaunch's common.szs
@@ -111,19 +122,22 @@ def main(part: str) -> None:
     for name, rel in targets.items():
         if not (theme / name).exists():
             continue
-        layout = json.loads((theme / name).read_text(encoding="utf-8"))
+        layout = style.load(theme / name)  # roles resolved for STYLE (scripts/style.py)
         items = touch_patch.merge(layout, SYSDATA / rel)
         accent = accent_patch.merge(layout, SYSDATA / rel) if part in ACCENT_PARTS else []
         lock = palette_lock.merge(layout, SYSDATA / rel)   # after the others: it leaves what they set
+        copies = copy_lock.merge(layout, SYSDATA / rel)    # light only, last: the parts' final colours
         (theme / name).write_text(json.dumps(layout, indent=2), encoding="utf-8")
         print(f"[{part}] tap plates: {len(items)} in {Path(rel).name} -> {name}")
         if accent:
             print(f"[{part}] accent: {len(accent)} panes in {Path(rel).name} -> {name}")
         print(f"[{part}] palette lock: {len(lock)} panes in {Path(rel).name} -> {name}")
+        if copies:
+            print(f"[{part}] copy lock: {len(copies)} materials in {Path(rel).name} -> {name}")
     if (src / "anims.json").exists():
         import anim_patch  # lazy: anim_patch imports nx() from this module
         print(f"[{part}] anims")
-        anims = ROOT / "build" / "anim" / f"{part}.json"
+        anims = style.out("anim", f"{part}.json")
         anim_patch.main(SYSDATA / PART_SZS[part], src / "anims.json", anims)
         layout = json.loads((theme / "layout.json").read_text(encoding="utf-8"))
         layout["Anims"] = json.loads(anims.read_text(encoding="utf-8"))["Anims"]
@@ -132,14 +146,14 @@ def main(part: str) -> None:
         # home's common.json carries Anims for qlaunch's common.szs too (both installers apply a common layout's Anims)
         import anim_patch
         print(f"[{part}] common anims")
-        anims = ROOT / "build" / "anim" / f"{part}-common.json"
+        anims = style.out("anim", f"{part}-common.json")
         anim_patch.main(SYSDATA / "0100000000001000" / "common.szs", src / "common.anims.json", anims)
         common = json.loads((theme / "common.json").read_text(encoding="utf-8"))
         common["Anims"] = json.loads(anims.read_text(encoding="utf-8"))["Anims"]
         (theme / "common.json").write_text(json.dumps(common, indent=2), encoding="utf-8")
-    dds = ROOT / "build" / "bake" / f"{screen}.dds"
+    dds = style.out("bake", f"{screen}.dds")
     if not dds.exists():
-        raise SystemExit(f"{dds} missing: run `make wallpapers` first")
+        raise SystemExit(f"{dds} missing: run `make wallpapers STYLE={style.current()}` first")
     shutil.copy2(dds, theme / "image.dds")
     for icon in icons:
         shutil.copy2(ROOT / "icons" / f"{icon}.dds", theme / f"{icon}.dds")
@@ -148,7 +162,13 @@ def main(part: str) -> None:
     nxtheme = out / f"{part}.nxtheme"
     print(f"[{part}] pack");     nx("pack", str(theme), str(nxtheme))
     apply_dir = out / "apply"
-    print(f"[{part}] apply");    nx("apply", str(nxtheme), str(SYSDATA), str(apply_dir))
+    stock = SYSDATA
+    if (src / "notes.json").exists():
+        import layout_note
+        stock = style.out("prep")
+        n = layout_note.apply(SYSDATA / PART_SZS[part], src / "notes.json", stock / PART_SZS[part])
+        print(f"[{part}] notes: {n} -> {(stock / PART_SZS[part]).relative_to(ROOT)}")
+    print(f"[{part}] apply");    nx("apply", str(nxtheme), str(stock), str(apply_dir))
     for f in sorted(apply_dir.rglob("*.szs")):
         print(f"    {f.relative_to(ROOT)}  {f.stat().st_size} bytes")
 
@@ -156,4 +176,7 @@ def main(part: str) -> None:
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
-    main(sys.argv[1])
+    if sys.argv[1] == "stage":
+        stage_sysdata()
+    else:
+        main(sys.argv[1])

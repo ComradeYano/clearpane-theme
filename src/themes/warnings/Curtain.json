@@ -9,7 +9,7 @@
       "FileName": "blyt/CtnCntLowBattery.bflyt",
       "Patches": [],
       "Materials": [
-        { "MaterialName": "P_BatteryRest", "ForegroundColor": "00000000", "BackgroundColor": "FF3A45FF" }
+        { "MaterialName": "P_BatteryRest", "ForegroundColor": "00000000", "BackgroundColor": "@red" }
       ]
     },
     {
@@ -20,7 +20,7 @@
       ],
       "Materials": [
         { "MaterialName": "P_BtnFrame", "ForegroundColor": "0038302D", "BackgroundColor": "FF38302D" },
-        { "MaterialName": "P_BtnFrameBold", "ForegroundColor": "00E07409", "BackgroundColor": "FFE07409" }
+        { "MaterialName": "P_BtnFrameBold", "ForegroundColor": "@accent-fill-clear", "BackgroundColor": "@accent-fill" }
       ]
     },
     {

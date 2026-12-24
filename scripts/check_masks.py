@@ -12,6 +12,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import masks  # noqa: E402
+import style  # noqa: E402
 from bntx_dump import textures  # noqa: E402
 
 # alpha levels: an 8-value DXT5 palette spanning 0-255 has steps of 255/7 = 36, so an edge block can be off by up
@@ -22,7 +23,7 @@ MAX_ERR, MEAN_ERR = 18, 0.5
 def main() -> None:
     if len(sys.argv) != 3:
         raise SystemExit(__doc__)
-    spec = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+    spec = style.load(Path(sys.argv[2]))  # roles resolved for STYLE (scripts/style.py)
     found = {name: (info, img) for name, info, img in textures(Path(sys.argv[1]))}
     fails = 0
     for t in spec["Textures"]:

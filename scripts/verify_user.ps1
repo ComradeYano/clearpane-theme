@@ -40,17 +40,19 @@ $order = @([PaneDump.Dumper]::Flatten($new['blyt/BtnLineNml.bflyt'], $new, 0) | 
 Check 'button card drawn behind the label' ($order.Count -eq 3 -and $order[0] -eq 'N_BtnLine') "order: $($order -join ', ')"
 $u = Usd 'BtnLineNml' 'P_BtnLine'
 Check 'button card: palette and border off, radius 14' ($u -match 'C_W=\[0, 0, 0, 0\]' -and $u -match 'S_BorderColorSelect0=\[0\]' -and $u -match 'S_BorderColor0=\[0\.0, 0\.0, 0\.0, 0\.0\]' -and $u -match 'S_RoundRadius=\[14\.0\]') $u.Trim()
-Material 'button card #1C1C1E 86%' 'BtnLineNml' 'P_BtnLine' '#1C1C1EDB' '#1C1C1EDB'
+Material "button card $(RoleRgba 'card')" 'BtnLineNml' 'P_BtnLine' (RoleRgba 'card') (RoleRgba 'card')
 foreach ($n in 'P_BtnBase','P_BtnBaseInv','P_BtnDecideKey','P_BtnTouch','N_BtnFocusKey') { Check "button $n radius 14" ((Usd 'BtnLineNml' $n) -match 'S_RoundRadius=\[14\.0\]') '' }
 
-# page: separators calibrated grey (stock 27% pane alpha), badge #FF453A, friend code secondary,
-# Play Activity row focus plate #1C1C1E (the focus anim's 220 = 86%)
-Material 'separator grey #A4A4AA' 'Line_Root' 'P_Line' '#A4A4AA00' '#A4A4AAFF'; PaletteOff 'Line_Root' 'P_Line'
-$p = Pane $new 'IconNew' 'P_Base_00'; Check 'badge #FF453A' ($p.VertexColors[0] -eq '#FF453AFF' -and $p.MatBack -eq '#FFFFFFFF') "$($p.VertexColors -join ' ') white=$($p.MatBack)"
+# page: separators calibrated grey (stock 27% pane alpha), badge red, friend code secondary,
+# Play Activity row focus plate the card (the focus anim's 220 = 86%)
+Material "separator grey $(RoleRgba 'separator-line')" 'Line_Root' 'P_Line' (RoleRgba 'separator-line-clear') (RoleRgba 'separator-line'); PaletteOff 'Line_Root' 'P_Line'
+$want = RoleRgba 'red'
+$p = Pane $new 'IconNew' 'P_Base_00'; Check "badge $want" ($p.VertexColors[0] -eq $want -and $p.MatBack -eq '#FFFFFFFF') "$($p.VertexColors -join ' ') white=$($p.MatBack)"
 PaletteOff 'IconNew' 'P_Base_00'
-$p = Pane $new 'MypMyStatus' 'T_MyCode'; Check 'friend code #EBEBF5 60%' ($p.FontTop -eq '#EBEBF599' -and $p.FontBottom -eq '#EBEBF599') "$($p.FontTop) $($p.FontBottom)"
+$want = RoleRgba 'secondary'
+$p = Pane $new 'MypMyStatus' 'T_MyCode'; Check "friend code $want" ($p.FontTop -eq $want -and $p.FontBottom -eq $want) "$($p.FontTop) $($p.FontBottom)"
 PaletteOff 'MypMyStatus' 'T_MyCode'
-Material 'activity row plate #1C1C1E' 'MypBtnGame' 'P_BtnBase' '#1C1C1E00' '#1C1C1EFF'; PaletteOff 'MypBtnGame' 'P_BtnBase'
+Material "activity row plate $(RoleRgba 'card-opaque')" 'MypBtnGame' 'P_BtnBase' (RoleRgba 'card-opaque-clear') (RoleRgba 'card-opaque'); PaletteOff 'MypBtnGame' 'P_BtnBase'
 
 Check-FrozenAlpha @('BaseBg_In','BaseBg_Out','BgNml_In','BgNml_Out')
 Check-BgPaneAdded

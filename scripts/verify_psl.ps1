@@ -5,9 +5,10 @@
 Open-Szs '0100000000001007' 'Psl.szs'
 
 Check-Cursor
-# user cards: name plate #1C1C1E at 86% (White1x1 texture -> white point), name white, white inner frame off
-Material 'name plate #1C1C1E 86%' 'PslBtnCardPlayer' 'P_BgName' '#1C1C1E00' '#1C1C1EDB'; PaletteOff 'PslBtnCardPlayer' 'P_BgName'
-$t = Pane $new 'PslBtnCardPlayer' 'T_PlayerName'; Check 'player name white' ($t.FontTop -eq '#FFFFFFFF' -and $t.MatBack -eq '#FFFFFFFF') "$($t.FontTop) $($t.MatBack)"
+# user cards: name plate the card (White1x1 texture -> white point), name the label, white inner frame off
+Material "name plate $(RoleRgba 'card')" 'PslBtnCardPlayer' 'P_BgName' (RoleRgba 'card-opaque-clear') (RoleRgba 'card'); PaletteOff 'PslBtnCardPlayer' 'P_BgName'
+$want = RoleRgba 'label'
+$t = Pane $new 'PslBtnCardPlayer' 'T_PlayerName'; Check "player name $want" ($t.FontTop -eq $want -and $t.MatBack -eq '#FFFFFFFF') "$($t.FontTop) $($t.MatBack)"
 PaletteOff 'PslBtnCardPlayer' 'T_PlayerName'
 Hidden 'PslBtnCardPlayer' 'P_InnerCursor'
 # Add button base: rgba(118,118,128,0.3) overall (material alpha 0x59 x stock pane alpha 220)
@@ -18,8 +19,8 @@ PaletteOff 'BtnLineIconOnly' 'P_BtnBase'
 # separators grey
 Hidden 'DBtmHeaderNml' 'P_Line'
 Check-Transform 'title scaled 1.2, left edge kept' 'DBtmHeaderNml' 'T_00' 114 34 1.2 1.2
-Material 'restricted banner #1C1C1E 86%' 'PslTextOpenNg' 'P_Bg' '#1C1C1EDB' '#1C1C1EDB'
-Material 'separator grey #A4A4AA' 'Line_Root' 'P_Line' '#A4A4AA00' '#A4A4AAFF'; PaletteOff 'Line_Root' 'P_Line'
+Material "restricted banner $(RoleRgba 'card')" 'PslTextOpenNg' 'P_Bg' (RoleRgba 'card') (RoleRgba 'card')
+Material "separator grey $(RoleRgba 'separator-line')" 'Line_Root' 'P_Line' (RoleRgba 'separator-line-clear') (RoleRgba 'separator-line'); PaletteOff 'Line_Root' 'P_Line'
 
 # background: the installer adds a full-screen pane next to P_Bg under N_Root (screen centre), so the baked
 # image (wallpaper + sheet + hint capsule) covers the whole screen
@@ -43,10 +44,11 @@ foreach ($n in 'P_BtnBase', 'P_BtnFocusKeyInv', 'P_BtnDecideKey', 'N_BtnFocusKey
 # grid cells: picture, selected fill, plates and ring rounded 14; inner cursor off (its visibility is animated: scale 0)
 foreach ($n in 'P_Icon', 'P_Active', 'P_BtnBase', 'P_BtnFocusKeyInv', 'P_BtnDecideKey', 'N_BtnFocusKey', 'P_BtnTouch') { RadiusIs 'PslBtnParts' $n 14 }
 $p = Pane $script:new 'PslBtnParts' 'P_InnerCursor'; Check 'PslBtnParts inner cursor scale 0' ($p.ScaleX -eq 0 -and $p.ScaleY -eq 0) "scale=$($p.ScaleX),$($p.ScaleY)"
-# OK button: #0A84FF (accent sweep) rounded 14, drop shadow off, inner cursor off
+# OK button: accent-button (accent sweep: #0A84FF / #0070EB under its white label) rounded 14, drop shadow off,
+# inner cursor off
 foreach ($n in 'P_BtnBase', 'P_BtnInvalid', 'P_BtnDecideKey', 'N_BtnFocusKey', 'P_BtnTouch') { RadiusIs 'BtnIslandNml' $n 14 }
 $u = Usd 'BtnIslandNml' 'P_BtnBase'; Check 'BtnIslandNml shadow off' ($u -match 'S_DropShadowColorSelect=\[0\]' -and $u -match 'S_DropShadowColor=\[0\.0, 0\.0, 0\.0, 0\.0\]') $u.Trim()
-Material 'OK button #0A84FF (accent sweep: white colour, black untouched)' 'BtnIslandNml' 'P_BtnBase' '#00000000' '#0A84FFFF'
+Material "OK button $(RoleRgba 'accent-button') (accent sweep: white colour, black untouched)" 'BtnIslandNml' 'P_BtnBase' '#00000000' (RoleRgba 'accent-button')
 $p = Pane $script:new 'BtnIslandNml' 'P_InnerCursor'; Check 'BtnIslandNml inner cursor scale 0' ($p.ScaleX -eq 0 -and $p.ScaleY -eq 0) "scale=$($p.ScaleX),$($p.ScaleY)"
 # the screen (our background image included) no longer fades or slides when it opens and closes: its fade let the
 # applet's clear colour (the system theme's grey) through, the grey flash (user 2026-11-11); anims.json

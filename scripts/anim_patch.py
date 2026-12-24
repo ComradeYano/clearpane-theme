@@ -126,7 +126,8 @@ def yaz0_store(d: bytes) -> bytes:
 
 
 def main(stock: Path, spec_path: Path, out: Path) -> None:
-    full = json.loads(spec_path.read_text(encoding="utf-8"))
+    import style  # scripts/ is on sys.path (above)
+    full = style.load(spec_path)  # roles resolved for STYLE (scripts/style.py)
     spec, moves = full.get("Tracks", []), full.get("Retarget", [])
     d = bytearray(yaz0(stock.read_bytes()))
     ranges = sarc_ranges(d)

@@ -1,0 +1,16 @@
+{
+  "_about": "Notes added to stock pages (scripts/layout_note.py); this file never reaches NxThemeTool or the app.",
+  "Notes": [
+    {
+      "_note": "Settings > Themes, under Basic Light / Basic Dark (user, 2026-12-24): the setting changes at once, but the boot guard swaps the dark and light theme files at a restart. Red as asked the same day (\"make the alert red\"), otherwise set and placed as Settings' own notes: text 18 px in from the lines' left end (x 488 on screen), its box 8 px under the last line (y 321). The page's program moves nothing under N_Root, so the place is fixed.",
+      "Layout": "SetCntTheme",
+      "Parent": "N_Root",
+      "Pane": "T_RestartNote",
+      "Like": "TextBtnListAside/T_00",
+      "Text": "Restart required after switching theme",
+      "Position": [0, -321],
+      "Size": [684, 33],
+      "Color": "@red-text"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "_comment": "Delete-mode side panel (PvrVwrMain L_NavBg, a mirrored BgNav_Root): the instance overrides P_NavBg's size (basic info, 440x562), which beat the part layout's 304x541 on the console (round 1: a 440 px wide square glass box), so that override is cleared; magnify 1 x 1 (stock 0.73171) so the adjust-to-bound P_NavBg draws exactly its own 304x541 (x 960-1264, y 107-648 with L_NavBg at x -168); and P_NavBg's texture coordinates (stock v -1..1) set to 0..1, since the console derives the corner radius from them (round 1 drew no corners; its texture is the plain White1x1^r after the album template).",
+  "_comment": "Delete-mode side panel (PvrVwrMain L_NavBg, a mirrored BgNav_Root): the instance overrides P_NavBg's size (basic info, 440x562), which beat the part layout's 304x541 on the console (round 1: a 440 px wide square glass box), so that override is cleared; magnify 1 x 1 (stock 0.73171) so the adjust-to-bound P_NavBg draws exactly its own 304x541 (x 960-1264, y 107-648 with L_NavBg at x -168); and P_NavBg's texture coordinates (stock v -1..1) set to 0..1, since the console derives the corner radius from them (round 1 drew no corners; its texture is the plain White1x1^r after the album template). PaneAlpha (UI review 2026-12-23): the empty selection circle's own alpha 160 -> 255, as its tick animations now give it (PhotoViewer.anims.json).",
   "ClearBasicInfo": [
     { "Layout": "PvrVwrMain", "Instances": ["L_NavBg"], "Panes": ["P_NavBg"] }
   ],
@@ -8,5 +8,8 @@
   ],
   "PicCoords": [
     { "Layout": "BgNav_Root", "Pane": "P_NavBg", "Coords": [0, 0, 1, 0, 0, 1, 1, 1] }
+  ],
+  "PaneAlpha": [
+    { "Layout": "PvrThumb", "Pane": "P_CheckBaseOff", "Alpha": 255 }
   ]
 }

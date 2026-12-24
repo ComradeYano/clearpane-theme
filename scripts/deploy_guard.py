@@ -5,10 +5,12 @@ user before anything new goes on the console.
   test           the scenario test app: build/installer/ClearpaneGuardTest.nro -> /switch/ClearpaneGuardTest/. Run it
                  from the homebrew menu; it only works in SD:/clearpane-guardtest/ and leaves a report there
                  (`python -I scripts/guard_check.py report`). Nothing at boot.
-  module         the boot module on its own, without a Clearpane list (it then only runs NXThemes Installer's HOME Menu
-                 check and logs the boot's timing): build/installer/ThemeSysmodule.nsp ->
-                 /atmosphere/contents/00FF007468656D65/exefs.nsp, with toolbox.json and flags/boot2.flag. Refuses if
-                 another module is there (NXThemes Installer's own) unless --replace. Starts at the next restart.
+  module         the boot module on its own: build/installer/ThemeSysmodule.nsp ->
+                 /atmosphere/contents/00FF007468656D65/exefs.nsp, with toolbox.json and flags/boot2.flag. Without a
+                 Clearpane install it only runs NXThemes Installer's HOME Menu check and logs the boot's timing; on top
+                 of one it follows that install's lists (1.0.0's has no light set, so nothing moves). Makes
+                 /config/clearpane/ if it's missing: the module only writes its log there. Refuses if another module
+                 is there (NXThemes Installer's own) unless --replace. Starts at the next restart.
   remove-module  deletes the module's files and folder (recovery without a PC; Clearpane's Remove does it too)
   remove-test    deletes the test app and SD:/clearpane-guardtest/
 
@@ -31,6 +33,7 @@ OUT = ROOT / "build" / "installer"
 MODULE_DIR = "/atmosphere/contents/00FF007468656D65"
 TEST_DIR = "/switch/ClearpaneGuardTest"
 TEST_ROOT = "/clearpane-guardtest"
+LOG_DIR = "/config/clearpane"  # GUARD_DIR in guard.h; Remove deletes it
 TAG_STOCK = b"THEME_SYMODULE:"
 TAG_GUARD = b"CLEARPANE_GUARD:"
 RETRY_WAIT, RETRY_FOR = 20, 240  # sys-ftpd answers 451 for about 40 s after a few data transfers
@@ -121,6 +124,7 @@ def module(args, cfg) -> None:
         upload(ftp, nsp, f"{MODULE_DIR}/exefs.nsp")
         upload(ftp, toolbox, f"{MODULE_DIR}/toolbox.json")
         upload(ftp, b"a", f"{MODULE_DIR}/flags/boot2.flag")
+        ensure_dirs(ftp, f"{LOG_DIR}/guard.log")
     finally:
         quit_ftp(ftp)
     print(f"uploaded {time.strftime('%H:%M:%S')}: it starts at the next restart. Afterwards: "

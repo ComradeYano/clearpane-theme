@@ -21,7 +21,7 @@
         }
       ],
       "Materials": [
-        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+        { "MaterialName": "P_Main", "ForegroundColor": "@accent-clear", "BackgroundColor": "@accent" }
       ]
     },
     {
@@ -40,11 +40,13 @@
       "FileName": "blyt/FlcBalloon.bflyt",
       "Patches": [
         { "PaneName": "P_Line", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
-        { "PaneName": "P_Tip", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+        { "PaneName": "P_Tip", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_Color", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
       ],
       "Materials": [
-        { "MaterialName": "P_Line", "ForegroundColor": "001E1C1C", "BackgroundColor": "E91E1C1C" },
-        { "MaterialName": "P_Tip", "ForegroundColor": "001E1C1C", "BackgroundColor": "E91E1C1C" }
+        { "MaterialName": "P_Line", "ForegroundColor": "@card-opaque-clear", "BackgroundColor": "@card-p240" },
+        { "MaterialName": "P_Tip", "ForegroundColor": "@card-opaque-clear", "BackgroundColor": "@card-p240" },
+        { "MaterialName": "P_Color", "ForegroundColor": "@label-clear", "BackgroundColor": "@label" }
       ]
     },
     {
@@ -53,7 +55,7 @@
         { "PaneName": "P_Arw", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
       ],
       "Materials": [
-        { "MaterialName": "P_Arw", "ForegroundColor": "00F5EBEB", "BackgroundColor": "99F5EBEB" }
+        { "MaterialName": "P_Arw", "ForegroundColor": "@secondary-clear", "BackgroundColor": "@secondary" }
       ]
     },
     {

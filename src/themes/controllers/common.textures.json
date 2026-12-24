@@ -1,6 +1,7 @@
 {
   "_about": "Screen-change backdrop as in src/themes/applets/common.textures.json: White1x1_180^r (the SystemAppletFader backdrop's 1x1 grey, used by nothing else) becomes the plain wallpaper, the backdrop's palette goes off (common.json), and BgNml P_Bg_00 samples it too (common.parts.json).",
   "Textures": [
-    { "Replace": "White1x1_180^r", "Dds": "build/bake/Album.dds" }
+    { "@style": "dark", "Replace": "White1x1_180^r", "Dds": "build/bake/Album.dds" },
+    { "@style": "light", "Replace": "White1x1_180^r", "Dds": "build/light/bake/Album.dds" }
   ]
 }

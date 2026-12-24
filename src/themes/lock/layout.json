@@ -31,7 +31,82 @@
         }
       ],
       "Materials": [
-        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+        { "MaterialName": "P_Main", "ForegroundColor": "@accent-clear", "BackgroundColor": "@accent" }
+      ]
+    },
+    {
+      "@style": "light",
+      "FileName": "blyt/EntBtnCenter.bflyt",
+      "Patches": [
+        { "PaneName": "P_Pict", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["9", "0", "0", "0"], "type": 1 } ] }
+      ]
+    },
+    {
+      "FileName": "blyt/EntBtnResumeSystemApplet.bflyt",
+      "Patches": [
+        { "PaneName": "P_PictLHUBBase", "Visible": false },
+        { "PaneName": "P_Circle_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_Circle_01", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_Circle_02", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_CircleEffect_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_CircleEffect_01", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_CircleEffect_02", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_PictHome", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_PictNews_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_PictNews_01", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_PictShop", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_PictPvr", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_PictSet", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_PictCtrl", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_PictFlc_00", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_PictFlc_01", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_PictFlc_02", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_PictFlc_03", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_PictPcl", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_PictVgc", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_PictSplay", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_Circle_00", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_Circle_01", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_Circle_02", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_CircleEffect_00", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_CircleEffect_01", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_CircleEffect_02", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_PictHome", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_PictNews_00", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_PictNews_01", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_PictShop", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_PictPvr", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_PictSet", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_PictCtrl", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_PictFlc_00", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_PictFlc_01", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_PictFlc_02", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_PictFlc_03", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_PictPcl", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_PictLHUB", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_PictVgc", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" },
+        { "MaterialName": "P_PictSplay", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" }
+      ]
+    },
+    {
+      "@style": "light",
+      "FileName": "blyt/HudBatteryNum.bflyt",
+      "Materials": [
+        { "MaterialName": "P_GTNum_00", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" }
+      ]
+    },
+    {
+      "@style": "light",
+      "FileName": "blyt/BatteryConsole.bflyt",
+      "Patches": [
+        { "PaneName": "P_GaugeNml", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "2", "4", "0"], "type": 1 } ] },
+        { "PaneName": "P_BatBase", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ],
+      "Materials": [
+        { "MaterialName": "P_GaugeNml", "ForegroundColor": "@battery-level-clear", "BackgroundColor": "@battery-level" },
+        { "MaterialName": "P_BatBase", "ForegroundColor": "@glyph-clear", "BackgroundColor": "@glyph" }
       ]
     }
   ]

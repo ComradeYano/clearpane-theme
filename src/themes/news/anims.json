@@ -7,8 +7,8 @@
     { "anim": "anim/BgNml_Out.bflan",  "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
     { "anim": "anim/NtfBase_In.bflan",  "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
     { "anim": "anim/NtfBase_Out.bflan", "pane": "N_Root", "tag": "FLVC", "target": 16, "value": 255 },
-    { "anim": "anim/NtfBtnSquareList_FocusKey.bflan",   "pane": "P_BtnCardBase", "kind": "mat", "tag": "FLMC", "target": 3, "value": 219 },
-    { "anim": "anim/NtfBtnSquareList_UnFocusKey.bflan", "pane": "P_BtnCardBase", "kind": "mat", "tag": "FLMC", "target": 3, "value": 219 }
+    { "anim": "anim/NtfBtnSquareList_FocusKey.bflan",   "pane": "P_BtnCardBase", "kind": "mat", "tag": "FLMC", "target": 3, "value": "@news-card-alpha" },
+    { "anim": "anim/NtfBtnSquareList_UnFocusKey.bflan", "pane": "P_BtnCardBase", "kind": "mat", "tag": "FLMC", "target": 3, "value": "@news-card-alpha" }
   ],
   "_retarget": "Channel-page sidebar rows: as in Settings, the selected row's fill moves from P_Active (texture coordinates 0-2: a corner radius folds) to P_BtnBase through the added group G_ActiveFill; the focus animations drive the hidden P_BtnDecideKey instead of P_BtnBase (the focus ring still shows focus).",
   "Retarget": [

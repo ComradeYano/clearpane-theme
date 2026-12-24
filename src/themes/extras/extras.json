@@ -17,14 +17,14 @@
           { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 } ] }
       ],
       "Materials": [
-        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+        { "MaterialName": "P_Main", "ForegroundColor": "@accent-clear", "BackgroundColor": "@accent" }
       ]
     },
     {
       "FileName": "blyt/BgNml.bflyt",
       "Patches": [
         { "PaneName": "P_Bg_00",
-          "ColorTL": "FF130B00", "ColorTR": "FF350D22", "ColorBL": "FF973527", "ColorBR": "FF512900",
+          "ColorTL": "@wall-fit-tl", "ColorTR": "@wall-fit-tr", "ColorBL": "@wall-fit-bl", "ColorBR": "@wall-fit-br",
           "UsdPatches": [
             { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
             { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
@@ -33,7 +33,7 @@
     {
       "FileName": "blyt/BgNav_Root.bflyt",
       "Patches": [ { "PaneName": "P_NavBg", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] } ],
-      "Materials": [ { "MaterialName": "P_NavBg", "ForegroundColor": "4C282424", "BackgroundColor": "4C282424" } ]
+      "Materials": [ { "MaterialName": "P_NavBg", "ForegroundColor": "@flat-glass", "BackgroundColor": "@flat-glass" } ]
     },
     {
       "FileName": "blyt/LineHeader_Root.bflyt",
@@ -42,7 +42,20 @@
     {
       "FileName": "blyt/Line_Root.bflyt",
       "Patches": [ { "PaneName": "P_Line", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] } ],
-      "Materials": [ { "MaterialName": "P_Line", "ForegroundColor": "00AAA4A4", "BackgroundColor": "FFAAA4A4" } ]
+      "Materials": [ { "MaterialName": "P_Line", "ForegroundColor": "@separator-line-clear", "BackgroundColor": "@separator-line" } ]
+    },
+    {
+      "FileName": "blyt/VgcBalloon.bflyt",
+      "Patches": [
+        { "@style": "light", "PaneName": "P_Line", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "@style": "light", "PaneName": "P_Tip", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] },
+        { "PaneName": "P_Color", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+      ],
+      "Materials": [
+        { "@style": "light", "MaterialName": "P_Line", "ForegroundColor": "@card-opaque-clear", "BackgroundColor": "@card-p240" },
+        { "@style": "light", "MaterialName": "P_Tip", "ForegroundColor": "@card-opaque-clear", "BackgroundColor": "@card-p240" },
+        { "MaterialName": "P_Color", "ForegroundColor": "@label-clear", "BackgroundColor": "@label" }
+      ]
     }
   ]
 }

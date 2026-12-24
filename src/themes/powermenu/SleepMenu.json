@@ -20,14 +20,15 @@
         { "PaneName": "L_Line_09", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
       ],
       "Materials": [
-        { "MaterialName": "T_AsidePwr", "ForegroundColor": "00000000", "BackgroundColor": "99F5EBEB" }
+        { "MaterialName": "T_AsidePwr", "ForegroundColor": "00000000", "BackgroundColor": "@power-note" },
+        { "@style": "light", "MaterialName": "P_Pict", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" }
       ]
     },
     {
       "FileName": "blyt/MinLine.bflyt",
       "Patches": [],
       "Materials": [
-        { "MaterialName": "White1x1", "ForegroundColor": "00000000", "BackgroundColor": "4D000000" }
+        { "MaterialName": "White1x1", "ForegroundColor": "00000000", "BackgroundColor": "@power-extra-dim" }
       ]
     },
     {
@@ -51,8 +52,10 @@
         { "PaneName": "L_Cursor", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
       ],
       "Materials": [
-        { "MaterialName": "P_BtnTouch", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" },
-        { "MaterialName": "P_BtnDecideKey", "ForegroundColor": "0038302D", "BackgroundColor": "FF38302D" }
+        { "MaterialName": "P_BtnTouch", "ForegroundColor": "@accent-clear", "BackgroundColor": "@accent" },
+        { "MaterialName": "P_BtnDecideKey", "ForegroundColor": "@popup-opaque-clear", "BackgroundColor": "@popup-opaque" },
+        { "@style": "light", "MaterialName": "T_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" },
+        { "@style": "light", "MaterialName": "P_Pict", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@glyph" }
       ],
       "AddGroups": [
         { "GroupName": "G_BtnFocus", "Panes": ["P_BtnTouch", "P_BtnBase"] }
@@ -80,8 +83,9 @@
         { "PaneName": "L_Cursor", "Visible": false, "Scale": { "X": 0, "Y": 0 } }
       ],
       "Materials": [
-        { "MaterialName": "P_BtnTouch", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" },
-        { "MaterialName": "P_BtnDecideKey", "ForegroundColor": "0038302D", "BackgroundColor": "FF38302D" }
+        { "MaterialName": "P_BtnTouch", "ForegroundColor": "@accent-clear", "BackgroundColor": "@accent" },
+        { "MaterialName": "P_BtnDecideKey", "ForegroundColor": "@popup-opaque-clear", "BackgroundColor": "@popup-opaque" },
+        { "@style": "light", "MaterialName": "T_00", "ForegroundColor": "@overlay-text-outline", "BackgroundColor": "@label" }
       ],
       "AddGroups": [
         { "GroupName": "G_BtnFocus", "Panes": ["P_BtnTouch", "P_BtnBase"] }

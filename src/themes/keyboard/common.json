@@ -31,8 +31,10 @@
           { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
       ],
       "Materials": [
-        { "MaterialName": "P_BalloonBase", "BackgroundColor": "FF524C47" },
-        { "MaterialName": "P_Tri", "BackgroundColor": "FF524C47" }
+        { "@style": "dark", "MaterialName": "P_BalloonBase", "BackgroundColor": "@kbd-popup" },
+        { "@style": "dark", "MaterialName": "P_Tri", "BackgroundColor": "@kbd-popup" },
+        { "@style": "light", "MaterialName": "P_BalloonBase", "ForegroundColor": "@kbd-popup", "BackgroundColor": "@kbd-popup" },
+        { "@style": "light", "MaterialName": "P_Tri", "ForegroundColor": "@kbd-popup-clear", "BackgroundColor": "@kbd-popup" }
       ]
     },
     {
@@ -46,7 +48,7 @@
         { "PaneName": "N_BtnFocusKey", "Scale": { "X": 0, "Y": 0 } }
       ],
       "Materials": [
-        { "MaterialName": "P_BtnBase", "BackgroundColor": "FFFF840A" }
+        { "MaterialName": "P_BtnBase", "BackgroundColor": "@accent-button" }
       ]
     },
     {
@@ -62,7 +64,7 @@
           { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 } ] }
       ],
       "Materials": [
-        { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" }
+        { "MaterialName": "P_Main", "ForegroundColor": "@accent-clear", "BackgroundColor": "@accent" }
       ]
     }
   ]

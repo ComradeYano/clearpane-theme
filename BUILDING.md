@@ -23,6 +23,9 @@ an SD card, and into the patch sets the Clearpane app installs from.
 
 ## Steps
 
+The first three build the dark style; add `STYLE=light` for the light one, which goes into `build/light/`. The other
+four cover both styles.
+
 | Command | What it does |
 | --- | --- |
 | `make wallpapers` | Renders the design pages and encodes the backgrounds (DXT1) |
@@ -30,8 +33,8 @@ an SD card, and into the patch sets the Clearpane app installs from.
 | `make applets` | The apps' own archives, each checked by its verify script |
 | `make fade-patch` | The screen-change colour patches; refuses program code it doesn't recognise |
 | `make font` | Inter SemiBold with the system font's vertical metrics |
-| `make bundle` | Everything as it lands on the SD card, in `build/bundle/`. It holds patched Nintendo files: never share it |
-| `make patchset` | The app's patch set and parts, from the bundle: deltas against the originals, each re-applied and audited so no stretch of an original is carried; the parts checked against the bundle |
+| `make bundles` | Everything as it lands on the SD card, one folder per style in `build/bundle/`. They hold patched Nintendo files: never share them |
+| `make patchset` | The app's patch set and parts, from both bundles: deltas against the originals, each re-applied and audited so no stretch of an original is carried; the parts checked against the bundles |
 
 The patch set goes into the app's repository: clone [ComradeYano/clearpane](https://github.com/ComradeYano/clearpane)
 into `installer/` first. `make patchset` writes `installer/SwitchThemesNX/romfs/clearpane/`, and the app builds in
@@ -40,7 +43,8 @@ GitHub Actions.
 ## After a firmware update
 
 1. Get the new firmware's files from your console.
-2. `make applets`, `make fade-patch` (it stops if the code changed shape), and check the screens on the console.
-3. `make bundle`, then `make patchset`, then a new app build.
+2. `make applets` for each style, `make fade-patch` (it stops if the code changed shape), and check the screens on the
+   console in both.
+3. `make bundles`, then `make patchset`, then a new app build.
 
 Apps that Nintendo didn't change keep the same original hashes, so their part of the set carries over.

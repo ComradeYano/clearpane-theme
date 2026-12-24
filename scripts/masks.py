@@ -22,6 +22,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import style  # noqa: E402
 from dxt1 import encode_dxt5  # noqa: E402
 
 
@@ -51,7 +52,7 @@ def file_name(texture: str) -> str:
 
 def build(spec_path: Path, out_dir: Path) -> list[tuple[str, Path]]:
     """Write every mask in the spec; returns (texture name, dds path) pairs for NxThemeTool texrep."""
-    spec = json.loads(spec_path.read_text(encoding="utf-8"))
+    spec = style.load(spec_path)  # roles resolved for STYLE (scripts/style.py)
     out_dir.mkdir(parents=True, exist_ok=True)
     done = []
     for t in spec["Textures"]:

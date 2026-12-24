@@ -1,12 +1,12 @@
-# Reads the patched applet common.szs files (build/out/applets/<titleid>/common.szs) back and checks the
-# footer patch (src/themes/applets/common.json) and the tap plates landed, and that the rest of FooterAll
-# and FooterBtn is stock. Exits 1 on any failure.
+# Reads the patched applet common.szs files (build/out/applets/<titleid>/common.szs; build/light/out/... for
+# STYLE=light) back and checks the footer patch (src/themes/applets/common.json) and the tap plates landed, and that
+# the rest of FooterAll and FooterBtn is stock. Exits 1 on any failure.
 # Usage: powershell -File scripts/verify_applets.ps1
 . (Join-Path $PSScriptRoot 'verify_common.ps1')
 foreach ($a in @(@('0100000000001013', 'User page'), @('0100000000001007', 'Player Select'))) {
   $tid = $a[0]
   Write-Host "== $($a[1]) ($tid)"
-  $script:szs = Join-Path $root "build/out/applets/$tid/common.szs"
+  $script:szs = Join-Path $root "$outDir/applets/$tid/common.szs"
   $script:stockSzs = Join-Path $root "build/applets/$tid/romfs/lyt/common.szs"
   $script:new = [PaneDump.Dumper]::LoadSzs($script:szs, [ref]$null)
   $script:old = [PaneDump.Dumper]::LoadSzs($script:stockSzs, [ref]$null)
@@ -42,17 +42,18 @@ foreach ($a in @(@('0100000000001013', 'User page'), @('0100000000001007', 'Play
 # the User page's own settings archive (User Settings > Profile Settings, ...; 2026-11-11, user: teal value text and a
 # cyan ring there): Settings' component styles, the header mark off, the accent and palette lock as everywhere
 Write-Host '== User page settings (0100000000001013 Set.szs)'
-$script:szs = Join-Path $root 'build/out/applets/0100000000001013/Set.szs'
+$script:szs = Join-Path $root "$outDir/applets/0100000000001013/Set.szs"
 $script:stockSzs = Join-Path $root 'build/applets/0100000000001013/romfs/lyt/Set.szs'
 $script:new = [PaneDump.Dumper]::LoadSzs($script:szs, [ref]$null)
 $script:old = [PaneDump.Dumper]::LoadSzs($script:stockSzs, [ref]$null)
 Check-Cursor
 Hidden 'BgNav_Root' 'P_NavBg'
 Hidden 'TextH2' 'P_Mark'
-Material 'separator grey #A4A4AA' 'Line_Root' 'P_Line' '#A4A4AA00' '#A4A4AAFF'; PaletteOff 'Line_Root' 'P_Line'
+Material "separator grey $(RoleRgba 'separator-line')" 'Line_Root' 'P_Line' (RoleRgba 'separator-line-clear') (RoleRgba 'separator-line'); PaletteOff 'Line_Root' 'P_Line'
 foreach ($l in 'BtnListInput', 'BtnListSelBox') {
-  $u = Usd $l 'T_Value'; Check "$l value off the accent slot (#54A9FF)" ($u -match 'C_W=\[0, 21, 0, 0\]') $u.Trim()
-  Material "$l value #54A9FF" $l 'T_Value' '#00000000' '#54A9FFFF'
+  $want = RoleRgba 'accent-text'
+  $u = Usd $l 'T_Value'; Check "$l value off the accent slot ($want)" ($u -match 'C_W=\[0, 21, 0, 0\]') $u.Trim()
+  Material "$l value $want" $l 'T_Value' '#00000000' $want
 }
 Check-TouchPlates 'src/themes/applets/Set.json'
 Check-Accent 'src/themes/applets/Set.json'

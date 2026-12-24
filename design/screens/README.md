@@ -6,7 +6,7 @@ One HTML file per HOME Menu screen, 1280×720, exactly as approved. Open one in 
 python scripts/render_screens.py
 ```
 
-That writes `build/preview/<Name>.png` (compare with `design/reference/<Name>.png`) and `build/bake/<Name>.png`, the screen's background image.
+That writes `build/preview/<Name>.png` (compare with `design/reference/<Name>.png`) and `build/bake/<Name>.png`, the screen's background image. `--style light` renders the light style (`light.css` and each page's own light rules) into `build/light/`.
 
 ## Baked vs live
 
@@ -21,4 +21,4 @@ The glass shapes sit where the preview put them. In Phase 1, move them to the re
 
 ## Wallpapers
 
-`.wall-Midnight` is the approved wallpaper (`art/wallpaper.png`). The `.wall-Teal`, `.wall-Plum` and `.wall-Ribbon` classes point at `art/alternates/` and are for comparison only.
+`.wall-Midnight` is the approved wallpaper (`art/wallpaper.png`; in light `light/art/wallpaper.png`, Daylight). The `.wall-Teal`, `.wall-Plum` and `.wall-Ribbon` classes point at `art/alternates/` and are for comparison only.

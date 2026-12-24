@@ -30,12 +30,12 @@
           { "PropName": "S_DropShadowColorSelect", "PropValues": ["0"], "type": 1 },
           { "PropName": "S_DropShadowColor", "PropValues": ["0", "0", "0", "0"], "type": 2 } ] }
       ],
-      "Materials": [ { "MaterialName": "P_Main", "ForegroundColor": "00FF840A", "BackgroundColor": "FFFF840A" } ]
+      "Materials": [ { "MaterialName": "P_Main", "ForegroundColor": "@accent-clear", "BackgroundColor": "@accent" } ]
     },
     {
       "FileName": "blyt/DBaseNml.bflyt",
       "Patches": [
-        { "PaneName": "P_Base", "ColorTL": "E638302D", "ColorTR": "E638302D", "ColorBL": "E638302D", "ColorBR": "E638302D",
+        { "PaneName": "P_Base", "ColorTL": "@popup", "ColorTR": "@popup", "ColorBL": "@popup", "ColorBR": "@popup",
           "UsdPatches": [
             { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
             { "PropName": "S_RoundRadius", "PropValues": ["28"], "type": 2 },
@@ -46,7 +46,7 @@
     },
     {
       "FileName": "blyt/DCntIconLauncherText.bflyt",
-      "Patches": [ { "PaneName": "T_00", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] } ],
+      "Patches": [ { "PaneName": "T_00", "ColorTL": "@label", "ColorBL": "@label", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] } ],
       "Materials": [ { "MaterialName": "T_00", "ForegroundColor": "00FFFFFF", "BackgroundColor": "FFFFFFFF" } ]
     },
     {
@@ -120,22 +120,22 @@
         { "PaneName": "P_BtnTouch", "Size": { "X": 541.0909, "Y": 56.5714 } },
         { "PaneName": "N_BtnFocusKey", "Size": { "X": 541.0909, "Y": 56.5714 }, "UsdPatches": [ { "PropName": "S_RoundRadius", "PropValues": ["14"], "type": 2 } ] },
         { "PaneName": "B_Hit", "Size": { "X": 541.0909, "Y": 56.5714 } },
-        { "PaneName": "T_00", "ColorTL": "FFFFFFFF", "ColorBL": "FFFFFFFF", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
+        { "PaneName": "T_00", "ColorTL": "@label", "ColorBL": "@label", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
       ],
-      "Materials": [ { "MaterialName": "P_BtnBase", "ForegroundColor": "001E1C1C", "BackgroundColor": "FF1E1C1C" } ]
+      "Materials": [ { "MaterialName": "P_BtnBase", "ForegroundColor": "@popup-row-p220-clear", "BackgroundColor": "@popup-row-p220" } ]
     },
     {
       "FileName": "blyt/SystemAppletFader.bflyt",
       "Patches": [ { "PaneName": "P_Base", "UsdPatches": [
         { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
         { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] } ],
-      "Materials": [ { "MaterialName": "P_Base", "ForegroundColor": "FF481B10", "BackgroundColor": "FF481B10" } ]
+      "Materials": [ { "MaterialName": "P_Base", "ForegroundColor": "@fade", "BackgroundColor": "@fade" } ]
     },
     {
       "FileName": "blyt/BgNml.bflyt",
       "Patches": [
         { "PaneName": "P_Bg_00",
-          "ColorTL": "FF130B00", "ColorTR": "FF350D22", "ColorBL": "FF973527", "ColorBR": "FF512900",
+          "ColorTL": "@wall-fit-tl", "ColorTR": "@wall-fit-tr", "ColorBL": "@wall-fit-bl", "ColorBR": "@wall-fit-br",
           "UsdPatches": [
             { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 },
             { "PropName": "C_B", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] }
@@ -144,7 +144,7 @@
     {
       "FileName": "blyt/BgNav_Root.bflyt",
       "Patches": [ { "PaneName": "P_NavBg", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] } ],
-      "Materials": [ { "MaterialName": "P_NavBg", "ForegroundColor": "4C282424", "BackgroundColor": "4C282424" } ]
+      "Materials": [ { "MaterialName": "P_NavBg", "ForegroundColor": "@flat-glass", "BackgroundColor": "@flat-glass" } ]
     },
     {
       "FileName": "blyt/LineHeader_Root.bflyt",
@@ -153,7 +153,7 @@
     {
       "FileName": "blyt/Line_Root.bflyt",
       "Patches": [ { "PaneName": "P_Line", "UsdPatches": [ { "PropName": "C_W", "PropValues": ["0", "0", "0", "0"], "type": 1 } ] } ],
-      "Materials": [ { "MaterialName": "P_Line", "ForegroundColor": "00AAA4A4", "BackgroundColor": "FFAAA4A4" } ]
+      "Materials": [ { "MaterialName": "P_Line", "ForegroundColor": "@separator-line-clear", "BackgroundColor": "@separator-line" } ]
     }
   ]
 }
